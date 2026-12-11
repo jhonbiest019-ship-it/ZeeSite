@@ -1108,65 +1108,29 @@
     };
 
     if (route === '/about-bandm-stores') {
-      modal.innerHTML = `
-        <div class="bm-order-dialog p-3 p-md-4" style="max-width:720px;background:#111111;color:#e4e4e7;">
-          <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#27272a;color:#fff;">&times;</button>
-          <div class="bm-about-hero mb-3">
-            <div class="small text-uppercase mb-2" style="letter-spacing:1.2px;color:#93c5fd;font-weight:600;">OUR COMPANY</div>
-            <h3 class="font-weight-bold text-white mb-2" style="line-height:1.25;">Bringing Exceptional Value to Everyday Life.</h3>
-            <p class="mb-0 small" style="color:#cbd5e1;">Discover the company, values, and vision behind H-US Mart.</p>
-          </div>
-          <div class="row no-gutters mb-3" style="margin-left:-6px;margin-right:-6px;">
-            <div class="col-6 p-2">
-              <div class="bm-about-grid-card">
-                <div class="h3 font-weight-bold text-white mb-1">2021</div>
-                <div class="small" style="color:#a1a1aa;">Year Established</div>
-              </div>
-            </div>
-            <div class="col-6 p-2">
-              <div class="bm-about-grid-card">
-                <div class="h3 font-weight-bold text-white mb-1">New York</div>
-                <div class="small" style="color:#a1a1aa;">Company's Home State</div>
-              </div>
-            </div>
-            <div class="col-6 p-2">
-              <div class="bm-about-grid-card">
-                <div class="mb-2"><i class="fas fa-bullseye text-white" style="font-size:1.25rem;"></i></div>
-                <h6 class="font-weight-bold text-white mb-1">Our Mission</h6>
-                <div class="small" style="color:#a1a1aa;">Making everyday value more accessible.</div>
-              </div>
-            </div>
-            <div class="col-6 p-2">
-              <div class="bm-about-grid-card">
-                <div class="mb-2"><i class="far fa-eye text-white" style="font-size:1.25rem;"></i></div>
-                <h6 class="font-weight-bold text-white mb-1">Our Vision</h6>
-                <div class="small" style="color:#a1a1aa;">Building a trusted American retail brand.</div>
-              </div>
-            </div>
-          </div>
-          <h5 class="font-weight-bold text-white mb-2 px-1">Our Core Values</h5>
-          <div class="row no-gutters mb-3">
-            <div class="col-4 bm-about-val-item"><i class="fas fa-hands-helping"></i><span>Customers</span></div>
-            <div class="col-4 bm-about-val-item"><i class="fas fa-shield-alt"></i><span>Integrity</span></div>
-            <div class="col-4 bm-about-val-item"><i class="far fa-check-circle"></i><span>Quality</span></div>
-            <div class="col-4 bm-about-val-item"><i class="fas fa-chart-line"></i><span>Excellence</span></div>
-            <div class="col-4 bm-about-val-item"><i class="far fa-lightbulb"></i><span>Innovation</span></div>
-            <div class="col-4 bm-about-val-item"><i class="fas fa-seedling"></i><span>Growth</span></div>
-          </div>
-          <div class="bm-about-grid-card small" style="line-height:1.65;color:#d4d4d8;">
+      const ABOUT_SECTIONS = {
+        company: {
+          title: 'About H-US Mart',
+          html: `
             <p class="font-weight-bold text-white mb-2">Big Brands. Better Prices. Everyday Value.</p>
             <p>H-US Mart is a value-driven American retail brand operated by Hamnah Trading Inc., a New York-based company established on July 8, 2021.</p>
             <p>Built upon the principles of affordability, quality, integrity, and customer satisfaction, H-US Mart is committed to making everyday shopping more accessible, convenient, and rewarding.</p>
             <p>Our business philosophy is simple: customers should not have to compromise on quality to enjoy exceptional value.</p>
-            <p>Through a diverse retail product offering, a customer-focused approach, and a commitment to responsible business practices, we aim to meet the evolving needs of modern households and consumers.</p>
-
-            <h6 class="font-weight-bold text-white mt-3 mb-2">Our Story</h6>
+            <p class="mb-0">Through a diverse retail product offering, a customer-focused approach, and a commitment to responsible business practices, we aim to meet the evolving needs of modern households and consumers.</p>
+          `
+        },
+        story: {
+          title: '2021 — Our Story (Year Established)',
+          html: `
             <p>Established in 2021 in the State of New York, Hamnah Trading Inc. was founded with a vision of developing a sustainable, customer-oriented business within the American retail and commercial trading industry.</p>
             <p>Recognizing the growing demand for affordable everyday merchandise, practical household products, and convenient shopping solutions, the company developed H-US Mart as its retail brand identity.</p>
             <p>Our approach is centered on understanding customer needs, identifying market opportunities, building meaningful supplier relationships, and delivering products that offer a practical balance between quality and affordability.</p>
-            <p>As we continue to develop our business, we remain committed to the values that form the foundation of our company: integrity, accountability, consistency, and customer satisfaction.</p>
-
-            <h6 class="font-weight-bold text-white mt-3 mb-2">What We Do</h6>
+            <p class="mb-0">As we continue to develop our business, we remain committed to the values that form the foundation of our company: integrity, accountability, consistency, and customer satisfaction.</p>
+          `
+        },
+        newyork: {
+          title: 'New York — What We Do',
+          html: `
             <p class="mb-2">H-US Mart focuses on a diversified retail product portfolio designed to accommodate the everyday requirements of individuals, families, and households. Our retail product categories include:</p>
             <ul class="pl-3 mb-2">
               <li>Home and Living</li>
@@ -1180,35 +1144,112 @@
               <li>Pet Care and Supplies</li>
               <li>Seasonal and Lifestyle Merchandise</li>
             </ul>
-            <p>Our objective is to provide customers with a convenient destination for discovering everyday necessities, practical products, and attractive shopping opportunities.</p>
-
-            <h6 class="font-weight-bold text-white mt-3 mb-2">Our Mission</h6>
+            <p class="mb-0">Our objective is to provide customers with a convenient destination for discovering everyday necessities, practical products, and attractive shopping opportunities.</p>
+          `
+        },
+        mission: {
+          title: 'Our Mission',
+          html: `
             <p>To deliver accessible, affordable, and quality-focused retail solutions that enhance everyday life while building lasting relationships with customers, suppliers, and business partners.</p>
-            <p>We strive to create value through responsible sourcing, efficient business operations, transparent communication, and dependable customer service.</p>
-
-            <h6 class="font-weight-bold text-white mt-3 mb-2">Our Vision</h6>
+            <p class="mb-0">We strive to create value through responsible sourcing, efficient business operations, transparent communication, and dependable customer service.</p>
+          `
+        },
+        vision: {
+          title: 'Our Vision',
+          html: `
             <p>To develop H-US Mart into a recognized and trusted American retail brand distinguished by its commitment to affordability, operational excellence, customer satisfaction, and sustainable business growth.</p>
-            <p>We envision a business that continuously adapts to changing consumer needs while maintaining the integrity and values upon which it was established.</p>
-
-            <h6 class="font-weight-bold text-white mt-3 mb-2">Our Core Values &amp; Customer Commitment</h6>
-            <p class="mb-2">We place our customers at the center of our business decisions and continuously strive to improve their shopping experience.</p>
-            <p class="mb-2"><strong class="text-white">Integrity and Transparency</strong><br>We believe that honesty, accountability, and ethical business conduct are essential to building long-term trust.</p>
-            <p class="mb-2"><strong class="text-white">Quality and Value</strong><br>We aim to offer products that provide meaningful value without compromising reasonable expectations of quality.</p>
-            <p class="mb-2"><strong class="text-white">Operational Excellence</strong><br>We strive for efficiency, consistency, and professionalism throughout our business operations.</p>
-            <p class="mb-2"><strong class="text-white">Innovation and Adaptability</strong><br>We embrace new opportunities, evolving consumer preferences, and improvements in retail technology.</p>
-            <p class="mb-2"><strong class="text-white">Responsible Growth</strong><br>We pursue sustainable business development while recognizing our responsibilities toward customers, employees, suppliers, and business partners.</p>
-
-            <h6 class="font-weight-bold text-white mt-3 mb-2">Our Approach to Retail</h6>
-            <p>Our approach combines market awareness, product selection, commercial efficiency, and customer-oriented service.</p>
-            <p>We recognize that every customer has different needs, preferences, and purchasing priorities. Our objective is to provide a diverse shopping experience that reflects these differences while maintaining our focus on everyday value.</p>
-
-            <h6 class="font-weight-bold text-white mt-3 mb-2">Looking Ahead</h6>
-            <p>As H-US Mart continues to develop, our priorities remain focused on strengthening our product portfolio, enhancing customer engagement, improving operational capabilities, and exploring sustainable opportunities for business expansion.</p>
-            <p>We believe that meaningful growth is built through consistency, trust, innovation, and an unwavering commitment to the customers and communities we aspire to serve.</p>
-
-            <h6 class="font-weight-bold text-white mt-3 mb-2">Our Promise</h6>
+            <p class="mb-0">We envision a business that continuously adapts to changing consumer needs while maintaining the integrity and values upon which it was established.</p>
+          `
+        },
+        customers: {
+          title: 'Customer Commitment & Our Promise',
+          html: `
+            <p>We place our customers at the center of our business decisions and continuously strive to improve their shopping experience.</p>
+            <p class="font-weight-bold text-white mb-1">Our Promise</p>
             <p class="mb-2">At H-US Mart, we are dedicated to making everyday shopping more rewarding.<br>More choice. Better value. A customer-first approach.<br>That's the H-US Mart commitment.</p>
             <p class="mb-0 font-weight-bold text-white">H-US Mart ~ Smart Shopping Starts Here.</p>
+          `
+        },
+        integrity: {
+          title: 'Integrity and Transparency',
+          html: `<p class="mb-0">We believe that honesty, accountability, and ethical business conduct are essential to building long-term trust.</p>`
+        },
+        quality: {
+          title: 'Quality and Value',
+          html: `<p class="mb-0">We aim to offer products that provide meaningful value without compromising reasonable expectations of quality.</p>`
+        },
+        excellence: {
+          title: 'Operational Excellence & Our Approach to Retail',
+          html: `
+            <p>We strive for efficiency, consistency, and professionalism throughout our business operations.</p>
+            <p class="font-weight-bold text-white mb-1">Our Approach to Retail</p>
+            <p>Our approach combines market awareness, product selection, commercial efficiency, and customer-oriented service.</p>
+            <p class="mb-0">We recognize that every customer has different needs, preferences, and purchasing priorities. Our objective is to provide a diverse shopping experience that reflects these differences while maintaining our focus on everyday value.</p>
+          `
+        },
+        innovation: {
+          title: 'Innovation and Adaptability & Looking Ahead',
+          html: `
+            <p>We embrace new opportunities, evolving consumer preferences, and improvements in retail technology.</p>
+            <p class="font-weight-bold text-white mb-1">Looking Ahead</p>
+            <p>As H-US Mart continues to develop, our priorities remain focused on strengthening our product portfolio, enhancing customer engagement, improving operational capabilities, and exploring sustainable opportunities for business expansion.</p>
+            <p class="mb-0">We believe that meaningful growth is built through consistency, trust, innovation, and an unwavering commitment to the customers and communities we aspire to serve.</p>
+          `
+        },
+        growth: {
+          title: 'Responsible Growth',
+          html: `<p class="mb-0">We pursue sustainable business development while recognizing our responsibilities toward customers, employees, suppliers, and business partners.</p>`
+        }
+      };
+
+      modal.innerHTML = `
+        <div class="bm-order-dialog p-3 p-md-4" style="max-width:720px;background:#111111;color:#e4e4e7;">
+          <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#27272a;color:#fff;">&times;</button>
+          <div class="bm-about-hero bm-about-clickable active mb-3" data-about-key="company">
+            <div class="small text-uppercase mb-2" style="letter-spacing:1.2px;color:#93c5fd;font-weight:600;">OUR COMPANY</div>
+            <h3 class="font-weight-bold text-white mb-2" style="line-height:1.25;">Bringing Exceptional Value to Everyday Life.</h3>
+            <p class="mb-0 small" style="color:#cbd5e1;">Discover the company, values, and vision behind H-US Mart. <span style="color:#fb923c;">(Tap any card below to view details)</span></p>
+          </div>
+          <div class="row no-gutters mb-3" style="margin-left:-6px;margin-right:-6px;">
+            <div class="col-6 p-2">
+              <div class="bm-about-grid-card bm-about-clickable" data-about-key="story">
+                <div class="h3 font-weight-bold text-white mb-1">2021</div>
+                <div class="small" style="color:#a1a1aa;">Year Established &bull; Our Story</div>
+              </div>
+            </div>
+            <div class="col-6 p-2">
+              <div class="bm-about-grid-card bm-about-clickable" data-about-key="newyork">
+                <div class="h3 font-weight-bold text-white mb-1">New York</div>
+                <div class="small" style="color:#a1a1aa;">Home State &bull; What We Do</div>
+              </div>
+            </div>
+            <div class="col-6 p-2">
+              <div class="bm-about-grid-card bm-about-clickable" data-about-key="mission">
+                <div class="mb-2"><i class="fas fa-bullseye text-white" style="font-size:1.25rem;"></i></div>
+                <h6 class="font-weight-bold text-white mb-1">Our Mission</h6>
+                <div class="small" style="color:#a1a1aa;">Making everyday value more accessible.</div>
+              </div>
+            </div>
+            <div class="col-6 p-2">
+              <div class="bm-about-grid-card bm-about-clickable" data-about-key="vision">
+                <div class="mb-2"><i class="far fa-eye text-white" style="font-size:1.25rem;"></i></div>
+                <h6 class="font-weight-bold text-white mb-1">Our Vision</h6>
+                <div class="small" style="color:#a1a1aa;">Building a trusted American retail brand.</div>
+              </div>
+            </div>
+          </div>
+          <h5 class="font-weight-bold text-white mb-2 px-1">Our Core Values</h5>
+          <div class="row no-gutters mb-3">
+            <div class="col-4 bm-about-val-item bm-about-clickable" data-about-key="customers"><i class="fas fa-hands-helping"></i><span>Customers</span></div>
+            <div class="col-4 bm-about-val-item bm-about-clickable" data-about-key="integrity"><i class="fas fa-shield-alt"></i><span>Integrity</span></div>
+            <div class="col-4 bm-about-val-item bm-about-clickable" data-about-key="quality"><i class="far fa-check-circle"></i><span>Quality</span></div>
+            <div class="col-4 bm-about-val-item bm-about-clickable" data-about-key="excellence"><i class="fas fa-chart-line"></i><span>Excellence</span></div>
+            <div class="col-4 bm-about-val-item bm-about-clickable" data-about-key="innovation"><i class="far fa-lightbulb"></i><span>Innovation</span></div>
+            <div class="col-4 bm-about-val-item bm-about-clickable" data-about-key="growth"><i class="fas fa-seedling"></i><span>Growth</span></div>
+          </div>
+          <div id="bm-about-detail-panel" class="bm-about-grid-card small" style="line-height:1.65;color:#d4d4d8;border-color:#fb923c;">
+            <h6 class="font-weight-bold text-white mb-2">${ABOUT_SECTIONS.company.title}</h6>
+            ${ABOUT_SECTIONS.company.html}
           </div>
         </div>
       `;
@@ -1216,6 +1257,19 @@
       document.body.style.overflow = 'hidden';
       document.getElementById('bm-order-close-btn').onclick = closeOrderModal;
       modal.onclick = (e) => { if (e.target === modal) closeOrderModal(); };
+
+      const detailPanel = document.getElementById('bm-about-detail-panel');
+      modal.querySelectorAll('[data-about-key]').forEach(el => {
+        el.addEventListener('click', () => {
+          const key = el.getAttribute('data-about-key');
+          const sec = ABOUT_SECTIONS[key];
+          if (!sec || !detailPanel) return;
+          modal.querySelectorAll('[data-about-key]').forEach(x => x.classList.remove('active'));
+          el.classList.add('active');
+          detailPanel.innerHTML = `<h6 class="font-weight-bold text-white mb-2">${sec.title}</h6>${sec.html}`;
+          detailPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+      });
       return;
     }
 

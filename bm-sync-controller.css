@@ -855,3 +855,33 @@
 .bm-faq-card h4 {
   color: #ffffff !important;
 }
+
+.bm-about-clickable {
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.bm-about-clickable:hover {
+  border-color: #fb923c !important;
+  transform: translateY(-2px);
+}
+
+.bm-about-clickable.active {
+  border-color: #fb923c !important;
+  box-shadow: 0 0 0 2px rgba(251, 146, 60, 0.28);
+}
+
+.bm-about-val-item.bm-about-clickable {
+  border-radius: 10px;
+  border: 1px solid transparent;
+}
+
+.bm-about-val-item.bm-about-clickable.active {
+  background: #1f1f23;
+  border-color: #fb923c;
+}
+
+.bm-about-val-item.bm-about-clickable.active i,
+.bm-about-val-item.bm-about-clickable.active span {
+  color: #fb923c !important;
+}
