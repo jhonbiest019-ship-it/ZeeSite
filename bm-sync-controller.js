@@ -870,16 +870,44 @@
 
     if (route === '/contact-form' || route === '/newsletter') {
       const isNewsletter = route === '/newsletter';
-      modal.innerHTML = `
+      modal.innerHTML = isNewsletter ? `
         <div class="bm-order-dialog p-4" style="max-width:540px;">
           <button type="button" class="bm-order-close" id="bm-order-close-btn">&times;</button>
-          <h4 class="font-weight-bold text-dark mb-2">${isNewsletter ? 'Subscribe to VIP Deals' : 'Contact H-US Mart'}</h4>
+          <h4 class="font-weight-bold text-dark mb-2">Subscribe to VIP Deals</h4>
           <form id="bm-info-contact-form">
-            ${isNewsletter ? '' : '<div class="form-group mb-2"><label class="small font-weight-bold">Your Name *</label><input type="text" class="form-control form-control-sm" required></div>'}
             <div class="form-group mb-2"><label class="small font-weight-bold">Email Address *</label><input type="email" class="form-control form-control-sm" required placeholder="you@example.com"></div>
-            ${isNewsletter ? '' : '<div class="form-group mb-3"><label class="small font-weight-bold">Message *</label><textarea class="form-control form-control-sm" rows="3" required></textarea></div>'}
-            <button type="submit" class="btn btn-block bm-order-submit-btn">${isNewsletter ? 'Subscribe Now' : 'Send Message'}</button>
+            <button type="submit" class="btn btn-block bm-order-submit-btn">Subscribe Now</button>
           </form>
+        </div>
+      ` : `
+        <div class="bm-order-dialog p-4" style="max-width:680px;">
+          <button type="button" class="bm-order-close" id="bm-order-close-btn">&times;</button>
+          <h4 class="font-weight-bold text-dark mb-2">Contact Us</h4>
+          <div class="text-secondary small" style="line-height:1.6;">
+            <h6 class="font-weight-bold text-dark mb-2">Let's Connect. We're Always Happy to Hear from You.</h6>
+            <p>At H-US Mart, we value open communication and meaningful relationships with our customers, suppliers, and business partners.</p>
+            <p>Whether you require assistance with a purchase, have a product-related question, wish to explore a business opportunity, or simply want to share your feedback, we welcome the opportunity to hear from you.</p>
+            <h6 class="font-weight-bold text-dark mt-3 mb-2">Corporate Contact Information</h6>
+            <p class="mb-2"><strong>Hamnah Trading Inc.</strong><br>Doing Business As (D/B/A) H-US Mart</p>
+            <p class="mb-2"><strong>Company Business Address:</strong><br>13840 97th Avenue<br>Jamaica, NY 11435<br>United States of America</p>
+            <p class="mb-2"><strong>Company Email Address:</strong> <a href="mailto:contact@hamnahtradinginc.com">contact@hamnahtradinginc.com</a></p>
+            <p class="mb-3"><strong>Company Telephone:</strong> <a href="tel:+19293733003">+1 (929) 373-3003</a></p>
+            <h6 class="font-weight-bold text-dark mt-3 mb-1">Customer Service Inquiries</h6>
+            <p class="mb-2">For product information, order assistance, delivery inquiries, returns, and general customer support, please contact our customer service team.</p>
+            <h6 class="font-weight-bold text-dark mt-3 mb-1">Business &amp; Supplier Inquiries</h6>
+            <p class="mb-3">We welcome inquiries from manufacturers, distributors, wholesalers, suppliers, and prospective commercial partners interested in developing mutually beneficial business relationships with H-US Mart.</p>
+            <h6 class="font-weight-bold text-dark mt-3 mb-1">Send Us a Message</h6>
+            <p class="mb-2">Please complete the contact form below with the relevant details. Our team will review your inquiry and respond as soon as reasonably possible.</p>
+          </div>
+          <form id="bm-info-contact-form" class="mt-2">
+            <div class="form-row">
+              <div class="form-group col-sm-6 mb-2"><label class="small font-weight-bold">Your Name *</label><input type="text" class="form-control form-control-sm" required></div>
+              <div class="form-group col-sm-6 mb-2"><label class="small font-weight-bold">Email Address *</label><input type="email" class="form-control form-control-sm" required placeholder="you@example.com"></div>
+            </div>
+            <div class="form-group mb-3"><label class="small font-weight-bold">Message *</label><textarea class="form-control form-control-sm" rows="3" required></textarea></div>
+            <button type="submit" class="btn btn-block bm-order-submit-btn">Send Message</button>
+          </form>
+          <p class="small font-weight-bold text-dark mt-3 mb-0">We appreciate your interest in H-US Mart and look forward to hearing from you.</p>
         </div>
       `;
       modal.classList.add('active');
