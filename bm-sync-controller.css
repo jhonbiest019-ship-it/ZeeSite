@@ -999,3 +999,15 @@ footer.bm-footer .bm-footer-col ul li a:hover {
 .bm-pay-card.bm-pay-amex {
   background: #016FD0;
 }
+
+@media (min-width: 992px) {
+  footer.bm-footer .row > .col-lg-4:nth-child(1) {
+    text-align: left !important;
+  }
+  footer.bm-footer .row > .col-lg-4:nth-child(2) {
+    text-align: center !important;
+  }
+  footer.bm-footer .row > .col-lg-4:nth-child(3) {
+    text-align: right !important;
+  }
+}
