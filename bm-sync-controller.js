@@ -1246,6 +1246,135 @@
       return;
     }
 
+    if (route === '/careers') {
+      const CR_SECTIONS = {
+        future: {
+          title: 'Build Your Future. Create Meaningful Opportunities.',
+          html: `
+            <p class="mb-2">At H-US Mart, we believe that people are fundamental to building a successful and sustainable business.</p>
+            <p class="mb-0">Our vision is to develop a professional, collaborative, and customer-focused working environment where individuals are encouraged to contribute their skills, develop their capabilities, and pursue meaningful career opportunities.</p>
+          `
+        },
+        why: {
+          title: 'Why H-US Mart?',
+          html: `
+            <p class="mb-2">We believe that a strong business is built upon talented individuals who share a commitment to integrity, accountability, professionalism, and continuous improvement. Our workplace philosophy is guided by:</p>
+            <p class="mb-2"><strong class="text-white">Professional Development</strong><br>We value continuous learning and the development of practical skills that contribute to individual and organizational growth.</p>
+            <p class="mb-2"><strong class="text-white">Teamwork and Collaboration</strong><br>We encourage constructive communication, mutual respect, and a shared commitment to business objectives.</p>
+            <p class="mb-2"><strong class="text-white">Integrity and Accountability</strong><br>We believe that ethical conduct, responsibility, and professionalism are essential in every aspect of our operations.</p>
+            <p class="mb-2"><strong class="text-white">Innovation and Initiative</strong><br>We appreciate individuals who bring fresh perspectives, practical solutions, and a willingness to embrace new opportunities.</p>
+            <p class="mb-0"><strong class="text-white">Equal Opportunity</strong><br>H-US Mart is committed to fair employment practices and equal opportunity in accordance with applicable employment laws.</p>
+          `
+        },
+        retail: {
+          title: 'Retail Operations',
+          html: `<p class="mb-0">Customer service, retail administration, merchandising, and store operations.</p>`
+        },
+        supply: {
+          title: 'Supply Chain & Logistics',
+          html: `<p class="mb-0">Inventory coordination, procurement, warehouse operations, transportation, and distribution.</p>`
+        },
+        sales: {
+          title: 'Sales & Business Development',
+          html: `<p class="mb-0">Commercial relationship management, market development, vendor coordination, and sales support.</p>`
+        },
+        ecom: {
+          title: 'E-Commerce & Digital Operations',
+          html: `<p class="mb-0">Online retail administration, product management, digital marketing, and customer engagement.</p>`
+        },
+        finance: {
+          title: 'Finance & Administration',
+          html: `<p class="mb-0">Accounting support, financial operations, administrative coordination, and business documentation.</p>`
+        },
+        hr: {
+          title: 'Human Resources',
+          html: `<p class="mb-0">Recruitment, employee support, organizational development, and workforce administration.</p>`
+        },
+        current: {
+          title: 'Current Career Opportunities',
+          html: `
+            <p class="mb-2">Available positions, eligibility requirements, job locations, and application instructions will be published when recruitment opportunities become available.</p>
+            <p class="mb-0">Prospective candidates are encouraged to check this page regularly for updates.</p>
+          `
+        },
+        inquiries: {
+          title: 'General Career Inquiries',
+          html: `
+            <p class="mb-2">Individuals interested in potential future opportunities may submit their professional inquiries to our corporate contact email. Please include your name, relevant professional background, and area of interest.</p>
+            <p class="mb-1"><strong class="text-white">Email:</strong> <a href="mailto:contact@hamnahtradinginc.com?subject=Career%20Inquiry" style="color:#fb923c;">contact@hamnahtradinginc.com</a></p>
+            <p class="mb-2"><strong class="text-white">Subject Line:</strong> Career Inquiry &ndash; [Your Area of Interest]</p>
+            <p class="mb-0" style="color:#a1a1aa;font-size:0.78rem;">Submission of an inquiry does not guarantee an interview or employment offer.</p>
+          `
+        }
+      };
+
+      const CARDS = [
+        { k: 'retail', icon: 'fas fa-store', label: 'Retail Operations' },
+        { k: 'supply', icon: 'fas fa-truck', label: 'Supply Chain & Logistics' },
+        { k: 'sales', icon: 'fas fa-chart-line', label: 'Sales & Business Development' },
+        { k: 'ecom', icon: 'fas fa-shopping-cart', label: 'E-Commerce & Digital Operations' },
+        { k: 'finance', icon: 'fas fa-calculator', label: 'Finance & Administration' },
+        { k: 'hr', icon: 'fas fa-users', label: 'Human Resources' }
+      ];
+
+      modal.innerHTML = `
+        <div class="bm-order-dialog p-3 p-md-4" style="max-width:680px;background:#111111;color:#e4e4e7;">
+          <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#27272a;color:#fff;">&times;</button>
+          <div class="bm-about-hero mb-3">
+            <div class="small text-uppercase mb-2" style="letter-spacing:1.2px;color:#93c5fd;font-weight:600;">CAREERS AT H-US MART</div>
+            <h3 class="font-weight-bold text-white mb-2" style="line-height:1.2;">Build Your Future. Create Meaningful Opportunities.</h3>
+            <p class="mb-0 small" style="color:#cbd5e1;">H-US Mart ~ Grow Professionally. Contribute Meaningfully.</p>
+          </div>
+
+          <div class="row no-gutters mb-2" style="margin-left:-6px;margin-right:-6px;">
+            ${CARDS.map(c => `
+              <div class="col-6 p-2">
+                <div class="bm-about-grid-card bm-about-clickable" data-cr-sec="${c.k}">
+                  <div class="mb-2"><i class="${c.icon} text-white" style="font-size:1.25rem;"></i></div>
+                  <h6 class="font-weight-bold text-white mb-1">${c.label}</h6>
+                  <div class="small" style="color:#a1a1aa;">Explore potential career opportunities.</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="row no-gutters mb-3" style="margin-left:-4px;margin-right:-4px;">
+            <div class="col-6 p-1"><button type="button" class="bm-effect-btn active" data-cr-sec="future"><span>Build Your Future</span><i class="fas fa-chevron-right"></i></button></div>
+            <div class="col-6 p-1"><button type="button" class="bm-effect-btn" data-cr-sec="why"><span>Why H-US Mart?</span><i class="fas fa-chevron-right"></i></button></div>
+            <div class="col-6 p-1"><button type="button" class="bm-effect-btn" data-cr-sec="current"><span>Current Career Opportunities</span><i class="fas fa-chevron-right"></i></button></div>
+            <div class="col-6 p-1"><button type="button" class="bm-effect-btn" data-cr-sec="inquiries"><span>General Career Inquiries</span><i class="fas fa-chevron-right"></i></button></div>
+          </div>
+
+          <div id="bm-cr-detail" class="bm-about-grid-card small mb-3" style="line-height:1.65;color:#d4d4d8;border-color:#fb923c;">
+            <h6 class="font-weight-bold text-white mb-2">${CR_SECTIONS.future.title}</h6>
+            ${CR_SECTIONS.future.html}
+          </div>
+
+          <div class="text-center small pt-2 font-weight-bold text-white" style="border-top:1px solid #27272a;">
+            H-US Mart ~ Grow Professionally. Contribute Meaningfully.
+          </div>
+        </div>
+      `;
+      modal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('bm-order-close-btn').onclick = closeOrderModal;
+      modal.onclick = (e) => { if (e.target === modal) closeOrderModal(); };
+
+      const crDetail = document.getElementById('bm-cr-detail');
+      modal.querySelectorAll('[data-cr-sec]').forEach(el => {
+        el.addEventListener('click', () => {
+          const k = el.getAttribute('data-cr-sec');
+          const sec = CR_SECTIONS[k];
+          if (!sec || !crDetail) return;
+          modal.querySelectorAll('[data-cr-sec]').forEach(x => x.classList.remove('active'));
+          el.classList.add('active');
+          crDetail.innerHTML = `<h6 class="font-weight-bold text-white mb-2">${sec.title}</h6>${sec.html}`;
+          crDetail.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+      });
+      return;
+    }
+
     if (route === '/new-stores') {
       const NS_SECTIONS = {
         looking: {
