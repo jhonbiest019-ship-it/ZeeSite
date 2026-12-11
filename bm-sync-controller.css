@@ -845,3 +845,13 @@
   font-weight: 600;
   color: #e4e4e7;
 }
+
+#bm-order-modal .text-white,
+.bm-about-hero h3,
+.bm-about-grid-card .h3,
+.bm-about-grid-card h6,
+.bm-about-title-white,
+.bm-dark-contact-card h5,
+.bm-faq-card h4 {
+  color: #ffffff !important;
+}
