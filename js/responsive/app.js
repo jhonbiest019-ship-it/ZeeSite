@@ -338,7 +338,7 @@
     }
 
     saveCart();
-    showToast(`✓ Added <strong>${prod.title}</strong> to basket!`);
+    showToast(`✓ Added <strong>${prod.title}</strong> to cart!`);
   }
 
   function updateQty(productId, delta) {
@@ -354,7 +354,7 @@
   function removeFromCart(productId) {
     cart = cart.filter(i => i.id !== productId);
     saveCart();
-    showToast("Item removed from basket");
+    showToast("Item removed from cart");
   }
 
   // 4. TOAST NOTIFICATION
@@ -405,7 +405,7 @@
       if (cart.length === 0) {
         itemsContainer.innerHTML = `
           <div class="text-center py-5 text-muted">
-            <i class="fas fa-shopping-basket fa-3x mb-3 text-secondary" style="opacity: 0.35;"></i>
+            <i class="fas fa-shopping-cart fa-3x mb-3 text-secondary" style="opacity: 0.35;"></i>
             <h6 class="font-weight-bold">Your basket is currently empty</h6>
             <p class="small">Explore our big brands and big savings to add items to your basket!</p>
           </div>
@@ -502,7 +502,7 @@
                   <button type="button" class="btn btn-light btn-sm px-3" id="bm-qv-plus">+</button>
                 </div>
                 <button type="button" class="btn btn-primary btn-lg flex-grow-1 font-weight-bold" id="bm-qv-add-btn" style="background-color: var(--bm-orange); border-color: var(--bm-orange);">
-                  <i class="fas fa-shopping-basket mr-2"></i> Add to Basket
+                  <i class="fas fa-shopping-cart mr-2"></i> Add to Cart
                 </button>
               </div>
             </div>
@@ -628,12 +628,12 @@
       const cartBtn = document.createElement('div');
       cartBtn.className = 'ml-2 ml-lg-3 order-md-last';
       cartBtn.innerHTML = `
-        <button class="navbar-toggler align-items-center border-0 d-flex flex-column justify-content-center p-0 position-relative text-secondary bm-navbar-btn" id="bm-cart-btn" type="button" title="View Shopping Basket">
+        <button class="navbar-toggler align-items-center border-0 d-flex flex-column justify-content-center p-0 position-relative text-secondary bm-navbar-btn" id="bm-cart-btn" type="button" title="View Shopping Cart">
           <div class="position-relative">
-            <i aria-hidden="true" class="fas fa-fw fa-shopping-basket my-1 bm-navbar-btn-icon"></i>
+            <i aria-hidden="true" class="fas fa-fw fa-shopping-cart my-1 bm-navbar-btn-icon"></i>
             <span class="badge badge-pill badge-primary position-absolute bm-cart-badge" id="bm-cart-count" style="top: -4px; right: -8px; font-size: 0.72rem; display: none;">0</span>
           </div>
-          <span class="font-weight-bold bm-navbar-btn-text">Basket</span>
+          <span class="font-weight-bold bm-navbar-btn-text">Cart</span>
         </button>
       `;
       storesDropdown.parentNode.insertBefore(cartBtn, storesDropdown.nextSibling);
@@ -656,7 +656,7 @@
       drawer.id = 'bm-basket-drawer';
       drawer.innerHTML = `
         <div class="bm-basket-header">
-          <h5><i class="fas fa-shopping-basket text-warning"></i> Your Basket</h5>
+          <h5><i class="fas fa-shopping-cart text-warning"></i> Your Cart</h5>
           <button type="button" class="bm-basket-close" id="bm-basket-close">&times;</button>
         </div>
         <div class="bm-delivery-bar">
@@ -705,7 +705,7 @@
           return;
         }
         if (cart.length === 0) {
-          alert("Your basket is empty! Please add items before checking out.");
+          alert("Your cart is empty! Please add items before checking out.");
           return;
         }
       };
@@ -727,7 +727,7 @@
       bar.className = 'bm-card-action-bar';
       bar.innerHTML = `
         <button type="button" class="bm-btn-add-cart" data-id="${prod.id}" title="Add to basket">
-          <i class="fas fa-shopping-basket"></i> Add
+          <i class="fas fa-shopping-cart"></i> Add
         </button>
         <button type="button" class="bm-btn-quick-view" data-id="${prod.id}" title="Quick view details">
           <i class="fas fa-eye"></i>

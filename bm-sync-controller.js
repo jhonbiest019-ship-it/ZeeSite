@@ -68,7 +68,7 @@
       });
     }
     saveCart();
-    showToast(`✓ Added <strong>${item.title}</strong> to basket!`);
+    showToast(`✓ Added <strong>${item.title}</strong> to cart!`);
   }
 
   function updateQty(id, delta) {
@@ -82,7 +82,7 @@
   function removeFromCart(id) {
     cart = cart.filter(i => i.id !== id);
     saveCart();
-    showToast("Item removed from basket");
+    showToast("Item removed from cart");
   }
 
   function showToast(msg) {
@@ -125,8 +125,8 @@
       if (cart.length === 0) {
         itemsEl.innerHTML = `
           <div class="text-center py-5 text-muted">
-            <i class="fas fa-shopping-basket fa-3x mb-3 text-secondary" style="opacity:0.35;"></i>
-            <h6>Your basket is empty</h6>
+            <i class="fas fa-shopping-cart fa-3x mb-3 text-secondary" style="opacity:0.35;"></i>
+            <h6>Your cart is empty</h6>
             <p class="small">Add products from any category or deal to see them here.</p>
           </div>
         `;
@@ -249,7 +249,7 @@
                     <i class="fas fa-bolt mr-1"></i> Order Now
                   </button>
                   <button type="button" class="btn btn-primary btn-block btn-sm font-weight-bold bm-sync-add-btn" data-sync-add="${idx}">
-                    <i class="fas fa-shopping-basket mr-1"></i> Add to Basket
+                    <i class="fas fa-shopping-cart mr-1"></i> Add to Cart
                   </button>
                 </div>
               </div>
@@ -495,7 +495,7 @@
     let items = [];
     if (isCartCheckout) {
       if (!cart || cart.length === 0) {
-        showToast('Your basket is empty. Please select a product first!');
+        showToast('Your cart is empty. Please select a product first!');
         return;
       }
       items = cart.map(c => ({
@@ -562,7 +562,7 @@
                   </div>
                 </div>
                 <button type="button" class="btn btn-outline-dark btn-sm mb-3 font-weight-bold" id="bm-ord-add-basket-btn">
-                  <i class="fas fa-shopping-basket mr-1"></i> Add to Basket Instead
+                  <i class="fas fa-shopping-cart mr-1"></i> Add to Cart Instead
                 </button>
               ` : `
                 <h5 class="font-weight-bold text-dark mb-3"><i class="fas fa-shopping-bag text-warning mr-2"></i>Order Summary (${items.length} item${items.length > 1 ? 's' : ''})</h5>
@@ -2209,7 +2209,7 @@
         <div class="bm-basket-overlay" id="bm-basket-overlay"></div>
         <div class="bm-basket-drawer" id="bm-basket-drawer">
           <div class="bm-basket-header">
-            <h5><i class="fas fa-shopping-basket text-warning"></i> Your Basket</h5>
+            <h5><i class="fas fa-shopping-cart text-warning"></i> Your Cart</h5>
             <button type="button" class="bm-basket-close" id="bm-basket-close">&times;</button>
           </div>
           <div class="bm-delivery-bar">
@@ -2249,7 +2249,7 @@
       bar.className = "bm-card-action-bar";
       bar.innerHTML = `
         <button type="button" class="bm-btn-add-cart">
-          <i class="fas fa-shopping-basket"></i> Add to Basket
+          <i class="fas fa-shopping-cart"></i> Add to Cart
         </button>
       `;
       card.appendChild(bar);
