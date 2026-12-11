@@ -1998,12 +1998,20 @@
     if (route === '/contact-form' || route === '/newsletter') {
       const isNewsletter = route === '/newsletter';
       modal.innerHTML = isNewsletter ? `
-        <div class="bm-order-dialog p-4" style="max-width:540px;">
+        <div class="bm-order-dialog p-4" style="max-width:480px;">
           <button type="button" class="bm-order-close" id="bm-order-close-btn">&times;</button>
-          <h4 class="font-weight-bold text-dark mb-2">Subscribe to VIP Deals</h4>
+          <h4 class="font-weight-bold text-dark mb-1"><i class="fas fa-bell text-primary mr-2"></i>Subscribe to H-US Mart</h4>
+          <p class="small text-muted mb-3">Get exclusive deals, new arrivals, and special updates straight to your inbox.</p>
           <form id="bm-info-contact-form">
-            <div class="form-group mb-2"><label class="small font-weight-bold">Email Address *</label><input type="email" class="form-control form-control-sm" required placeholder="you@example.com"></div>
-            <button type="submit" class="btn btn-block bm-order-submit-btn">Subscribe Now</button>
+            <div class="form-group mb-2">
+              <label class="small font-weight-bold mb-1">Full Name *</label>
+              <input type="text" class="form-control form-control-sm" id="bm-sub-name" required placeholder="Enter your name">
+            </div>
+            <div class="form-group mb-3">
+              <label class="small font-weight-bold mb-1">Email ID *</label>
+              <input type="email" class="form-control form-control-sm" id="bm-sub-email" required placeholder="you@example.com">
+            </div>
+            <button type="submit" class="btn btn-block font-weight-bold" style="background:#2563eb;border-color:#2563eb;color:#ffffff;border-radius:8px;padding:10px 16px;">Subscribe</button>
           </form>
         </div>
       ` : `
@@ -2083,8 +2091,21 @@
       modal.onclick = (e) => { if (e.target === modal) closeOrderModal(); };
       document.getElementById('bm-info-contact-form').onsubmit = (e) => {
         e.preventDefault();
+        if (isNewsletter) {
+          const subName = (document.getElementById('bm-sub-name')?.value || '').trim();
+          modal.innerHTML = `
+            <div class="bm-order-dialog p-4 p-md-5 text-center" style="max-width:440px;">
+              <div class="mb-3"><i class="fas fa-check-circle text-success" style="font-size:3.2rem;"></i></div>
+              <h4 class="font-weight-bold text-dark mb-2">Subscription Successful!</h4>
+              <p class="small text-secondary mb-0">Thank you${subName ? ', <strong>' + subName + '</strong>' : ''}! You are now subscribed to H-US Mart updates &amp; exclusive deals.</p>
+            </div>
+          `;
+          showToast('Subscription Successful!');
+          setTimeout(() => { closeOrderModal(); }, 3500);
+          return;
+        }
         closeOrderModal();
-        showToast(isNewsletter ? 'Subscribed to VIP Deals!' : 'Message sent! Our team will reply shortly.');
+        showToast('Message sent! Our team will reply shortly.');
       };
       return;
     }
