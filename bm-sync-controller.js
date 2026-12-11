@@ -908,7 +908,22 @@
           <p class="mb-0 font-weight-bold text-dark">Our team will be happy to assist you.</p>
         `
       },
-      '/shipping-delivery': { title: 'Shipping & Delivery', body: '<p>Standard US Delivery is <strong>$5.99</strong> and <strong>FREE on orders $50+</strong>. Same-day dispatch on orders placed before 2:00 PM EST.</p>' },
+      '/shipping-delivery': {
+        title: 'Shipping & Delivery Policy',
+        body: `
+          <h6 class="font-weight-bold text-dark mb-2">Reliable Shipping. Convenient Delivery. Customer-Focused Service.</h6>
+          <p>At H-US Mart, we understand that reliable shipping and timely delivery are essential components of a positive shopping experience. We aim to ensure that eligible orders are processed efficiently, packaged appropriately, and dispatched through suitable shipping service providers.</p>
+          <p class="mb-2"><strong>1. Order Processing</strong><br>Orders placed through our available online purchasing channels are subject to payment verification, product availability, and order confirmation.<br>Applicable processing times will be communicated during the purchasing process. Orders placed on weekends or public holidays may require additional processing time.</p>
+          <p class="mb-2"><strong>2. Shipping Destinations</strong><br>Shipping services are available to eligible destinations within the United States, as indicated during checkout.<br>Certain products and destinations may be subject to shipping restrictions due to carrier limitations, product characteristics, or applicable regulations.</p>
+          <p class="mb-2"><strong>3. Shipping Methods and Charges</strong><br>Available shipping methods, estimated delivery dates, and applicable shipping charges will be displayed before the customer completes a purchase.<br>Shipping charges may vary depending on package weight, dimensions, destination, and selected shipping service.</p>
+          <p class="mb-2"><strong>4. Shipping Confirmation and Tracking</strong><br>Once an eligible order has been dispatched, customers will receive available shipment confirmation and tracking information through their registered contact details.<br>Tracking information may require additional time to become active within the shipping carrier's system.</p>
+          <p class="mb-2"><strong>5. Delivery Estimates and Delays</strong><br>Delivery estimates may be affected by carrier operations, severe weather, public holidays, and other unforeseen circumstances.<br>If we are unable to dispatch an order within the applicable promised shipping period, we will communicate the delay and provide appropriate cancellation and refund options in accordance with applicable consumer protection laws.</p>
+          <p class="mb-2"><strong>6. Incorrect or Incomplete Shipping Information</strong><br>Customers are responsible for providing accurate and complete delivery information when placing an order.<br>If you discover an error in your shipping address, please contact us immediately. Address modifications may not be possible once an order has been dispatched.</p>
+          <p class="mb-2"><strong>7. Missing, Lost, or Damaged Shipments</strong><br>If your order arrives damaged, appears incomplete, or is marked as delivered but has not been received, please contact our customer support team.<br>We will review the available shipment information and, where appropriate, coordinate with the relevant shipping service provider to investigate the matter and determine a suitable resolution.</p>
+          <p class="mb-2"><strong>8. Customer Support</strong><br>For questions regarding shipping, delivery, or shipment tracking, please contact:<br><strong>H-US Mart Customer Support</strong><br><strong>Email:</strong> <a href="mailto:contact@hamnahtradinginc.com">contact@hamnahtradinginc.com</a><br><strong>Phone:</strong> <a href="tel:+19293733003">+1 (929) 373-3003</a></p>
+          <p class="mb-0 font-weight-bold text-dark">We appreciate your business and thank you for shopping with H-US Mart.</p>
+        `
+      },
       '/returns-policy': { title: 'Returns & Exchanges', body: '<p>30-day hassle-free returns on all unused items in original packaging. Contact our support team with your Order ID to initiate a return.</p>' },
       '/privacy-policy': { title: 'Privacy Policy', body: '<p>Hamnah Trading Inc. (D/B/A H-US Mart) respects your privacy. Customer order details are used solely for order fulfillment and delivery updates.</p>' },
       '/terms-of-use': { title: 'Terms of Service', body: '<p>All products are subject to availability. Prices and promotional deals are updated in real time.</p>' },
