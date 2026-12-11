@@ -887,6 +887,56 @@
       '/new-stores': { title: 'New Store Openings', body: '<p>We are expanding across New York, New Jersey, and neighboring states! Visit our Store Locator for nearest locations.</p>' }
     };
 
+    if (route === '/faqs') {
+      const FAQ_ITEMS = [
+        { q: '1. What is H-US Mart?', a: 'H-US Mart is a value-focused retail brand operated by Hamnah Trading Inc., a New York-based company established in July 2021. Our retail concept brings together everyday essentials, household products, lifestyle merchandise, and seasonal items with an emphasis on affordability and customer convenience.' },
+        { q: '2. What types of products does H-US Mart offer?', a: 'Our product categories include home and living, kitchenware, personal care, health and beauty, toys and games, household essentials, electronics, pet supplies, and seasonal merchandise. Product selections may vary depending on availability.' },
+        { q: '3. Can I purchase products online?', a: 'Online purchasing availability may vary. Where online checkout is available, customers can place orders directly through our website. Please refer to individual product pages for purchasing options.' },
+        { q: '4. How can I check product availability?', a: 'Please visit the relevant product page or contact our customer support team for assistance regarding current availability.' },
+        { q: '5. Are your prices displayed in US dollars?', a: 'Yes. Unless otherwise stated, all prices displayed on our website are in United States dollars (USD).' },
+        { q: '6. How can I track my order?', a: 'For eligible online orders, shipment tracking information will be provided when available. You may also contact our customer support team with your order number for assistance.' },
+        { q: '7. Can I cancel or modify my order?', a: "Cancellation and modification requests are subject to the order's processing status. Please contact us as soon as possible after placing your order." },
+        { q: '8. What should I do if I receive a damaged or incorrect item?', a: 'Please contact our customer support team with your order details and photographs of the affected merchandise and packaging, where available. We will review the matter and assist with an appropriate resolution.' },
+        { q: '9. Can I return or exchange a product?', a: 'Returns and exchanges are subject to our applicable Returns & Exchanges Policy, product eligibility, and proof of purchase.' },
+        { q: '10. How can I stay informed about promotions?', a: 'Visit our website regularly or subscribe to our newsletter, where available, to receive information about featured products, promotional offers, and company updates.' },
+        { q: '11. Do you offer wholesale or business purchasing opportunities?', a: 'Businesses interested in wholesale purchases, commercial supply arrangements, or potential partnerships are welcome to contact us to discuss available opportunities.' },
+        { q: '12. How can I contact H-US Mart?', a: 'You can reach us by email at <a href="mailto:contact@hamnahtradinginc.com">contact@hamnahtradinginc.com</a> or by telephone at <a href="tel:+19293733003">+1 (929) 373-3003</a>. Our team will be happy to assist you.' }
+      ];
+      modal.innerHTML = `
+        <div class="bm-order-dialog p-3 p-md-4" style="max-width:680px;background:#111111;">
+          <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#27272a;color:#fff;">&times;</button>
+          <div class="bm-faq-card">
+            <h4 class="font-weight-bold text-white mb-1">Frequently Asked Questions</h4>
+            <p class="small mb-3" style="color:#a1a1aa;">Everything You Need to Know About Shopping at H-US Mart</p>
+            <div id="bm-faq-accordion">
+              ${FAQ_ITEMS.map((item, idx) => `
+                <div class="bm-faq-item${idx === 0 ? ' active' : ''}">
+                  <button type="button" class="bm-faq-question">
+                    <span>${item.q}</span>
+                    <i class="fas fa-chevron-down bm-faq-chevron"></i>
+                  </button>
+                  <div class="bm-faq-answer">${item.a}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+      modal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('bm-order-close-btn').onclick = closeOrderModal;
+      modal.onclick = (e) => { if (e.target === modal) closeOrderModal(); };
+      modal.querySelectorAll('.bm-faq-question').forEach(btn => {
+        btn.onclick = () => {
+          const item = btn.closest('.bm-faq-item');
+          const wasActive = item.classList.contains('active');
+          modal.querySelectorAll('.bm-faq-item').forEach(el => el.classList.remove('active'));
+          if (!wasActive) item.classList.add('active');
+        };
+      });
+      return;
+    }
+
     if (route === '/contact-form' || route === '/newsletter') {
       const isNewsletter = route === '/newsletter';
       modal.innerHTML = isNewsletter ? `
