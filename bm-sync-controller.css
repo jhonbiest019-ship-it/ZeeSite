@@ -933,3 +933,37 @@
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
   letter-spacing: 0.3px;
 }
+
+/* ==========================================================================
+   UNIFORM 3-COLUMN FOOTER ALIGNMENT & TYPOGRAPHY
+   ========================================================================== */
+footer.bm-footer .bm-footer-col > p {
+  font-size: 1rem !important;
+  font-weight: 700 !important;
+  color: #ffffff !important;
+  margin-bottom: 12px !important;
+}
+
+footer.bm-footer .bm-footer-col ul {
+  margin-top: 0 !important;
+}
+
+footer.bm-footer .bm-footer-col ul li {
+  margin: 0 0 8px 0 !important;
+  padding: 0 !important;
+  font-size: 0.9rem !important;
+  line-height: 1.5 !important;
+  color: #cbd5e1 !important;
+}
+
+footer.bm-footer .bm-footer-col ul li a,
+footer.bm-footer .bm-footer-col ul li span {
+  font-size: 0.9rem !important;
+  line-height: 1.5 !important;
+  color: #cbd5e1 !important;
+}
+
+footer.bm-footer .bm-footer-col ul li a:hover {
+  color: #ffffff !important;
+  text-decoration: underline !important;
+}
