@@ -12,7 +12,7 @@
     { id: "charcoal-electric", name: "Charcoal & Electric Blue", dotClass: "bm-dot-charcoal", desc: "Modern & Sleek" }
   ];
 
-  let currentTheme = "imperial-aubergine";
+  let currentTheme = "royal-navy";
   try {
     const savedTheme = localStorage.getItem("bm_theme");
     if (savedTheme && THEMES.some(t => t.id === savedTheme)) {

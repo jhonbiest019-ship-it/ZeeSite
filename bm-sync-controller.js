@@ -12,7 +12,7 @@
     { id: "charcoal-electric", name: "Charcoal & Electric Blue" }
   ];
 
-  let currentTheme = "imperial-aubergine";
+  let currentTheme = "original";
   try {
     const saved = localStorage.getItem("bm_sync_theme");
     if (saved && THEMES.some(t => t.id === saved)) {
@@ -802,7 +802,7 @@
 
           <div class="bm-dark-contact-card mt-3">
             <h5 class="font-weight-bold text-white mb-1"><i class="fas fa-box mr-2"></i>Track Your Order</h5>
-            <p class="small mb-3" style="color:#626571;">Enter your order details below to check your shipment status.</p>
+            <p class="small mb-3" style="color:#a1a1aa;">Enter your order details below to check your shipment status.</p>
             <form id="bm-track-order-form">
               <div class="form-group mb-3">
                 <label>Order Number</label>
@@ -816,16 +816,16 @@
             </form>
 
             ${match ? `
-              <div class="rounded p-3 mt-3 small" style="background:#F0F1F5;border:1px solid #E1E3EA;">
+              <div class="rounded p-3 mt-3 small" style="background:#242424;border:1px solid #3f3f46;">
                 <div class="d-flex justify-content-between align-items-center mb-2">
                   <span class="font-weight-bold text-white">${match.orderId}</span>
                   <span class="badge badge-success px-2 py-1">${match.status}</span>
                 </div>
-                <div class="mb-2" style="color:#626571;">Placed: ${match.createdAt} • Total: <strong class="text-white">$${match.total.toFixed(2)}</strong></div>
+                <div class="mb-2" style="color:#a1a1aa;">Placed: ${match.createdAt} • Total: <strong class="text-white">$${match.total.toFixed(2)}</strong></div>
                 <div class="progress mb-2" style="height:8px;background:#3f3f46;">
                   <div class="progress-bar bg-success" style="width:55%;"></div>
                 </div>
-                <div class="d-flex justify-content-between" style="font-size:0.75rem;color:#626571;">
+                <div class="d-flex justify-content-between" style="font-size:0.75rem;color:#a1a1aa;">
                   <span class="text-success font-weight-bold">✓ Order Placed</span>
                   <span class="text-success font-weight-bold">✓ Confirmed</span>
                   <span>Packing</span>
@@ -836,14 +836,14 @@
 
             ${orders.length > 0 ? `
               <div class="mt-3">
-                <div class="small mb-2" style="color:#626571;">Recent Orders on This Device:</div>
+                <div class="small mb-2" style="color:#a1a1aa;">Recent Orders on This Device:</div>
                 <div class="d-flex flex-wrap" style="gap:6px;">
-                  ${orders.slice(0, 5).map(o => `<button type="button" class="btn btn-sm btn-outline-dark bm-recent-order-btn" data-oid="${o.orderId}">${o.orderId} ($${o.total.toFixed(2)})</button>`).join('')}
+                  ${orders.slice(0, 5).map(o => `<button type="button" class="btn btn-sm btn-outline-light bm-recent-order-btn" data-oid="${o.orderId}">${o.orderId} ($${o.total.toFixed(2)})</button>`).join('')}
                 </div>
               </div>
             ` : ''}
 
-            <div class="text-center mt-3 small" style="color:#626571;">
+            <div class="text-center mt-3 small" style="color:#a1a1aa;">
               Need assistance? <a href="/contact-form" id="bm-track-support-link" class="text-white font-weight-bold" style="text-decoration:underline;">Contact Customer Support</a>
             </div>
           </div>
@@ -1161,8 +1161,8 @@
       };
 
       modal.innerHTML = `
-        <div class="bm-order-dialog p-3 p-md-4" style="max-width:720px;background:#FAFAFC;color:#25252D;">
-          <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#F0F1F5;color:#321B3B;">&times;</button>
+        <div class="bm-order-dialog p-3 p-md-4" style="max-width:720px;background:#111111;color:#e4e4e7;">
+          <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#27272a;color:#fff;">&times;</button>
           <div class="bm-about-hero mb-3">
             <h3 class="font-weight-bold text-white mb-2" style="line-height:1.18;letter-spacing:0.4px;">BIG BRANDS. BIGGER VALUE.</h3>
             <p class="mb-3 small" style="color:#cbd5e1;font-size:0.95rem;">Discover everyday favorites and exciting savings across your favorite categories.</p>
@@ -1195,14 +1195,14 @@
             </button>
           </div>
 
-          <div id="bm-bb-cat-detail" class="bm-about-grid-card small mb-3" style="line-height:1.65;color:#25252D;border-color:#321B3B;">
+          <div id="bm-bb-cat-detail" class="bm-about-grid-card small mb-3" style="line-height:1.65;color:#d4d4d8;border-color:#fb923c;">
             <div class="d-flex justify-content-between align-items-center mb-2">
               <h6 class="font-weight-bold text-white mb-0">${BB_SECTIONS.brands.title}</h6>
             </div>
             ${BB_SECTIONS.brands.text}
           </div>
 
-          <div class="text-center small pt-2" style="color:#626571;border-top:1px solid #E1E3EA;">
+          <div class="text-center small pt-2" style="color:#a1a1aa;border-top:1px solid #27272a;">
             <div class="font-weight-bold text-white mb-1">H-US Mart — Everyday Essentials. Extraordinary Value.</div>
             <div style="font-size:0.76rem;">All products and promotional offers are subject to availability. Individual promotional terms may apply. Third-party brand names and trademarks remain the property of their respective owners.</div>
           </div>
@@ -1235,7 +1235,7 @@
           catDetail.innerHTML = `
             <div class="d-flex justify-content-between align-items-center mb-2">
               <h6 class="font-weight-bold text-white mb-0">${sec.title}</h6>
-              ${sec.filter ? `<button type="button" class="btn btn-sm btn-outline-dark" id="bm-bb-shop-cat-btn">Shop ${sec.title}</button>` : ''}
+              ${sec.filter ? `<button type="button" class="btn btn-sm btn-outline-light" id="bm-bb-shop-cat-btn">Shop ${sec.title}</button>` : ''}
             </div>
             ${sec.text}
           `;
@@ -1289,23 +1289,23 @@
               <li>Relevant product documentation.</li>
               <li>Commercial terms and contact information.</li>
             </ul>
-            <p class="mb-0" style="color:#626571;font-size:0.78rem;">All potential supplier relationships are subject to appropriate business evaluation and mutually agreed commercial terms.</p>
+            <p class="mb-0" style="color:#a1a1aa;font-size:0.78rem;">All potential supplier relationships are subject to appropriate business evaluation and mutually agreed commercial terms.</p>
           `
         },
         contact: {
           title: 'Contact Our Business Team',
           html: `
             <p class="mb-2"><strong class="text-white">Hamnah Trading Inc.</strong><br>D/B/A H-US Mart</p>
-            <p class="mb-1"><strong class="text-white">Email:</strong> <a href="mailto:contact@hamnahtradinginc.com?subject=Supplier%20Partnership%20Inquiry" style="color:#A3264D;font-weight:600;">contact@hamnahtradinginc.com</a></p>
-            <p class="mb-2"><strong class="text-white">Phone:</strong> <a href="tel:+19293733003" style="color:#A3264D;font-weight:600;">+1 (929) 373-3003</a></p>
+            <p class="mb-1"><strong class="text-white">Email:</strong> <a href="mailto:contact@hamnahtradinginc.com?subject=Supplier%20Partnership%20Inquiry" style="color:#fb923c;">contact@hamnahtradinginc.com</a></p>
+            <p class="mb-2"><strong class="text-white">Phone:</strong> <a href="tel:+19293733003" style="color:#fb923c;">+1 (929) 373-3003</a></p>
             <p class="mb-0"><strong class="text-white">Suggested Email Subject:</strong> Supplier Partnership Inquiry | [Company Name]</p>
           `
         }
       };
 
       modal.innerHTML = `
-        <div class="bm-order-dialog p-3 p-md-4" style="max-width:680px;background:#FAFAFC;color:#25252D;">
-          <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#F0F1F5;color:#321B3B;">&times;</button>
+        <div class="bm-order-dialog p-3 p-md-4" style="max-width:680px;background:#111111;color:#e4e4e7;">
+          <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#27272a;color:#fff;">&times;</button>
           <div class="bm-about-hero mb-3">
             <div class="small text-uppercase mb-2" style="letter-spacing:1.2px;color:#93c5fd;font-weight:600;">SUPPLIER &amp; VENDOR RELATIONS</div>
             <h3 class="font-weight-bold text-white mb-2" style="line-height:1.2;">Building Strong Partnerships. Creating Sustainable Value.</h3>
@@ -1343,11 +1343,11 @@
               </button>
             </div>
           </div>
-          <div id="bm-sup-detail" class="bm-about-grid-card small mb-3" style="line-height:1.65;color:#25252D;border-color:#321B3B;">
+          <div id="bm-sup-detail" class="bm-about-grid-card small mb-3" style="line-height:1.65;color:#d4d4d8;border-color:#fb923c;">
             <h6 class="font-weight-bold text-white mb-2">${SUP_SECTIONS.building.title}</h6>
             ${SUP_SECTIONS.building.html}
           </div>
-          <div class="text-center small pt-2 font-weight-bold text-white" style="border-top:1px solid #E1E3EA;">
+          <div class="text-center small pt-2 font-weight-bold text-white" style="border-top:1px solid #27272a;">
             We look forward to exploring opportunities for professional and mutually beneficial business relationships.
           </div>
         </div>
@@ -1426,9 +1426,9 @@
           title: 'General Career Inquiries',
           html: `
             <p class="mb-2">Individuals interested in potential future opportunities may submit their professional inquiries to our corporate contact email. Please include your name, relevant professional background, and area of interest.</p>
-            <p class="mb-1"><strong class="text-white">Email:</strong> <a href="mailto:contact@hamnahtradinginc.com?subject=Career%20Inquiry" style="color:#A3264D;font-weight:600;">contact@hamnahtradinginc.com</a></p>
+            <p class="mb-1"><strong class="text-white">Email:</strong> <a href="mailto:contact@hamnahtradinginc.com?subject=Career%20Inquiry" style="color:#fb923c;">contact@hamnahtradinginc.com</a></p>
             <p class="mb-2"><strong class="text-white">Subject Line:</strong> Career Inquiry &ndash; [Your Area of Interest]</p>
-            <p class="mb-0" style="color:#626571;font-size:0.78rem;">Submission of an inquiry does not guarantee an interview or employment offer.</p>
+            <p class="mb-0" style="color:#a1a1aa;font-size:0.78rem;">Submission of an inquiry does not guarantee an interview or employment offer.</p>
           `
         }
       };
@@ -1443,8 +1443,8 @@
       ];
 
       modal.innerHTML = `
-        <div class="bm-order-dialog p-3 p-md-4" style="max-width:680px;background:#FAFAFC;color:#25252D;">
-          <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#F0F1F5;color:#321B3B;">&times;</button>
+        <div class="bm-order-dialog p-3 p-md-4" style="max-width:680px;background:#111111;color:#e4e4e7;">
+          <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#27272a;color:#fff;">&times;</button>
           <div class="bm-about-hero mb-3">
             <div class="small text-uppercase mb-2" style="letter-spacing:1.2px;color:#93c5fd;font-weight:600;">CAREERS AT H-US MART</div>
             <h3 class="font-weight-bold text-white mb-2" style="line-height:1.2;">Build Your Future. Create Meaningful Opportunities.</h3>
@@ -1457,7 +1457,7 @@
                 <div class="bm-about-grid-card bm-about-clickable" data-cr-sec="${c.k}">
                   <div class="mb-2"><i class="${c.icon} text-white" style="font-size:1.25rem;"></i></div>
                   <h6 class="font-weight-bold text-white mb-1">${c.label}</h6>
-                  <div class="small" style="color:#626571;">Explore potential career opportunities.</div>
+                  <div class="small" style="color:#a1a1aa;">Explore potential career opportunities.</div>
                 </div>
               </div>
             `).join('')}
@@ -1470,12 +1470,12 @@
             <div class="col-6 p-1"><button type="button" class="bm-effect-btn" data-cr-sec="inquiries"><span>General Career Inquiries</span><i class="fas fa-chevron-right"></i></button></div>
           </div>
 
-          <div id="bm-cr-detail" class="bm-about-grid-card small mb-3" style="line-height:1.65;color:#25252D;border-color:#321B3B;">
+          <div id="bm-cr-detail" class="bm-about-grid-card small mb-3" style="line-height:1.65;color:#d4d4d8;border-color:#fb923c;">
             <h6 class="font-weight-bold text-white mb-2">${CR_SECTIONS.future.title}</h6>
             ${CR_SECTIONS.future.html}
           </div>
 
-          <div class="text-center small pt-2 font-weight-bold text-white" style="border-top:1px solid #E1E3EA;">
+          <div class="text-center small pt-2 font-weight-bold text-white" style="border-top:1px solid #27272a;">
             H-US Mart ~ Grow Professionally. Contribute Meaningfully.
           </div>
         </div>
@@ -1540,15 +1540,15 @@
           html: `
             <p class="mb-2">For information about our business development initiatives or potential commercial opportunities, please contact:</p>
             <p class="mb-2"><strong class="text-white">Hamnah Trading Inc.</strong><br>D/B/A H-US Mart</p>
-            <p class="mb-1"><strong class="text-white">Email:</strong> <a href="mailto:contact@hamnahtradinginc.com" style="color:#A3264D;font-weight:600;">contact@hamnahtradinginc.com</a></p>
-            <p class="mb-0"><strong class="text-white">Phone:</strong> <a href="tel:+19293733003" style="color:#A3264D;font-weight:600;">+1 (929) 373-3003</a></p>
+            <p class="mb-1"><strong class="text-white">Email:</strong> <a href="mailto:contact@hamnahtradinginc.com" style="color:#fb923c;">contact@hamnahtradinginc.com</a></p>
+            <p class="mb-0"><strong class="text-white">Phone:</strong> <a href="tel:+19293733003" style="color:#fb923c;">+1 (929) 373-3003</a></p>
           `
         }
       };
 
       modal.innerHTML = `
-        <div class="bm-order-dialog p-3 p-md-4" style="max-width:680px;background:#FAFAFC;color:#25252D;">
-          <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#F0F1F5;color:#321B3B;">&times;</button>
+        <div class="bm-order-dialog p-3 p-md-4" style="max-width:680px;background:#111111;color:#e4e4e7;">
+          <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#27272a;color:#fff;">&times;</button>
           <div class="bm-about-hero mb-3">
             <div class="small text-uppercase mb-2" style="letter-spacing:1.2px;color:#93c5fd;font-weight:600;">NEW STORE OPENINGS</div>
             <h3 class="font-weight-bold text-white mb-2" style="line-height:1.2;">Looking Ahead. Building New Opportunities.</h3>
@@ -1586,11 +1586,11 @@
               </button>
             </div>
           </div>
-          <div id="bm-ns-detail" class="bm-about-grid-card small mb-3" style="line-height:1.65;color:#25252D;border-color:#321B3B;">
+          <div id="bm-ns-detail" class="bm-about-grid-card small mb-3" style="line-height:1.65;color:#d4d4d8;border-color:#fb923c;">
             <h6 class="font-weight-bold text-white mb-2">${NS_SECTIONS.looking.title}</h6>
             ${NS_SECTIONS.looking.html}
           </div>
-          <div class="text-center small pt-2 font-weight-bold text-white" style="border-top:1px solid #E1E3EA;">
+          <div class="text-center small pt-2 font-weight-bold text-white" style="border-top:1px solid #27272a;">
             H-US Mart ~ Building Value. Exploring New Possibilities.
           </div>
         </div>
@@ -1666,8 +1666,8 @@
       };
 
       modal.innerHTML = `
-        <div class="bm-order-dialog p-3 p-md-4" style="max-width:720px;background:#FAFAFC;color:#25252D;">
-          <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#F0F1F5;color:#321B3B;">&times;</button>
+        <div class="bm-order-dialog p-3 p-md-4" style="max-width:720px;background:#111111;color:#e4e4e7;">
+          <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#27272a;color:#fff;">&times;</button>
           <div class="bm-about-hero mb-3">
             <div class="small text-uppercase mb-2" style="letter-spacing:1.2px;color:#93c5fd;font-weight:600;">SEASONAL DEALS</div>
             <h3 class="font-weight-bold text-white mb-2" style="line-height:1.18;">Celebrate Every Season with Exceptional Value.</h3>
@@ -1700,7 +1700,7 @@
             </button>
           </div>
 
-          <div id="bm-seas-detail" class="bm-about-grid-card small mb-3" style="line-height:1.65;color:#25252D;border-color:#321B3B;">
+          <div id="bm-seas-detail" class="bm-about-grid-card small mb-3" style="line-height:1.65;color:#d4d4d8;border-color:#fb923c;">
             <h6 class="font-weight-bold text-white mb-2">${SEAS_SECTIONS.celebrate.title}</h6>
             ${SEAS_SECTIONS.celebrate.text}
           </div>
@@ -1732,7 +1732,7 @@
             </div>
           </div>
 
-          <div class="text-center small pt-2" style="color:#626571;border-top:1px solid #E1E3EA;">
+          <div class="text-center small pt-2" style="color:#a1a1aa;border-top:1px solid #27272a;">
             <div class="font-weight-bold text-white mb-1">Every Season. Every Occasion. Everyday Value.</div>
             <div style="font-size:0.76rem;">Seasonal products, promotions, and advertised offers are subject to availability and applicable promotional terms.</div>
           </div>
@@ -1765,7 +1765,7 @@
           seasDetail.innerHTML = `
             <div class="d-flex justify-content-between align-items-center mb-2">
               <h6 class="font-weight-bold text-white mb-0">${sec.title}</h6>
-              ${sec.filter ? `<button type="button" class="btn btn-sm btn-outline-dark" id="bm-seas-shop-btn">Shop ${sec.title}</button>` : ''}
+              ${sec.filter ? `<button type="button" class="btn btn-sm btn-outline-light" id="bm-seas-shop-btn">Shop ${sec.title}</button>` : ''}
             </div>
             ${sec.text}
           `;
@@ -1872,8 +1872,8 @@
       };
 
       modal.innerHTML = `
-        <div class="bm-order-dialog p-3 p-md-4" style="max-width:520px;background:#FAFAFC;color:#25252D;">
-          <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#F0F1F5;color:#321B3B;">&times;</button>
+        <div class="bm-order-dialog p-3 p-md-4" style="max-width:520px;background:#111111;color:#e4e4e7;">
+          <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#27272a;color:#fff;">&times;</button>
           <div class="bm-about-hero bm-about-clickable mb-3" data-about-key="company">
             <div class="small text-uppercase mb-2" style="letter-spacing:1.2px;color:#93c5fd;font-weight:600;">OUR COMPANY</div>
             <h3 class="font-weight-bold text-white mb-2" style="line-height:1.22;">Bringing Exceptional Value to Everyday Life.</h3>
@@ -1883,27 +1883,27 @@
             <div class="col-6 p-2">
               <div class="bm-about-grid-card bm-about-clickable" data-about-key="story">
                 <div class="h3 font-weight-bold text-white mb-1">2021</div>
-                <div class="small" style="color:#626571;">Year Established</div>
+                <div class="small" style="color:#a1a1aa;">Year Established</div>
               </div>
             </div>
             <div class="col-6 p-2">
               <div class="bm-about-grid-card bm-about-clickable" data-about-key="newyork">
                 <div class="h3 font-weight-bold text-white mb-1">New York</div>
-                <div class="small" style="color:#626571;">Company's Home State</div>
+                <div class="small" style="color:#a1a1aa;">Company's Home State</div>
               </div>
             </div>
             <div class="col-6 p-2">
               <div class="bm-about-grid-card bm-about-clickable" data-about-key="mission">
                 <div class="mb-2"><i class="fas fa-bullseye text-white" style="font-size:1.25rem;"></i></div>
                 <h6 class="font-weight-bold text-white mb-1">Our Mission</h6>
-                <div class="small" style="color:#626571;">Making everyday value more accessible.</div>
+                <div class="small" style="color:#a1a1aa;">Making everyday value more accessible.</div>
               </div>
             </div>
             <div class="col-6 p-2">
               <div class="bm-about-grid-card bm-about-clickable" data-about-key="vision">
                 <div class="mb-2"><i class="far fa-eye text-white" style="font-size:1.25rem;"></i></div>
                 <h6 class="font-weight-bold text-white mb-1">Our Vision</h6>
-                <div class="small" style="color:#626571;">Building a trusted American retail brand.</div>
+                <div class="small" style="color:#a1a1aa;">Building a trusted American retail brand.</div>
               </div>
             </div>
           </div>
@@ -1916,7 +1916,7 @@
             <div class="col-4 bm-about-val-item bm-about-clickable" data-about-key="innovation"><i class="far fa-lightbulb"></i><span>Innovation</span></div>
             <div class="col-4 bm-about-val-item bm-about-clickable" data-about-key="growth"><i class="fas fa-seedling"></i><span>Growth</span></div>
           </div>
-          <div id="bm-about-detail-panel" class="bm-about-grid-card small mt-2" style="display:none;line-height:1.65;color:#25252D;border-color:#321B3B;"></div>
+          <div id="bm-about-detail-panel" class="bm-about-grid-card small mt-2" style="display:none;line-height:1.65;color:#d4d4d8;border-color:#fb923c;"></div>
         </div>
       `;
       modal.classList.add('active');
@@ -1962,10 +1962,10 @@
       ];
       modal.innerHTML = `
         <div class="bm-order-dialog p-3 p-md-4" style="max-width:680px;background:#111111;">
-          <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#F0F1F5;color:#321B3B;">&times;</button>
+          <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#27272a;color:#fff;">&times;</button>
           <div class="bm-faq-card">
             <h4 class="font-weight-bold text-white mb-1">Frequently Asked Questions</h4>
-            <p class="small mb-3" style="color:#626571;">Everything You Need to Know About Shopping at H-US Mart</p>
+            <p class="small mb-3" style="color:#a1a1aa;">Everything You Need to Know About Shopping at H-US Mart</p>
             <div id="bm-faq-accordion">
               ${FAQ_ITEMS.map((item, idx) => `
                 <div class="bm-faq-item${idx === 0 ? ' active' : ''}">
@@ -2264,55 +2264,6 @@
     // D. Setup Real-time Menu & Global Link Interceptors
     setupMenuSyncInterceptors();
     setupGlobalLinkInterceptors();
-
-    const heroExplore = document.getElementById('hus-hero-explore-btn');
-    if (heroExplore) {
-      heroExplore.addEventListener('click', () => {
-        const list = catalogProducts && catalogProducts.length ? catalogProducts : [];
-        if (list.length) {
-          renderFilteredProducts(list, 'All Featured Products', 'H-US Mart Catalog');
-        } else {
-          loadCatalog().then(data => renderFilteredProducts(data || [], 'All Featured Products', 'H-US Mart Catalog'));
-        }
-      });
-    }
-
-    document.querySelectorAll('.hus-cat-link').forEach(link => {
-      link.addEventListener('click', function(e) {
-        e.preventDefault();
-        document.querySelectorAll('.hus-cat-link').forEach(l => l.classList.remove('active'));
-        this.classList.add('active');
-        const filterKey = this.getAttribute('data-cat-filter') || '';
-        const label = this.textContent.trim();
-        const runFilter = (list) => {
-          const filtered = filterKey
-            ? list.filter(p =>
-                (p.department && p.department.toLowerCase().includes(filterKey.toLowerCase())) ||
-                (p.category && p.category.toLowerCase().includes(filterKey.toLowerCase())) ||
-                (p.tags && p.tags.some(t => t.toLowerCase().includes(filterKey.toLowerCase()))) ||
-                (p.badge && p.badge.toLowerCase().includes(filterKey.toLowerCase())) ||
-                (p.title && p.title.toLowerCase().includes(filterKey.toLowerCase()))
-              )
-            : list;
-          renderFilteredProducts(filtered.length ? filtered : list, label, 'Category');
-        };
-        if (catalogProducts && catalogProducts.length) {
-          runFilter(catalogProducts);
-        } else {
-          loadCatalog().then(runFilter);
-        }
-      });
-    });
-
-    const footerNl = document.getElementById('hus-footer-newsletter-form');
-    if (footerNl) {
-      footerNl.addEventListener('submit', function(e) {
-        e.preventDefault();
-        const inp = this.querySelector('input[type="email"]');
-        if (inp) inp.value = '';
-        showToast('Thank you for subscribing to H-US Mart updates!');
-      });
-    }
 
     renderCart();
   }
