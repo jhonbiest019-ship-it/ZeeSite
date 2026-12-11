@@ -924,7 +924,45 @@
           <p class="mb-0 font-weight-bold text-dark">We appreciate your business and thank you for shopping with H-US Mart.</p>
         `
       },
-      '/returns-policy': { title: 'Returns & Exchanges', body: '<p>30-day hassle-free returns on all unused items in original packaging. Contact our support team with your Order ID to initiate a return.</p>' },
+      '/returns-policy': {
+        title: 'Returns & Exchanges Policy',
+        body: `
+          <h6 class="font-weight-bold text-dark mb-2">Shop with Confidence at H-US Mart</h6>
+          <p>Your satisfaction matters to us. At H-US Mart, we are committed to providing a fair, transparent, and customer-friendly approach to returns and exchanges.</p>
+          <p>If your purchase does not meet your expectations, we encourage you to review the following guidelines.</p>
+          <p class="mb-2"><strong>1. Return Eligibility</strong><br>Eligible merchandise may be returned within 30 calendar days of delivery for online purchases or the date of purchase for in-store transactions.<br>To qualify for a standard return:</p>
+          <ul class="pl-3 mb-2">
+            <li>The item must be unused and in its original condition.</li>
+            <li>Original packaging, accessories, and accompanying materials should be included.</li>
+            <li>A valid receipt, order confirmation, or other acceptable proof of purchase must be provided.</li>
+            <li>The product must not fall within an excluded return category.</li>
+          </ul>
+          <p class="mb-2"><strong>2. Non-Returnable Merchandise</strong><br>Unless defective, incorrectly supplied, or otherwise required by law, the following products may be excluded from standard returns:</p>
+          <ul class="pl-3 mb-2">
+            <li>Opened personal care and hygiene products.</li>
+            <li>Opened cosmetics and certain health-related products.</li>
+            <li>Perishable food and beverage products.</li>
+            <li>Gift cards and prepaid products.</li>
+            <li>Merchandise clearly identified as final sale or sold as-is before purchase.</li>
+          </ul>
+          <p class="mb-2">Regular promotional and discounted merchandise remains eligible unless expressly designated as final sale before purchase.</p>
+          <p class="mb-2"><strong>3. Damaged, Defective, or Incorrect Items</strong><br>If you receive damaged, defective, incomplete, or incorrect merchandise, please contact our customer support team promptly.<br>Please provide your order number, a description of the issue, and photographs where available.<br>Following our review, we will provide an appropriate resolution, which may include a replacement, exchange, or refund.</p>
+          <p class="mb-2"><strong>4. How to Request a Return</strong><br>To initiate a return for an online purchase:</p>
+          <ol class="pl-3 mb-2">
+            <li>Contact our customer support team.</li>
+            <li>Provide your order details and the reason for the return.</li>
+            <li>Follow the return instructions provided by our team.</li>
+            <li>Package the merchandise appropriately for transportation.</li>
+          </ol>
+          <p class="mb-2">For in-store purchases, where applicable, please follow the return instructions provided at the point of purchase.</p>
+          <p class="mb-2"><strong>5. Refunds</strong><br>Once returned merchandise has been received and inspected, eligible refunds will be issued to the original payment method.<br>Please allow approximately 5–10 business days after refund issuance for the amount to appear in your account, depending on your financial institution.<br>No restocking fee applies to eligible standard returns.</p>
+          <p class="mb-2"><strong>6. Return Shipping Costs</strong><br>Customers may be responsible for return shipping costs when returning merchandise due to a change of mind or personal preference.<br>Where a return results from an error attributable to H-US Mart, including eligible defective or incorrectly supplied merchandise, we will provide an appropriate return shipping solution.<br>Original shipping charges for change-of-mind returns are non-refundable unless otherwise required by applicable law.</p>
+          <p class="mb-2"><strong>7. Exchanges</strong><br>Exchanges are subject to product availability and applicable return eligibility requirements.<br>If a replacement product is unavailable, an eligible refund may be provided.</p>
+          <p class="mb-2"><strong>8. Consumer Rights</strong><br>Nothing in this policy is intended to restrict any rights or remedies available to customers under applicable consumer protection laws.<br>Customers are entitled to request a written copy of this Returns &amp; Exchanges Policy.</p>
+          <p class="mb-2"><strong>9. Contact Us</strong><br>For assistance with returns, exchanges, or refunds:<br><strong>Email:</strong> <a href="mailto:contact@hamnahtradinginc.com">contact@hamnahtradinginc.com</a><br><strong>Phone:</strong> <a href="tel:+19293733003">+1 (929) 373-3003</a></p>
+          <p class="mb-0 font-weight-bold text-dark">Thank you for choosing H-US Mart. We appreciate your confidence in our business.</p>
+        `
+      },
       '/privacy-policy': { title: 'Privacy Policy', body: '<p>Hamnah Trading Inc. (D/B/A H-US Mart) respects your privacy. Customer order details are used solely for order fulfillment and delivery updates.</p>' },
       '/terms-of-use': { title: 'Terms of Service', body: '<p>All products are subject to availability. Prices and promotional deals are updated in real time.</p>' },
       '/about-bandm-stores': { title: 'About H-US Mart', body: '<p><strong>Hamnah Trading Inc. (D/B/A H-US Mart)</strong> — Big Brands, Big Savings across Home, Kitchen, Toys, Electronics, and Seasonal essentials.</p><p>13840 97th Ave, Jamaica, NY 11435, USA.</p>' },
