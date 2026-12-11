@@ -1245,6 +1245,141 @@
       return;
     }
 
+    if (route === '/seasonal-favourites') {
+      const SEAS_SECTIONS = {
+        celebrate: {
+          title: 'Celebrate Every Season with Exceptional Value.',
+          filter: 'Seasonal',
+          text: `
+            <p class="mb-2">Every season brings new opportunities to refresh your home, celebrate special occasions, and discover exciting products.</p>
+            <p class="mb-2">At H-US Mart, our seasonal retail selections are designed to help customers prepare for life's special moments while making the most of their shopping budgets.</p>
+            <p class="mb-0">From spring refreshes and summer adventures to holiday celebrations and winter essentials, discover products suited to the changing seasons.</p>
+          `
+        },
+        spring: {
+          title: 'Spring Refresh',
+          filter: 'Home',
+          text: '<p class="mb-0">Welcome the new season with home organization products, cleaning essentials, garden accessories, and fresh decorative ideas.</p>'
+        },
+        summer: {
+          title: 'Summer Essentials',
+          filter: 'Seasonal',
+          text: '<p class="mb-0">Prepare for warmer days with outdoor living products, garden merchandise, travel accessories, and summer lifestyle essentials.</p>'
+        },
+        school: {
+          title: 'Back-to-School',
+          filter: 'Toys',
+          text: '<p class="mb-0">Discover school supplies, stationery, organization solutions, and practical products designed to help students and families prepare for the academic year.</p>'
+        },
+        fall: {
+          title: 'Fall Favorites',
+          filter: 'Home',
+          text: '<p class="mb-0">Embrace the changing season with cozy home accessories, autumn-inspired d&eacute;cor, household essentials, and seasonal merchandise.</p>'
+        },
+        holiday: {
+          title: 'Holiday Shopping',
+          filter: 'Christmas',
+          text: '<p class="mb-0">Celebrate the festive season with gift ideas, decorations, toys, household products, and seasonal favorites for the entire family.</p>'
+        },
+        winter: {
+          title: 'Winter Essentials',
+          filter: 'Winter',
+          text: '<p class="mb-0">Explore practical merchandise designed to support comfort, convenience, and everyday living throughout the colder months.</p>'
+        },
+        ahead: {
+          title: 'Stay Ahead of the Season',
+          filter: '',
+          text: `
+            <p class="mb-2">Visit our website regularly to discover seasonal product selections, promotional campaigns, and special shopping opportunities as they become available.</p>
+            <p class="mb-0">Subscribe to our newsletter, where available, to stay informed about upcoming offers and product announcements.</p>
+          `
+        }
+      };
+
+      modal.innerHTML = `
+        <div class="bm-order-dialog p-3 p-md-4" style="max-width:720px;background:#111111;color:#e4e4e7;">
+          <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#27272a;color:#fff;">&times;</button>
+          <div class="bm-about-hero mb-3">
+            <div class="small text-uppercase mb-2" style="letter-spacing:1.2px;color:#93c5fd;font-weight:600;">SEASONAL DEALS</div>
+            <h3 class="font-weight-bold text-white mb-2" style="line-height:1.18;">Celebrate Every Season with Exceptional Value.</h3>
+            <p class="mb-3 small" style="color:#cbd5e1;">Every Season. Every Occasion. Everyday Value.</p>
+            <button type="button" class="btn btn-light font-weight-bold px-4 py-2" id="bm-seas-explore-btn" style="border-radius:10px;color:#0b1d3a;">Shop Seasonal Deals</button>
+          </div>
+
+          <div class="mb-2">
+            <button type="button" class="bm-effect-btn active" data-seas-sec="celebrate">
+              <span><i class="fas fa-sun mr-2"></i>Celebrate Every Season with Exceptional Value.</span>
+              <i class="fas fa-chevron-right"></i>
+            </button>
+          </div>
+
+          <div class="row no-gutters mb-2" style="margin-left:-4px;margin-right:-4px;">
+            ${['spring', 'summer', 'school', 'fall', 'holiday', 'winter'].map(k => `
+              <div class="col-6 col-sm-4 p-1">
+                <button type="button" class="bm-effect-btn" data-seas-sec="${k}">
+                  <span>${SEAS_SECTIONS[k].title}</span>
+                  <i class="fas fa-chevron-right"></i>
+                </button>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="mb-3">
+            <button type="button" class="bm-effect-btn" data-seas-sec="ahead">
+              <span><i class="fas fa-bell mr-2"></i>Stay Ahead of the Season</span>
+              <i class="fas fa-chevron-right"></i>
+            </button>
+          </div>
+
+          <div id="bm-seas-detail" class="bm-about-grid-card small mb-3" style="line-height:1.65;color:#d4d4d8;border-color:#fb923c;">
+            <h6 class="font-weight-bold text-white mb-2">${SEAS_SECTIONS.celebrate.title}</h6>
+            ${SEAS_SECTIONS.celebrate.text}
+          </div>
+
+          <div class="text-center small pt-2" style="color:#a1a1aa;border-top:1px solid #27272a;">
+            <div class="font-weight-bold text-white mb-1">Every Season. Every Occasion. Everyday Value.</div>
+            <div style="font-size:0.76rem;">Seasonal products, promotions, and advertised offers are subject to availability and applicable promotional terms.</div>
+          </div>
+        </div>
+      `;
+      modal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('bm-order-close-btn').onclick = closeOrderModal;
+      modal.onclick = (e) => { if (e.target === modal) closeOrderModal(); };
+
+      const showSeasonalProducts = (filterKey, label) => {
+        closeOrderModal();
+        const list = catalogProducts && catalogProducts.length ? catalogProducts : [];
+        const filtered = filterKey
+          ? list.filter(p => (p.department && p.department.toLowerCase().includes(filterKey.toLowerCase())) || (p.tags && p.tags.some(t => t.toLowerCase().includes(filterKey.toLowerCase()))) || (p.title && p.title.toLowerCase().includes(filterKey.toLowerCase())))
+          : list;
+        renderFilteredProducts(filtered.length ? filtered : list, label || 'Seasonal Deals', 'Seasonal');
+      };
+
+      document.getElementById('bm-seas-explore-btn').onclick = () => showSeasonalProducts('Christmas', 'Seasonal Deals');
+
+      const seasDetail = document.getElementById('bm-seas-detail');
+      modal.querySelectorAll('[data-seas-sec]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const k = btn.getAttribute('data-seas-sec');
+          const sec = SEAS_SECTIONS[k];
+          if (!sec || !seasDetail) return;
+          modal.querySelectorAll('[data-seas-sec]').forEach(x => x.classList.remove('active'));
+          btn.classList.add('active');
+          seasDetail.innerHTML = `
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h6 class="font-weight-bold text-white mb-0">${sec.title}</h6>
+              ${sec.filter ? `<button type="button" class="btn btn-sm btn-outline-light" id="bm-seas-shop-btn">Shop ${sec.title}</button>` : ''}
+            </div>
+            ${sec.text}
+          `;
+          const shopBtn = document.getElementById('bm-seas-shop-btn');
+          if (shopBtn) shopBtn.onclick = () => showSeasonalProducts(sec.filter, sec.title);
+        });
+      });
+      return;
+    }
+
     if (route === '/about-bandm-stores') {
       const ABOUT_SECTIONS = {
         company: {
@@ -1612,7 +1747,7 @@
         return; // handled by Store Finder
       }
 
-      const infoRoutes = ['/help', '/faqs', '/contact-form', '/shipping-delivery', '/returns-policy', '/privacy-policy', '/terms-of-use', '/about-bandm-stores', '/products/all-categories', '/careers', '/newsletter', '/new-stores'];
+      const infoRoutes = ['/help', '/faqs', '/contact-form', '/shipping-delivery', '/returns-policy', '/privacy-policy', '/terms-of-use', '/about-bandm-stores', '/products/all-categories', '/seasonal-favourites', '/careers', '/newsletter', '/new-stores'];
       if (infoRoutes.includes(cleanPath)) {
         e.preventDefault();
         openInfoModal(cleanPath);
