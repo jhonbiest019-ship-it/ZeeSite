@@ -1246,6 +1246,131 @@
       return;
     }
 
+    if (route === '/supplier-relations') {
+      const SUP_SECTIONS = {
+        building: {
+          title: 'Building Strong Partnerships. Creating Sustainable Value.',
+          html: `
+            <p class="mb-2">At Hamnah Trading Inc., doing business as H-US Mart, we recognize that meaningful supplier relationships are fundamental to building a reliable and sustainable retail business.</p>
+            <p class="mb-0">We seek to develop professional commercial relationships with manufacturers, wholesalers, authorized distributors, brand representatives, and suppliers who share our commitment to quality, integrity, reliability, and customer satisfaction.</p>
+          `
+        },
+        philosophy: {
+          title: 'Our Partnership Philosophy',
+          html: `
+            <p class="mb-2">We believe that successful business relationships are built upon transparency, mutual respect, consistent communication, and shared commercial objectives.</p>
+            <p class="mb-0">Our approach to supplier engagement emphasizes responsible sourcing, operational reliability, product quality, and long-term commercial value.</p>
+          `
+        },
+        areas: {
+          title: 'Areas of Commercial Interest',
+          html: `
+            <p class="mb-2">We welcome relevant supplier inquiries across a diverse range of retail product categories, including:</p>
+            <ul class="pl-3 mb-0">
+              <li>Household and everyday consumer goods.</li>
+              <li>Health, beauty, and personal care products.</li>
+              <li>Home and kitchen merchandise.</li>
+              <li>Toys, games, and lifestyle products.</li>
+              <li>Electronics and accessories.</li>
+              <li>Pet supplies.</li>
+              <li>Seasonal merchandise.</li>
+            </ul>
+          `
+        },
+        become: {
+          title: 'Become a Potential Supplier',
+          html: `
+            <p class="mb-2">Businesses interested in exploring commercial opportunities with H-US Mart are encouraged to provide the following information:</p>
+            <ul class="pl-3 mb-2">
+              <li>Registered company name and business details.</li>
+              <li>Product catalog and available merchandise.</li>
+              <li>Wholesale pricing and purchasing requirements.</li>
+              <li>Distribution and fulfillment capabilities.</li>
+              <li>Relevant product documentation.</li>
+              <li>Commercial terms and contact information.</li>
+            </ul>
+            <p class="mb-0" style="color:#a1a1aa;font-size:0.78rem;">All potential supplier relationships are subject to appropriate business evaluation and mutually agreed commercial terms.</p>
+          `
+        },
+        contact: {
+          title: 'Contact Our Business Team',
+          html: `
+            <p class="mb-2"><strong class="text-white">Hamnah Trading Inc.</strong><br>D/B/A H-US Mart</p>
+            <p class="mb-1"><strong class="text-white">Email:</strong> <a href="mailto:contact@hamnahtradinginc.com?subject=Supplier%20Partnership%20Inquiry" style="color:#fb923c;">contact@hamnahtradinginc.com</a></p>
+            <p class="mb-2"><strong class="text-white">Phone:</strong> <a href="tel:+19293733003" style="color:#fb923c;">+1 (929) 373-3003</a></p>
+            <p class="mb-0"><strong class="text-white">Suggested Email Subject:</strong> Supplier Partnership Inquiry | [Company Name]</p>
+          `
+        }
+      };
+
+      modal.innerHTML = `
+        <div class="bm-order-dialog p-3 p-md-4" style="max-width:680px;background:#111111;color:#e4e4e7;">
+          <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#27272a;color:#fff;">&times;</button>
+          <div class="bm-about-hero mb-3">
+            <div class="small text-uppercase mb-2" style="letter-spacing:1.2px;color:#93c5fd;font-weight:600;">SUPPLIER &amp; VENDOR RELATIONS</div>
+            <h3 class="font-weight-bold text-white mb-2" style="line-height:1.2;">Building Strong Partnerships. Creating Sustainable Value.</h3>
+            <p class="mb-0 small" style="color:#cbd5e1;">We look forward to exploring opportunities for professional and mutually beneficial business relationships.</p>
+          </div>
+          <div class="row no-gutters mb-3" style="margin-left:-4px;margin-right:-4px;">
+            <div class="col-12 p-1">
+              <button type="button" class="bm-effect-btn active" data-sup-sec="building">
+                <span><i class="fas fa-handshake mr-2"></i>Building Strong Partnerships. Creating Sustainable Value.</span>
+                <i class="fas fa-chevron-right"></i>
+              </button>
+            </div>
+            <div class="col-6 p-1">
+              <button type="button" class="bm-effect-btn" data-sup-sec="philosophy">
+                <span>Our Partnership Philosophy</span>
+                <i class="fas fa-chevron-right"></i>
+              </button>
+            </div>
+            <div class="col-6 p-1">
+              <button type="button" class="bm-effect-btn" data-sup-sec="areas">
+                <span>Areas of Commercial Interest</span>
+                <i class="fas fa-chevron-right"></i>
+              </button>
+            </div>
+            <div class="col-6 p-1">
+              <button type="button" class="bm-effect-btn" data-sup-sec="become">
+                <span>Become a Potential Supplier</span>
+                <i class="fas fa-chevron-right"></i>
+              </button>
+            </div>
+            <div class="col-6 p-1">
+              <button type="button" class="bm-effect-btn" data-sup-sec="contact">
+                <span>Contact Our Business Team</span>
+                <i class="fas fa-chevron-right"></i>
+              </button>
+            </div>
+          </div>
+          <div id="bm-sup-detail" class="bm-about-grid-card small mb-3" style="line-height:1.65;color:#d4d4d8;border-color:#fb923c;">
+            <h6 class="font-weight-bold text-white mb-2">${SUP_SECTIONS.building.title}</h6>
+            ${SUP_SECTIONS.building.html}
+          </div>
+          <div class="text-center small pt-2 font-weight-bold text-white" style="border-top:1px solid #27272a;">
+            We look forward to exploring opportunities for professional and mutually beneficial business relationships.
+          </div>
+        </div>
+      `;
+      modal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('bm-order-close-btn').onclick = closeOrderModal;
+      modal.onclick = (e) => { if (e.target === modal) closeOrderModal(); };
+
+      const supDetail = document.getElementById('bm-sup-detail');
+      modal.querySelectorAll('[data-sup-sec]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const k = btn.getAttribute('data-sup-sec');
+          const sec = SUP_SECTIONS[k];
+          if (!sec || !supDetail) return;
+          modal.querySelectorAll('[data-sup-sec]').forEach(x => x.classList.remove('active'));
+          btn.classList.add('active');
+          supDetail.innerHTML = `<h6 class="font-weight-bold text-white mb-2">${sec.title}</h6>${sec.html}`;
+        });
+      });
+      return;
+    }
+
     if (route === '/careers') {
       const CR_SECTIONS = {
         future: {
@@ -2018,7 +2143,7 @@
         return; // handled by Store Finder
       }
 
-      const infoRoutes = ['/help', '/faqs', '/contact-form', '/shipping-delivery', '/returns-policy', '/privacy-policy', '/terms-of-use', '/about-bandm-stores', '/products/all-categories', '/seasonal-favourites', '/careers', '/newsletter', '/new-stores'];
+      const infoRoutes = ['/help', '/faqs', '/contact-form', '/shipping-delivery', '/returns-policy', '/privacy-policy', '/terms-of-use', '/supplier-relations', '/about-bandm-stores', '/products/all-categories', '/seasonal-favourites', '/careers', '/newsletter', '/new-stores'];
       if (infoRoutes.includes(cleanPath)) {
         e.preventDefault();
         openInfoModal(cleanPath);
