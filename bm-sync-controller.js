@@ -1107,6 +1107,97 @@
       '/new-stores': { title: 'New Store Openings', body: '<p>We are expanding across New York, New Jersey, and neighboring states! Visit our Store Locator for nearest locations.</p>' }
     };
 
+    if (route === '/products/all-categories') {
+      const BB_CATS = {
+        home: { title: 'Home & Living', filter: 'Home', text: 'Refresh your living space with practical household accessories, decorative products, storage solutions, and everyday essentials.' },
+        beauty: { title: 'Health & Beauty', filter: 'Health', text: 'Explore personal care, skincare, beauty, and grooming products designed to support your everyday routine.' },
+        kitchen: { title: 'Kitchen & Household', filter: 'Kitchen', text: 'Discover useful kitchen accessories, cleaning products, organization solutions, and household necessities.' },
+        toys: { title: 'Toys & Entertainment', filter: 'Toys', text: 'Find exciting products for family entertainment, recreation, creativity, and play.' },
+        garden: { title: 'Garden & Outdoor', filter: 'Seasonal', text: 'Explore practical products designed for outdoor living, gardening, and seasonal enjoyment.' }
+      };
+      modal.innerHTML = `
+        <div class="bm-order-dialog p-3 p-md-4" style="max-width:720px;background:#111111;color:#e4e4e7;">
+          <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#27272a;color:#fff;">&times;</button>
+          <div class="bm-about-hero mb-3">
+            <h3 class="font-weight-bold text-white mb-2" style="line-height:1.2;letter-spacing:0.4px;">BIG BRANDS. BIGGER VALUE.</h3>
+            <p class="mb-3 small" style="color:#cbd5e1;font-size:0.95rem;">Discover everyday favorites and exciting savings across your favorite categories.</p>
+            <button type="button" class="btn btn-light font-weight-bold px-4 py-2" id="bm-bb-explore-btn" style="border-radius:10px;color:#0b1d3a;">Explore Our Products</button>
+          </div>
+          <div class="bm-about-grid-card small mb-3" style="line-height:1.6;color:#d4d4d8;">
+            <h6 class="font-weight-bold text-white mb-2">The Brands You Love. The Value You Deserve.</h6>
+            <p class="mb-2">At H-US Mart, we believe that discovering quality products and recognizable brands should not come at the expense of affordability. Our retail philosophy is centered on bringing together practical everyday merchandise, attractive product selections, and meaningful shopping opportunities.</p>
+            <p class="mb-0">Whether you are shopping for household essentials, personal care products, home accessories, kitchenware, toys, or seasonal favorites, we aim to help you make the most of your shopping budget.</p>
+          </div>
+          <h6 class="font-weight-bold text-white mb-2 px-1">Everyday Value Across Multiple Categories</h6>
+          <div class="row no-gutters mb-3" style="margin-left:-6px;margin-right:-6px;">
+            ${Object.keys(BB_CATS).map((k, idx) => `
+              <div class="${idx < 2 ? 'col-6' : 'col-4'} p-1">
+                <div class="bm-about-grid-card bm-about-clickable${idx === 0 ? ' active' : ''} p-3" data-bb-cat="${k}">
+                  <h6 class="font-weight-bold text-white mb-1" style="font-size:0.9rem;">${BB_CATS[k].title}</h6>
+                  <div class="small" style="color:#a1a1aa;font-size:0.78rem;">Tap to view &amp; shop</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          <div id="bm-bb-cat-detail" class="bm-about-grid-card small mb-3" style="line-height:1.6;color:#d4d4d8;border-color:#fb923c;">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <h6 class="font-weight-bold text-white mb-0">${BB_CATS.home.title}</h6>
+              <button type="button" class="btn btn-sm btn-outline-light" id="bm-bb-shop-cat-btn" data-filter="${BB_CATS.home.filter}">Shop Category</button>
+            </div>
+            <p class="mb-0">${BB_CATS.home.text}</p>
+          </div>
+          <div class="bm-about-grid-card small" style="line-height:1.6;color:#d4d4d8;">
+            <h6 class="font-weight-bold text-white mb-1">Our Approach to Value</h6>
+            <p class="mb-2">We aim to identify attractive purchasing opportunities, maintain responsible sourcing practices, and offer products at competitive prices. Our commitment is to provide customers with meaningful choices and a convenient shopping experience.</p>
+            <p class="mb-2"><strong class="text-white">Discover More. Spend Wisely.</strong><br>Explore our latest product selections and promotional opportunities to discover value across your favorite categories.</p>
+            <p class="mb-2 font-weight-bold text-white">H-US Mart — Everyday Essentials. Extraordinary Value.</p>
+            <p class="mb-0" style="color:#a1a1aa;font-size:0.78rem;">All products and promotional offers are subject to availability. Individual promotional terms may apply. Third-party brand names and trademarks remain the property of their respective owners.</p>
+          </div>
+        </div>
+      `;
+      modal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('bm-order-close-btn').onclick = closeOrderModal;
+      modal.onclick = (e) => { if (e.target === modal) closeOrderModal(); };
+
+      const showCatalogProducts = (filterKey, label) => {
+        closeOrderModal();
+        const list = catalogProducts && catalogProducts.length ? catalogProducts : [];
+        const filtered = filterKey
+          ? list.filter(p => (p.department && p.department.toLowerCase().includes(filterKey.toLowerCase())) || (p.tags && p.tags.some(t => t.toLowerCase().includes(filterKey.toLowerCase()))))
+          : list;
+        renderFilteredProducts(filtered.length ? filtered : list, label || 'Big Brands & Savings', 'All Categories');
+      };
+
+      document.getElementById('bm-bb-explore-btn').onclick = () => showCatalogProducts('', 'Big Brands & Savings');
+
+      const catDetail = document.getElementById('bm-bb-cat-detail');
+      const bindShopBtn = () => {
+        const b = document.getElementById('bm-bb-shop-cat-btn');
+        if (b) b.onclick = () => showCatalogProducts(b.getAttribute('data-filter'), b.getAttribute('data-label') || 'Big Brands & Savings');
+      };
+      bindShopBtn();
+
+      modal.querySelectorAll('[data-bb-cat]').forEach(cardEl => {
+        cardEl.addEventListener('click', () => {
+          const k = cardEl.getAttribute('data-bb-cat');
+          const c = BB_CATS[k];
+          if (!c || !catDetail) return;
+          modal.querySelectorAll('[data-bb-cat]').forEach(x => x.classList.remove('active'));
+          cardEl.classList.add('active');
+          catDetail.innerHTML = `
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <h6 class="font-weight-bold text-white mb-0">${c.title}</h6>
+              <button type="button" class="btn btn-sm btn-outline-light" id="bm-bb-shop-cat-btn" data-filter="${c.filter}" data-label="${c.title}">Shop Category</button>
+            </div>
+            <p class="mb-0">${c.text}</p>
+          `;
+          bindShopBtn();
+        });
+      });
+      return;
+    }
+
     if (route === '/about-bandm-stores') {
       const ABOUT_SECTIONS = {
         company: {
@@ -1471,7 +1562,7 @@
         return; // handled by Store Finder
       }
 
-      const infoRoutes = ['/help', '/faqs', '/contact-form', '/shipping-delivery', '/returns-policy', '/privacy-policy', '/terms-of-use', '/about-bandm-stores', '/careers', '/newsletter', '/new-stores'];
+      const infoRoutes = ['/help', '/faqs', '/contact-form', '/shipping-delivery', '/returns-policy', '/privacy-policy', '/terms-of-use', '/about-bandm-stores', '/products/all-categories', '/careers', '/newsletter', '/new-stores'];
       if (infoRoutes.includes(cleanPath)) {
         e.preventDefault();
         openInfoModal(cleanPath);
