@@ -343,6 +343,11 @@
 
         closeNavbarDrawer();
 
+        if (this.getAttribute('href') === '#brands') {
+          openInfoModal('/products/all-categories');
+          return;
+        }
+
         if (promo) {
           // Promo filter
           if (!catalogProducts || catalogProducts.length === 0) {
