@@ -1050,7 +1050,59 @@
           <p class="mb-0 font-weight-bold text-dark">All rights reserved.</p>
         `
       },
-      '/about-bandm-stores': { title: 'About H-US Mart', body: '<p><strong>Hamnah Trading Inc. (D/B/A H-US Mart)</strong> — Big Brands, Big Savings across Home, Kitchen, Toys, Electronics, and Seasonal essentials.</p><p>13840 97th Ave, Jamaica, NY 11435, USA.</p>' },
+      '/about-bandm-stores': {
+        title: 'About H-US Mart',
+        body: `
+          <h6 class="font-weight-bold text-dark mb-1">Bringing Exceptional Value to Everyday Life.</h6>
+          <p class="font-weight-bold text-primary mb-2">Big Brands. Better Prices. Everyday Value.</p>
+          <p>H-US Mart is a value-driven American retail brand operated by Hamnah Trading Inc., a New York-based company established on July 8, 2021.</p>
+          <p>Built upon the principles of affordability, quality, integrity, and customer satisfaction, H-US Mart is committed to making everyday shopping more accessible, convenient, and rewarding.</p>
+          <p>Our business philosophy is simple: customers should not have to compromise on quality to enjoy exceptional value.</p>
+          <p>Through a diverse retail product offering, a customer-focused approach, and a commitment to responsible business practices, we aim to meet the evolving needs of modern households and consumers.</p>
+          <h6 class="font-weight-bold text-dark mt-3 mb-2">Our Story</h6>
+          <p>Established in 2021 in the State of New York, Hamnah Trading Inc. was founded with a vision of developing a sustainable, customer-oriented business within the American retail and commercial trading industry.</p>
+          <p>Recognizing the growing demand for affordable everyday merchandise, practical household products, and convenient shopping solutions, the company developed H-US Mart as its retail brand identity.</p>
+          <p>Our approach is centered on understanding customer needs, identifying market opportunities, building meaningful supplier relationships, and delivering products that offer a practical balance between quality and affordability.</p>
+          <p>As we continue to develop our business, we remain committed to the values that form the foundation of our company: integrity, accountability, consistency, and customer satisfaction.</p>
+          <h6 class="font-weight-bold text-dark mt-3 mb-2">What We Do</h6>
+          <p class="mb-2">H-US Mart focuses on a diversified retail product portfolio designed to accommodate the everyday requirements of individuals, families, and households. Our retail product categories include:</p>
+          <ul class="pl-3 mb-2">
+            <li>Home and Living</li>
+            <li>Kitchen and Household Essentials</li>
+            <li>Health and Beauty</li>
+            <li>Personal Care</li>
+            <li>Home Improvement</li>
+            <li>Garden and Outdoor Living</li>
+            <li>Toys and Games</li>
+            <li>Electronics and Accessories</li>
+            <li>Pet Care and Supplies</li>
+            <li>Seasonal and Lifestyle Merchandise</li>
+          </ul>
+          <p>Our objective is to provide customers with a convenient destination for discovering everyday necessities, practical products, and attractive shopping opportunities.</p>
+          <h6 class="font-weight-bold text-dark mt-3 mb-2">Our Mission</h6>
+          <p>To deliver accessible, affordable, and quality-focused retail solutions that enhance everyday life while building lasting relationships with customers, suppliers, and business partners.</p>
+          <p>We strive to create value through responsible sourcing, efficient business operations, transparent communication, and dependable customer service.</p>
+          <h6 class="font-weight-bold text-dark mt-3 mb-2">Our Vision</h6>
+          <p>To develop H-US Mart into a recognized and trusted American retail brand distinguished by its commitment to affordability, operational excellence, customer satisfaction, and sustainable business growth.</p>
+          <p>We envision a business that continuously adapts to changing consumer needs while maintaining the integrity and values upon which it was established.</p>
+          <h6 class="font-weight-bold text-dark mt-3 mb-2">Our Core Values &amp; Customer Commitment</h6>
+          <p class="mb-2">We place our customers at the center of our business decisions and continuously strive to improve their shopping experience.</p>
+          <p class="mb-2"><strong>Integrity and Transparency</strong><br>We believe that honesty, accountability, and ethical business conduct are essential to building long-term trust.</p>
+          <p class="mb-2"><strong>Quality and Value</strong><br>We aim to offer products that provide meaningful value without compromising reasonable expectations of quality.</p>
+          <p class="mb-2"><strong>Operational Excellence</strong><br>We strive for efficiency, consistency, and professionalism throughout our business operations.</p>
+          <p class="mb-2"><strong>Innovation and Adaptability</strong><br>We embrace new opportunities, evolving consumer preferences, and improvements in retail technology.</p>
+          <p class="mb-2"><strong>Responsible Growth</strong><br>We pursue sustainable business development while recognizing our responsibilities toward customers, employees, suppliers, and business partners.</p>
+          <h6 class="font-weight-bold text-dark mt-3 mb-2">Our Approach to Retail</h6>
+          <p>Our approach combines market awareness, product selection, commercial efficiency, and customer-oriented service.</p>
+          <p>We recognize that every customer has different needs, preferences, and purchasing priorities. Our objective is to provide a diverse shopping experience that reflects these differences while maintaining our focus on everyday value.</p>
+          <h6 class="font-weight-bold text-dark mt-3 mb-2">Looking Ahead</h6>
+          <p>As H-US Mart continues to develop, our priorities remain focused on strengthening our product portfolio, enhancing customer engagement, improving operational capabilities, and exploring sustainable opportunities for business expansion.</p>
+          <p>We believe that meaningful growth is built through consistency, trust, innovation, and an unwavering commitment to the customers and communities we aspire to serve.</p>
+          <h6 class="font-weight-bold text-dark mt-3 mb-2">Our Promise</h6>
+          <p class="mb-2">At H-US Mart, we are dedicated to making everyday shopping more rewarding.<br>More choice. Better value. A customer-first approach.<br>That's the H-US Mart commitment.</p>
+          <p class="mb-0 font-weight-bold text-dark">H-US Mart ~ Smart Shopping Starts Here.</p>
+        `
+      },
       '/careers': { title: 'Careers at H-US Mart', body: '<p>Join one of the fastest-growing discount retailers! Send your resume to <a href="mailto:contact@hamnahtradinginc.com">contact@hamnahtradinginc.com</a>.</p>' },
       '/new-stores': { title: 'New Store Openings', body: '<p>We are expanding across New York, New Jersey, and neighboring states! Visit our Store Locator for nearest locations.</p>' }
     };
