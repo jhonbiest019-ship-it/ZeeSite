@@ -763,8 +763,12 @@
     const modal = ensureOrderModal();
     const orders = getSavedOrders();
 
-    const renderTracker = (queryId) => {
-      const match = queryId ? orders.find(o => o.orderId.toLowerCase() === queryId.trim().toLowerCase()) : orders[0];
+    const renderTracker = (queryId, queryEmail = '') => {
+      const qId = (queryId || '').trim().toLowerCase();
+      const qEm = (queryEmail || '').trim().toLowerCase();
+      const match = qId
+        ? orders.find(o => o.orderId.toLowerCase() === qId && (!qEm || (o.customer && o.customer.email && o.customer.email.toLowerCase() === qEm)))
+        : orders[0];
       modal.innerHTML = `
         <div class="bm-order-dialog p-4" style="max-width:680px;">
           <button type="button" class="bm-order-close" id="bm-order-close-btn">&times;</button>
@@ -772,39 +776,7 @@
           <h6 class="font-weight-bold text-dark mt-2 mb-2">Stay Informed. Every Step of the Way.</h6>
           <p class="small text-secondary mb-2">We understand how important it is to know when your purchase will arrive. At H-US Mart, we aim to make order tracking straightforward and convenient for our customers.</p>
           <p class="small text-secondary mb-3">If you have placed an eligible online order, please refer to your shipping confirmation for available tracking information.</p>
-          <div class="input-group mb-3">
-            <input type="text" class="form-control" id="bm-track-input" placeholder="Enter your Order ID (e.g. HUS-2026-1234)" value="${queryId || (match ? match.orderId : '')}">
-            <div class="input-group-append">
-              <button class="btn btn-primary font-weight-bold" id="bm-track-btn" type="button">Track</button>
-            </div>
-          </div>
-          ${match ? `
-            <div class="border rounded p-3 bg-light small mb-3">
-              <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="font-weight-bold text-primary">${match.orderId}</span>
-                <span class="badge badge-success px-2 py-1">${match.status}</span>
-              </div>
-              <div class="text-muted mb-2">Placed: ${match.createdAt} • Total: <strong>$${match.total.toFixed(2)}</strong></div>
-              <div class="progress mb-2" style="height:8px;">
-                <div class="progress-bar bg-success" style="width:55%;"></div>
-              </div>
-              <div class="d-flex justify-content-between text-muted" style="font-size:0.75rem;">
-                <span class="text-success font-weight-bold">✓ Order Placed</span>
-                <span class="text-success font-weight-bold">✓ Confirmed</span>
-                <span>Packing</span>
-                <span>Delivered</span>
-              </div>
-            </div>
-          ` : `<div class="alert alert-info small mb-3">No order found yet. Place an order on any product to track it here in real time!</div>`}
-          ${orders.length > 0 ? `
-            <div class="mb-3">
-              <div class="small font-weight-bold text-muted mb-2">Recent Orders on This Device:</div>
-              <div class="d-flex flex-wrap" style="gap:6px;">
-                ${orders.slice(0, 5).map(o => `<button type="button" class="btn btn-sm btn-outline-primary bm-recent-order-btn" data-oid="${o.orderId}">${o.orderId} ($${o.total.toFixed(2)})</button>`).join('')}
-              </div>
-            </div>
-          ` : ''}
-          <div class="text-secondary small border-top pt-3" style="line-height:1.6;">
+          <div class="text-secondary small mb-3" style="line-height:1.6;">
             <h6 class="font-weight-bold text-dark mb-2">How to Track Your Order</h6>
             <ol class="pl-3 mb-3">
               <li>Locate your order confirmation or shipment notification email.</li>
@@ -821,16 +793,74 @@
             <p class="mb-2"><strong>Phone:</strong> <a href="tel:+19293733003">+1 (929) 373-3003</a></p>
             <p class="mb-0 font-weight-bold text-dark">Thank you for shopping with H-US Mart.</p>
           </div>
+
+          <div class="bm-dark-contact-card mt-3">
+            <h5 class="font-weight-bold text-white mb-1"><i class="fas fa-box mr-2"></i>Track Your Order</h5>
+            <p class="small mb-3" style="color:#a1a1aa;">Enter your order details below to check your shipment status.</p>
+            <form id="bm-track-order-form">
+              <div class="form-group mb-3">
+                <label>Order Number</label>
+                <input type="text" class="form-control bm-dark-input" id="bm-track-input" required placeholder="Enter your order number" value="${queryId || (match ? match.orderId : '')}">
+              </div>
+              <div class="form-group mb-3">
+                <label>Email Address</label>
+                <input type="email" class="form-control bm-dark-input" id="bm-track-email" placeholder="Email used when placing your order" value="${queryEmail || ''}">
+              </div>
+              <button type="submit" class="btn btn-block bm-dark-submit-btn" id="bm-track-btn">Track My Order</button>
+            </form>
+
+            ${match ? `
+              <div class="rounded p-3 mt-3 small" style="background:#242424;border:1px solid #3f3f46;">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="font-weight-bold text-white">${match.orderId}</span>
+                  <span class="badge badge-success px-2 py-1">${match.status}</span>
+                </div>
+                <div class="mb-2" style="color:#a1a1aa;">Placed: ${match.createdAt} • Total: <strong class="text-white">$${match.total.toFixed(2)}</strong></div>
+                <div class="progress mb-2" style="height:8px;background:#3f3f46;">
+                  <div class="progress-bar bg-success" style="width:55%;"></div>
+                </div>
+                <div class="d-flex justify-content-between" style="font-size:0.75rem;color:#a1a1aa;">
+                  <span class="text-success font-weight-bold">✓ Order Placed</span>
+                  <span class="text-success font-weight-bold">✓ Confirmed</span>
+                  <span>Packing</span>
+                  <span>Delivered</span>
+                </div>
+              </div>
+            ` : (qId ? `<div class="alert alert-warning small mt-3 mb-0">No matching order found for "${queryId}". Please check your Order Number and Email.</div>` : '')}
+
+            ${orders.length > 0 ? `
+              <div class="mt-3">
+                <div class="small mb-2" style="color:#a1a1aa;">Recent Orders on This Device:</div>
+                <div class="d-flex flex-wrap" style="gap:6px;">
+                  ${orders.slice(0, 5).map(o => `<button type="button" class="btn btn-sm btn-outline-light bm-recent-order-btn" data-oid="${o.orderId}">${o.orderId} ($${o.total.toFixed(2)})</button>`).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="text-center mt-3 small" style="color:#a1a1aa;">
+              Need assistance? <a href="/contact-form" id="bm-track-support-link" class="text-white font-weight-bold" style="text-decoration:underline;">Contact Customer Support</a>
+            </div>
+          </div>
         </div>
       `;
       modal.classList.add('active');
       document.body.style.overflow = 'hidden';
       document.getElementById('bm-order-close-btn').onclick = closeOrderModal;
       modal.onclick = (e) => { if (e.target === modal) closeOrderModal(); };
-      document.getElementById('bm-track-btn').onclick = () => renderTracker(document.getElementById('bm-track-input').value);
+      document.getElementById('bm-track-order-form').onsubmit = (e) => {
+        e.preventDefault();
+        renderTracker(document.getElementById('bm-track-input').value, document.getElementById('bm-track-email').value);
+      };
       modal.querySelectorAll('.bm-recent-order-btn').forEach(b => {
         b.onclick = () => renderTracker(b.dataset.oid);
       });
+      const supLink = document.getElementById('bm-track-support-link');
+      if (supLink) {
+        supLink.onclick = (e) => {
+          e.preventDefault();
+          openInfoModal('/contact-form');
+        };
+      }
     };
 
     renderTracker(prefillId);
