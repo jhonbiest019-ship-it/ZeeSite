@@ -1336,6 +1336,33 @@
             ${SEAS_SECTIONS.celebrate.text}
           </div>
 
+          <div class="bm-about-grid-card small mb-3" style="color:#f4f4f5;">
+            <h6 class="font-weight-bold text-white mb-2">Seasonal Campaigns Annual Schedule</h6>
+            <div class="table-responsive">
+              <table class="table table-sm mb-0" style="color:#f4f4f5;">
+                <thead>
+                  <tr style="border-bottom:1px solid #3f3f46;color:#ffffff;">
+                    <th class="border-top-0 pl-0 py-2">Period</th>
+                    <th class="border-top-0 pr-0 py-2">Campaign heading</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr style="border-bottom:1px solid #27272a;"><td class="pl-0 py-2">January</td><td class="pr-0 py-2">New Year, New Savings</td></tr>
+                  <tr style="border-bottom:1px solid #27272a;"><td class="pl-0 py-2">February</td><td class="pr-0 py-2">Valentine's Day Specials</td></tr>
+                  <tr style="border-bottom:1px solid #27272a;"><td class="pl-0 py-2">March&ndash;April</td><td class="pr-0 py-2">Spring Refresh Event</td></tr>
+                  <tr style="border-bottom:1px solid #27272a;"><td class="pl-0 py-2">May</td><td class="pr-0 py-2">Memorial Day Savings</td></tr>
+                  <tr style="border-bottom:1px solid #27272a;"><td class="pl-0 py-2">June&ndash;July</td><td class="pr-0 py-2">Summer Savings Event</td></tr>
+                  <tr style="border-bottom:1px solid #27272a;"><td class="pl-0 py-2">July</td><td class="pr-0 py-2">Independence Day Specials</td></tr>
+                  <tr style="border-bottom:1px solid #27272a;"><td class="pl-0 py-2">August</td><td class="pr-0 py-2">Back-to-School Savings</td></tr>
+                  <tr style="border-bottom:1px solid #27272a;"><td class="pl-0 py-2">September</td><td class="pr-0 py-2">Labor Day Deals</td></tr>
+                  <tr style="border-bottom:1px solid #27272a;"><td class="pl-0 py-2">October</td><td class="pr-0 py-2">Halloween &amp; Fall Favorites</td></tr>
+                  <tr style="border-bottom:1px solid #27272a;"><td class="pl-0 py-2">November</td><td class="pr-0 py-2">Black Friday &amp; Cyber Monday</td></tr>
+                  <tr><td class="border-bottom-0 pl-0 py-2">December</td><td class="border-bottom-0 pr-0 py-2">Holiday Savings &amp; Gift Event</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
           <div class="text-center small pt-2" style="color:#a1a1aa;border-top:1px solid #27272a;">
             <div class="font-weight-bold text-white mb-1">Every Season. Every Occasion. Everyday Value.</div>
             <div style="font-size:0.76rem;">Seasonal products, promotions, and advertised offers are subject to availability and applicable promotional terms.</div>
