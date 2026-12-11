@@ -820,7 +820,26 @@
   function openInfoModal(route) {
     const modal = ensureOrderModal();
     const PAGES = {
-      '/help': { title: 'Help & Customer Support', body: '<p>Need assistance with an order or product? Call us at <strong>(929) 373-3003</strong> or email <a href="mailto:contact@hamnahtradinginc.com">contact@hamnahtradinginc.com</a>.</p><p>Support Hours: Mon–Sat 9:00 AM – 7:00 PM EST.</p>' },
+      '/help': {
+        title: 'Help & Support',
+        body: `
+          <h6 class="font-weight-bold text-dark mb-2">We're Here to Make Your Shopping Experience Better.</h6>
+          <p>At H-US Mart, customer satisfaction is at the heart of everything we do. Our goal is to provide a convenient, reliable, and enjoyable shopping experience while ensuring that our customers receive the assistance they need.</p>
+          <p>Whether you have a question about a product, an order, delivery, returns, or general shopping information, our customer support team is here to help.</p>
+          <h6 class="font-weight-bold text-dark mt-3 mb-2">How Can We Help You?</h6>
+          <p class="mb-2"><strong>Product Information</strong><br>Need assistance finding a product or understanding its features, specifications, pricing, or availability? Contact us, and we will be happy to assist.</p>
+          <p class="mb-2"><strong>Order Assistance</strong><br>Get help with order confirmations, order status, payment inquiries, and requests relating to your purchases, where online ordering is available.</p>
+          <p class="mb-2"><strong>Shipping &amp; Delivery</strong><br>Find information about available shipping options, delivery estimates, and shipment tracking.</p>
+          <p class="mb-2"><strong>Returns &amp; Exchanges</strong><br>Learn more about return eligibility, refunds, exchanges, and how to resolve issues with your purchase.</p>
+          <p class="mb-2"><strong>General Inquiries</strong><br>For questions regarding H-US Mart, our products, business operations, or potential business opportunities, please reach out to our team.</p>
+          <h6 class="font-weight-bold text-dark mt-3 mb-2">Get in Touch</h6>
+          <ul class="mb-2 pl-3">
+            <li>Email: <a href="mailto:contact@hamnahtradinginc.com">contact@hamnahtradinginc.com</a></li>
+            <li>Phone: <a href="tel:+19293733003">+1 (929) 373-3003</a></li>
+          </ul>
+          <p class="mb-0 font-weight-bold text-dark">Thank you for choosing H-US Mart. We appreciate your trust and look forward to serving you.</p>
+        `
+      },
       '/faqs': { title: 'Frequently Asked Questions', body: '<ul><li><strong>How fast is shipping?</strong> Orders ship within 24 hours and arrive in 2–4 business days.</li><li><strong>Free Delivery?</strong> All orders over $50 qualify for FREE US Delivery!</li><li><strong>Payment?</strong> Cash on Delivery, Credit/Debit Card, and Express Pay are supported.</li></ul>' },
       '/shipping-delivery': { title: 'Shipping & Delivery', body: '<p>Standard US Delivery is <strong>$5.99</strong> and <strong>FREE on orders $50+</strong>. Same-day dispatch on orders placed before 2:00 PM EST.</p>' },
       '/returns-policy': { title: 'Returns & Exchanges', body: '<p>30-day hassle-free returns on all unused items in original packaging. Contact our support team with your Order ID to initiate a return.</p>' },
