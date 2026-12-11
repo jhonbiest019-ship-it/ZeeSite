@@ -39,6 +39,10 @@
       "dest": "/products.json"
     },
     {
+      "src": "/Logo.jpg",
+      "dest": "/Logo.jpg"
+    },
+    {
       "src": "/",
       "dest": "/index.html"
     },
