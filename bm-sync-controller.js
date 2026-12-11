@@ -766,18 +766,20 @@
     const renderTracker = (queryId) => {
       const match = queryId ? orders.find(o => o.orderId.toLowerCase() === queryId.trim().toLowerCase()) : orders[0];
       modal.innerHTML = `
-        <div class="bm-order-dialog p-4" style="max-width:640px;">
+        <div class="bm-order-dialog p-4" style="max-width:680px;">
           <button type="button" class="bm-order-close" id="bm-order-close-btn">&times;</button>
-          <h4 class="font-weight-bold text-dark mb-1"><i class="fas fa-truck text-primary mr-2"></i>Real-Time Order Tracker</h4>
-          <p class="small text-muted mb-3">Enter your H-US Mart Order ID to check live dispatch status.</p>
+          <h4 class="font-weight-bold text-dark mb-1"><i class="fas fa-truck text-primary mr-2"></i>Track Your Order</h4>
+          <h6 class="font-weight-bold text-dark mt-2 mb-2">Stay Informed. Every Step of the Way.</h6>
+          <p class="small text-secondary mb-2">We understand how important it is to know when your purchase will arrive. At H-US Mart, we aim to make order tracking straightforward and convenient for our customers.</p>
+          <p class="small text-secondary mb-3">If you have placed an eligible online order, please refer to your shipping confirmation for available tracking information.</p>
           <div class="input-group mb-3">
-            <input type="text" class="form-control" id="bm-track-input" placeholder="e.g. HUS-2026-1234" value="${queryId || (match ? match.orderId : '')}">
+            <input type="text" class="form-control" id="bm-track-input" placeholder="Enter your Order ID (e.g. HUS-2026-1234)" value="${queryId || (match ? match.orderId : '')}">
             <div class="input-group-append">
               <button class="btn btn-primary font-weight-bold" id="bm-track-btn" type="button">Track</button>
             </div>
           </div>
           ${match ? `
-            <div class="border rounded p-3 bg-light small">
+            <div class="border rounded p-3 bg-light small mb-3">
               <div class="d-flex justify-content-between align-items-center mb-2">
                 <span class="font-weight-bold text-primary">${match.orderId}</span>
                 <span class="badge badge-success px-2 py-1">${match.status}</span>
@@ -793,15 +795,32 @@
                 <span>Delivered</span>
               </div>
             </div>
-          ` : `<div class="alert alert-info small mb-0">No order found yet. Place an order on any product to track it here in real time!</div>`}
+          ` : `<div class="alert alert-info small mb-3">No order found yet. Place an order on any product to track it here in real time!</div>`}
           ${orders.length > 0 ? `
-            <div class="mt-3">
+            <div class="mb-3">
               <div class="small font-weight-bold text-muted mb-2">Recent Orders on This Device:</div>
               <div class="d-flex flex-wrap" style="gap:6px;">
                 ${orders.slice(0, 5).map(o => `<button type="button" class="btn btn-sm btn-outline-primary bm-recent-order-btn" data-oid="${o.orderId}">${o.orderId} ($${o.total.toFixed(2)})</button>`).join('')}
               </div>
             </div>
           ` : ''}
+          <div class="text-secondary small border-top pt-3" style="line-height:1.6;">
+            <h6 class="font-weight-bold text-dark mb-2">How to Track Your Order</h6>
+            <ol class="pl-3 mb-3">
+              <li>Locate your order confirmation or shipment notification email.</li>
+              <li>Find your order number or shipment tracking number.</li>
+              <li>Use the tracking link provided in your shipment notification, where available.</li>
+              <li>Review the latest shipment updates and estimated delivery information.</li>
+            </ol>
+            <h6 class="font-weight-bold text-dark mb-1">Haven't Received Your Tracking Information?</h6>
+            <p class="mb-2">If you have not received a shipment notification or require assistance locating your order, please contact our customer support team with your order number and the email address associated with your purchase.</p>
+            <h6 class="font-weight-bold text-dark mb-1">Experiencing a Delivery Issue?</h6>
+            <p class="mb-2">If your shipment is delayed, marked as delivered but has not been received, or shows an unexpected tracking status, please contact us so that we can review the matter and assist accordingly.</p>
+            <h6 class="font-weight-bold text-dark mb-1">Customer Support</h6>
+            <p class="mb-1"><strong>Email:</strong> <a href="mailto:contact@hamnahtradinginc.com">contact@hamnahtradinginc.com</a></p>
+            <p class="mb-2"><strong>Phone:</strong> <a href="tel:+19293733003">+1 (929) 373-3003</a></p>
+            <p class="mb-0 font-weight-bold text-dark">Thank you for shopping with H-US Mart.</p>
+          </div>
         </div>
       `;
       modal.classList.add('active');
