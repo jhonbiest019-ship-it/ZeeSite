@@ -1107,6 +1107,72 @@
       '/new-stores': { title: 'New Store Openings', body: '<p>We are expanding across New York, New Jersey, and neighboring states! Visit our Store Locator for nearest locations.</p>' }
     };
 
+    if (route === '/about-bandm-stores') {
+      modal.innerHTML = `
+        <div class="bm-order-dialog p-3 p-md-4" style="max-width:720px;background:#111111;color:#e4e4e7;">
+          <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#27272a;color:#fff;">&times;</button>
+          <div class="bm-about-hero mb-3">
+            <div class="small text-uppercase mb-2" style="letter-spacing:1.2px;color:#93c5fd;font-weight:600;">OUR COMPANY</div>
+            <h3 class="font-weight-bold text-white mb-2" style="line-height:1.25;">Bringing Exceptional Value to Everyday Life.</h3>
+            <p class="mb-0 small" style="color:#cbd5e1;">Discover the company, values, and vision behind H-US Mart.</p>
+          </div>
+          <div class="row no-gutters mb-3" style="margin-left:-6px;margin-right:-6px;">
+            <div class="col-6 p-2">
+              <div class="bm-about-grid-card">
+                <div class="h3 font-weight-bold text-white mb-1">2021</div>
+                <div class="small" style="color:#a1a1aa;">Year Established</div>
+              </div>
+            </div>
+            <div class="col-6 p-2">
+              <div class="bm-about-grid-card">
+                <div class="h3 font-weight-bold text-white mb-1">New York</div>
+                <div class="small" style="color:#a1a1aa;">Company's Home State</div>
+              </div>
+            </div>
+            <div class="col-6 p-2">
+              <div class="bm-about-grid-card">
+                <div class="mb-2"><i class="fas fa-bullseye text-white" style="font-size:1.25rem;"></i></div>
+                <h6 class="font-weight-bold text-white mb-1">Our Mission</h6>
+                <div class="small" style="color:#a1a1aa;">Making everyday value more accessible.</div>
+              </div>
+            </div>
+            <div class="col-6 p-2">
+              <div class="bm-about-grid-card">
+                <div class="mb-2"><i class="far fa-eye text-white" style="font-size:1.25rem;"></i></div>
+                <h6 class="font-weight-bold text-white mb-1">Our Vision</h6>
+                <div class="small" style="color:#a1a1aa;">Building a trusted American retail brand.</div>
+              </div>
+            </div>
+          </div>
+          <h5 class="font-weight-bold text-white mb-2 px-1">Our Core Values</h5>
+          <div class="row no-gutters mb-3">
+            <div class="col-4 bm-about-val-item"><i class="fas fa-hands-helping"></i><span>Customers</span></div>
+            <div class="col-4 bm-about-val-item"><i class="fas fa-shield-alt"></i><span>Integrity</span></div>
+            <div class="col-4 bm-about-val-item"><i class="far fa-check-circle"></i><span>Quality</span></div>
+            <div class="col-4 bm-about-val-item"><i class="fas fa-chart-line"></i><span>Excellence</span></div>
+            <div class="col-4 bm-about-val-item"><i class="far fa-lightbulb"></i><span>Innovation</span></div>
+            <div class="col-4 bm-about-val-item"><i class="fas fa-seedling"></i><span>Growth</span></div>
+          </div>
+          <div class="bm-about-grid-card small" style="line-height:1.65;color:#d4d4d8;">
+            <p class="font-weight-bold text-white mb-2">Big Brands. Better Prices. Everyday Value.</p>
+            <p>H-US Mart is a value-driven American retail brand operated by Hamnah Trading Inc., a New York-based company established on July 8, 2021. Built upon affordability, quality, integrity, and customer satisfaction, our philosophy is simple: customers should not have to compromise on quality to enjoy exceptional value.</p>
+            <h6 class="font-weight-bold text-white mt-3 mb-1">Our Story</h6>
+            <p>Established in 2021 in the State of New York, Hamnah Trading Inc. developed H-US Mart to bring affordable everyday merchandise, practical household products, and convenient shopping solutions to modern families.</p>
+            <h6 class="font-weight-bold text-white mt-3 mb-1">What We Do</h6>
+            <p class="mb-2">Our retail product categories include: Home and Living, Kitchen &amp; Household Essentials, Health &amp; Beauty, Personal Care, Home Improvement, Garden &amp; Outdoor Living, Toys &amp; Games, Electronics &amp; Accessories, Pet Care &amp; Supplies, and Seasonal Merchandise.</p>
+            <h6 class="font-weight-bold text-white mt-3 mb-1">Our Promise</h6>
+            <p class="mb-1">More choice. Better value. A customer-first approach. That's the H-US Mart commitment.</p>
+            <p class="mb-0 font-weight-bold text-white">H-US Mart ~ Smart Shopping Starts Here.</p>
+          </div>
+        </div>
+      `;
+      modal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('bm-order-close-btn').onclick = closeOrderModal;
+      modal.onclick = (e) => { if (e.target === modal) closeOrderModal(); };
+      return;
+    }
+
     if (route === '/faqs') {
       const FAQ_ITEMS = [
         { q: '1. What is H-US Mart?', a: 'H-US Mart is a value-focused retail brand operated by Hamnah Trading Inc., a New York-based company established in July 2021. Our retail concept brings together everyday essentials, household products, lifestyle merchandise, and seasonal items with an emphasis on affordability and customer convenience.' },

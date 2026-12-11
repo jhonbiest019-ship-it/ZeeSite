@@ -807,3 +807,41 @@
 .bm-faq-answer a {
   color: #fb923c;
 }
+
+/* ==========================================================================
+   ABOUT H-US MART UI/UX CARDS (MATCHING USER DESIGN)
+   ========================================================================== */
+.bm-about-hero {
+  background: linear-gradient(135deg, #0b1d3a 0%, #11264a 100%);
+  border-radius: 14px;
+  padding: 24px;
+  color: #ffffff;
+  border: 1px solid #1e3a6e;
+}
+
+.bm-about-grid-card {
+  background: #1a1a1c;
+  border: 1px solid #2e2e32;
+  border-radius: 14px;
+  padding: 18px;
+  color: #f4f4f5;
+  height: 100%;
+}
+
+.bm-about-val-item {
+  text-align: center;
+  padding: 12px 6px;
+}
+
+.bm-about-val-item i {
+  font-size: 1.4rem;
+  color: #f4f4f5;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.bm-about-val-item span {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #e4e4e7;
+}
