@@ -191,15 +191,17 @@
   let catalogProducts = [];
 
   function loadCatalog() {
-    fetch('/products.json')
+    return fetch('/products.json')
       .then(res => res.json())
       .then(data => {
         catalogProducts = data || [];
         window.bmCatalogProducts = catalogProducts;
         console.log('[BM Sync Engine] Loaded', catalogProducts.length, 'catalog products');
+        return catalogProducts;
       })
       .catch(err => {
         console.warn('[BM Sync Engine] Could not load products.json directly, fallback to embedded catalog', err);
+        return [];
       });
   }
 
@@ -225,11 +227,12 @@
         </div>
       `;
     } else {
-      grid.innerHTML = products.map(p => {
-        const rawPrice = typeof p.price === 'number' ? p.price : (parseFloat(String(p.price).replace(/[^0-9.]/g, '')) || 0);
+      grid.innerHTML = products.map((p, idx) => {
+        const rawPrice = typeof p.priceNum === 'number' ? p.priceNum : (typeof p.price === 'number' ? p.price : (parseFloat(String(p.price).replace(/[^0-9.]/g, '')) || 0));
+        const safeId = (p.id || p.title.replace(/\W+/g, '-').toLowerCase()).replace(/'/g, "\\'");
         return `
           <div class="col-6 col-md-4 col-lg-3 mb-4">
-            <div class="card h-100 border shadow-sm bm-sync-card text-center position-relative">
+            <div class="card h-100 border shadow-sm bm-sync-card text-center position-relative" data-sync-idx="${idx}" style="cursor:pointer;">
               ${p.badge ? `<span class="badge badge-danger position-absolute" style="top:10px;left:10px;z-index:2;font-size:0.75rem;">${p.badge}</span>` : ''}
               <div class="p-3 d-flex align-items-center justify-content-center" style="height: 180px; background: #fff;">
                 <img src="${p.img}" alt="${p.title}" class="img-fluid" style="max-height: 160px; object-fit: contain;">
@@ -238,18 +241,37 @@
                 <span class="text-muted small mb-1 text-uppercase font-weight-bold" style="font-size:0.7rem;">${p.department || 'Discount Mart'}</span>
                 <h6 class="card-title font-weight-bold mb-2 flex-grow-1" style="font-size: 0.95rem; line-height: 1.3;">${p.title}</h6>
                 <div class="my-2">
-                  <span class="h5 font-weight-bold text-danger mb-0">${p.price || ('$' + rawPrice.toFixed(2))}</span>
+                  <span class="h5 font-weight-bold text-danger mb-0">${typeof p.price === 'string' ? p.price : ('$' + rawPrice.toFixed(2))}</span>
                   ${p.rrp ? `<span class="small text-muted ml-1" style="text-decoration: line-through;">${p.rrp}</span>` : ''}
                 </div>
-                <button type="button" class="btn btn-primary btn-block btn-sm mt-auto font-weight-bold bm-sync-add-btn"
-                  onclick="window.bmAddToCart({ title: '${p.title.replace(/'/g, "\\'")}', price: ${rawPrice}, img: '${p.img}', id: '${p.id || p.title.replace(/\\W+/g, '-').toLowerCase()}' })">
-                  <i class="fas fa-shopping-basket mr-1"></i> Add to Basket
-                </button>
+                <div class="d-flex flex-column mt-auto" style="gap:6px;">
+                  <button type="button" class="btn btn-primary btn-block btn-sm font-weight-bold bm-sync-order-btn" data-sync-order="${idx}">
+                    <i class="fas fa-bolt mr-1"></i> Order Now
+                  </button>
+                  <button type="button" class="btn btn-primary btn-block btn-sm font-weight-bold bm-sync-add-btn" data-sync-add="${idx}">
+                    <i class="fas fa-shopping-basket mr-1"></i> Add to Basket
+                  </button>
+                </div>
               </div>
             </div>
           </div>
         `;
       }).join('');
+
+      grid.querySelectorAll('.bm-sync-card').forEach(cardEl => {
+        const idx = parseInt(cardEl.getAttribute('data-sync-idx'), 10);
+        const prod = products[idx];
+        cardEl.addEventListener('click', (e) => {
+          if (e.target.closest('[data-sync-add]')) {
+            e.stopPropagation();
+            const rawPrice = typeof prod.priceNum === 'number' ? prod.priceNum : (parseFloat(String(prod.price).replace(/[^0-9.]/g, '')) || 0);
+            addToCart({ title: prod.title, price: rawPrice, img: prod.img, id: prod.id || prod.title.replace(/\W+/g, '-').toLowerCase() });
+            return;
+          }
+          e.preventDefault();
+          openOrderModal(prod);
+        });
+      });
     }
 
     container.style.display = 'block';
@@ -369,10 +391,575 @@
     }
   }
 
-  // 4. INITIALIZE IN PAGE
+  // 4. REAL-TIME PRODUCT ORDER FORM & CHECKOUT ENGINE
+  function parseNumericPrice(val) {
+    if (typeof val === 'number' && !isNaN(val)) return val;
+    const m = String(val || '').replace(/[^0-9.]/g, '');
+    return parseFloat(m) || 0;
+  }
+
+  function findProductByHrefOrTitle(href, title) {
+    const list = catalogProducts && catalogProducts.length ? catalogProducts : [];
+    if (href) {
+      const cleanHref = href.split('?')[0].split('#')[0].replace(/\/+$/, '').toLowerCase();
+      const slug = cleanHref.split('/').pop();
+      const byLink = list.find(p => {
+        const pLink = (p.link || '').toLowerCase();
+        const pId = (p.id || '').toLowerCase();
+        return (pLink && (pLink === cleanHref || pLink.endsWith('/' + slug))) ||
+               (pId && slug && (slug === pId || slug.includes(pId)));
+      });
+      if (byLink) return byLink;
+    }
+    if (title) {
+      const tLower = title.trim().toLowerCase();
+      const byTitle = list.find(p => (p.title || '').trim().toLowerCase() === tLower);
+      if (byTitle) return byTitle;
+    }
+    return null;
+  }
+
+  function extractProductFromCard(card) {
+    const titleLink = card.querySelector(".bm-product-stretch-link, h2 a, h3 a, .product-title a");
+    const title = titleLink ? titleLink.textContent.trim() : "H-US Mart Product";
+    const href = titleLink ? titleLink.getAttribute("href") : "";
+    const matched = findProductByHrefOrTitle(href, title);
+    if (matched) return matched;
+
+    let price = 0;
+    const priceEl = card.querySelector(".bm-product-price-container, .price, .product-price, .h5");
+    if (priceEl) {
+      const m = priceEl.textContent.match(/[\$\u00A3\u20AC]?([0-9]+\.[0-9]{2})/);
+      if (m) price = parseFloat(m[1]);
+    }
+    const imgEl = card.querySelector("img");
+    const img = imgEl ? (imgEl.getAttribute("src") || imgEl.getAttribute("data-src") || "") : "";
+    return {
+      id: title.replace(/\W+/g, '-').toLowerCase(),
+      title,
+      link: href || ('/products/' + title.replace(/\W+/g, '-').toLowerCase()),
+      img,
+      price: '$' + price.toFixed(2),
+      priceNum: price,
+      department: 'H-US Mart',
+      badge: 'In Stock'
+    };
+  }
+
+  function getSavedOrders() {
+    try {
+      return JSON.parse(localStorage.getItem('bm_orders') || '[]');
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveOrderRecord(order) {
+    const orders = getSavedOrders();
+    orders.unshift(order);
+    try {
+      localStorage.setItem('bm_orders', JSON.stringify(orders.slice(0, 50)));
+    } catch (e) {}
+  }
+
+  function ensureOrderModal() {
+    let modal = document.getElementById('bm-order-modal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'bm-order-modal';
+      modal.className = 'bm-order-backdrop';
+      document.body.appendChild(modal);
+    }
+    return modal;
+  }
+
+  function closeOrderModal() {
+    const modal = document.getElementById('bm-order-modal');
+    if (modal) modal.classList.remove('active');
+    document.body.style.overflow = '';
+    if (window.location.pathname.startsWith('/products/') && window.history && window.history.replaceState) {
+      window.history.replaceState({}, '', '/');
+    }
+  }
+
+  function openOrderModal(prod, isCartCheckout = false) {
+    const modal = ensureOrderModal();
+    closeBasketDrawer();
+
+    let items = [];
+    if (isCartCheckout) {
+      if (!cart || cart.length === 0) {
+        showToast('Your basket is empty. Please select a product first!');
+        return;
+      }
+      items = cart.map(c => ({
+        id: c.id,
+        title: c.title,
+        priceNum: parseNumericPrice(c.price),
+        img: c.img,
+        qty: c.qty || 1
+      }));
+    } else if (prod) {
+      const unitPrice = parseNumericPrice(prod.priceNum !== undefined ? prod.priceNum : prod.price);
+      const rrpNum = parseNumericPrice(prod.rrp);
+      items = [{
+        id: prod.id || prod.title.replace(/\W+/g, '-').toLowerCase(),
+        title: prod.title,
+        priceNum: unitPrice,
+        rrpNum: rrpNum,
+        img: prod.img || '',
+        badge: prod.badge || '',
+        department: prod.department || prod.category || 'H-US Mart',
+        desc: prod.desc || 'Authentic big-brand savings from H-US Mart. Ready for fast US dispatch.',
+        qty: 1
+      }];
+      if (prod.link && prod.link.startsWith('/products/') && window.history && window.history.pushState) {
+        if (window.location.pathname !== prod.link) {
+          window.history.pushState({ productLink: prod.link }, '', prod.link);
+        }
+      }
+    } else {
+      return;
+    }
+
+    const renderOrderView = () => {
+      const subtotal = items.reduce((sum, i) => sum + i.priceNum * i.qty, 0);
+      const shipping = subtotal >= 50 ? 0 : 5.99;
+      const total = subtotal + shipping;
+      const single = !isCartCheckout ? items[0] : null;
+      const savings = single && single.rrpNum > single.priceNum ? (single.rrpNum - single.priceNum).toFixed(2) : null;
+
+      modal.innerHTML = `
+        <div class="bm-order-dialog">
+          <button type="button" class="bm-order-close" id="bm-order-close-btn" aria-label="Close">&times;</button>
+          <div class="row no-gutters">
+            <div class="col-md-5 p-4 bm-order-summary-panel d-flex flex-column">
+              ${single ? `
+                <div class="text-center bg-white rounded border p-3 mb-3 position-relative">
+                  ${single.badge ? `<span class="badge badge-danger position-absolute" style="top:10px;left:10px;">${single.badge}</span>` : ''}
+                  <img src="${single.img}" alt="${single.title}" class="img-fluid" style="max-height:200px;object-fit:contain;">
+                </div>
+                <span class="text-uppercase text-muted font-weight-bold" style="font-size:0.72rem;">${single.department}</span>
+                <h5 class="font-weight-bold text-dark mt-1 mb-2">${single.title}</h5>
+                <div class="mb-2">
+                  <span class="h4 font-weight-bold text-danger">$${single.priceNum.toFixed(2)}</span>
+                  ${single.rrpNum > single.priceNum ? `<span class="text-muted small ml-2"><del>RRP $${single.rrpNum.toFixed(2)}</del></span>` : ''}
+                  ${savings ? `<span class="badge badge-success ml-1">Save $${savings}</span>` : ''}
+                </div>
+                <p class="small text-secondary mb-3">${single.desc}</p>
+                <div class="d-flex align-items-center justify-content-between bg-white border rounded p-2 mb-3">
+                  <span class="small font-weight-bold text-dark">Quantity:</span>
+                  <div class="d-flex align-items-center">
+                    <button type="button" class="btn btn-sm btn-outline-secondary px-2" id="bm-ord-qty-minus">-</button>
+                    <span class="px-3 font-weight-bold" id="bm-ord-qty-val">${single.qty}</span>
+                    <button type="button" class="btn btn-sm btn-outline-secondary px-2" id="bm-ord-qty-plus">+</button>
+                  </div>
+                </div>
+                <button type="button" class="btn btn-outline-dark btn-sm mb-3 font-weight-bold" id="bm-ord-add-basket-btn">
+                  <i class="fas fa-shopping-basket mr-1"></i> Add to Basket Instead
+                </button>
+              ` : `
+                <h5 class="font-weight-bold text-dark mb-3"><i class="fas fa-shopping-bag text-warning mr-2"></i>Order Summary (${items.length} item${items.length > 1 ? 's' : ''})</h5>
+                <div style="max-height: 240px; overflow-y: auto;" class="mb-3">
+                  ${items.map(i => `
+                    <div class="d-flex align-items-center bg-white border rounded p-2 mb-2">
+                      <img src="${i.img}" alt="${i.title}" style="width:48px;height:48px;object-fit:contain;" class="mr-2">
+                      <div class="flex-grow-1" style="min-width:0;">
+                        <div class="small font-weight-bold text-truncate">${i.title}</div>
+                        <div class="small text-muted">Qty: ${i.qty} × $${i.priceNum.toFixed(2)}</div>
+                      </div>
+                      <div class="font-weight-bold text-dark small ml-2">$${(i.priceNum * i.qty).toFixed(2)}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              `}
+              <div class="mt-auto bg-white border rounded p-3 small">
+                <div class="d-flex justify-content-between mb-1">
+                  <span class="text-muted">Subtotal</span>
+                  <span class="font-weight-bold" id="bm-ord-subtotal">$${subtotal.toFixed(2)}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                  <span class="text-muted">US Delivery</span>
+                  <span class="font-weight-bold ${shipping === 0 ? 'text-success' : ''}" id="bm-ord-shipping">${shipping === 0 ? 'FREE' : '$' + shipping.toFixed(2)}</span>
+                </div>
+                <div class="border-top pt-2 d-flex justify-content-between align-items-center">
+                  <span class="font-weight-bold text-dark" style="font-size:1rem;">Total</span>
+                  <span class="h5 font-weight-bold text-danger mb-0" id="bm-ord-total">$${total.toFixed(2)}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-7 p-4">
+              <div class="d-flex align-items-center mb-3">
+                <span class="badge badge-success mr-2 px-2 py-1"><i class="fas fa-bolt mr-1"></i> Real-Time Order</span>
+                <h5 class="font-weight-bold text-dark mb-0">Customer Order Form</h5>
+              </div>
+              <form id="bm-customer-order-form">
+                <div class="form-row">
+                  <div class="form-group col-sm-6 mb-2">
+                    <label class="small font-weight-bold mb-1">Full Name *</label>
+                    <input type="text" class="form-control form-control-sm" name="fullName" required placeholder="e.g. John Smith">
+                  </div>
+                  <div class="form-group col-sm-6 mb-2">
+                    <label class="small font-weight-bold mb-1">Phone / WhatsApp *</label>
+                    <input type="tel" class="form-control form-control-sm" name="phone" required placeholder="e.g. (929) 373-3003">
+                  </div>
+                </div>
+                <div class="form-group mb-2">
+                  <label class="small font-weight-bold mb-1">Email Address *</label>
+                  <input type="email" class="form-control form-control-sm" name="email" required placeholder="you@example.com">
+                </div>
+                <div class="form-group mb-2">
+                  <label class="small font-weight-bold mb-1">Delivery Street Address *</label>
+                  <input type="text" class="form-control form-control-sm" name="address" required placeholder="House #, Street, Apt / Suite">
+                </div>
+                <div class="form-row">
+                  <div class="form-group col-sm-5 mb-2">
+                    <label class="small font-weight-bold mb-1">City *</label>
+                    <input type="text" class="form-control form-control-sm" name="city" required placeholder="New York">
+                  </div>
+                  <div class="form-group col-sm-4 mb-2">
+                    <label class="small font-weight-bold mb-1">State *</label>
+                    <input type="text" class="form-control form-control-sm" name="state" required placeholder="NY">
+                  </div>
+                  <div class="form-group col-sm-3 mb-2">
+                    <label class="small font-weight-bold mb-1">ZIP Code *</label>
+                    <input type="text" class="form-control form-control-sm" name="zip" required placeholder="11435">
+                  </div>
+                </div>
+                <div class="form-group mb-2">
+                  <label class="small font-weight-bold mb-1">Payment Method *</label>
+                  <select class="form-control form-control-sm" name="paymentMethod" required>
+                    <option value="Cash on Delivery (COD)">Cash on Delivery (Pay at Doorstep)</option>
+                    <option value="Credit / Debit Card">Credit / Debit Card (Pay on Confirmation)</option>
+                    <option value="Express Pay / Zelle">Express Pay / Bank Transfer</option>
+                  </select>
+                </div>
+                <div class="form-group mb-3">
+                  <label class="small font-weight-bold mb-1">Delivery Instructions (Optional)</label>
+                  <input type="text" class="form-control form-control-sm" name="notes" placeholder="Leave at front porch, call on arrival, etc.">
+                </div>
+                <button type="submit" class="btn btn-block bm-order-submit-btn" id="bm-ord-submit-btn">
+                  <i class="fas fa-check-circle mr-2"></i> Place Order Now — $${total.toFixed(2)}
+                </button>
+                <div class="text-center mt-2 small text-muted">
+                  <i class="fas fa-shield-alt text-success mr-1"></i> Instant Order Confirmation &amp; Real-Time Tracking ID
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      `;
+
+      modal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+
+      document.getElementById('bm-order-close-btn').onclick = closeOrderModal;
+      modal.onclick = (e) => { if (e.target === modal) closeOrderModal(); };
+
+      if (single) {
+        const updateTotals = () => {
+          const sub = single.priceNum * single.qty;
+          const ship = sub >= 50 ? 0 : 5.99;
+          const tot = sub + ship;
+          document.getElementById('bm-ord-qty-val').textContent = single.qty;
+          document.getElementById('bm-ord-subtotal').textContent = '$' + sub.toFixed(2);
+          const shipEl = document.getElementById('bm-ord-shipping');
+          shipEl.textContent = ship === 0 ? 'FREE' : '$' + ship.toFixed(2);
+          shipEl.className = 'font-weight-bold ' + (ship === 0 ? 'text-success' : '');
+          document.getElementById('bm-ord-total').textContent = '$' + tot.toFixed(2);
+          document.getElementById('bm-ord-submit-btn').innerHTML = `<i class="fas fa-check-circle mr-2"></i> Place Order Now — $${tot.toFixed(2)}`;
+        };
+        document.getElementById('bm-ord-qty-minus').onclick = () => { if (single.qty > 1) { single.qty--; updateTotals(); } };
+        document.getElementById('bm-ord-qty-plus').onclick = () => { single.qty++; updateTotals(); };
+        document.getElementById('bm-ord-add-basket-btn').onclick = () => {
+          addToCart({ id: single.id, title: single.title, price: single.priceNum, img: single.img }, single.qty);
+          closeOrderModal();
+        };
+      }
+
+      document.getElementById('bm-customer-order-form').onsubmit = (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const sub = items.reduce((sum, i) => sum + i.priceNum * i.qty, 0);
+        const ship = sub >= 50 ? 0 : 5.99;
+        const tot = sub + ship;
+        const orderId = 'HUS-' + new Date().getFullYear() + '-' + Math.floor(1000 + Math.random() * 9000);
+        const orderRecord = {
+          orderId,
+          createdAt: new Date().toLocaleString(),
+          status: 'Confirmed - Preparing Dispatch',
+          customer: {
+            fullName: fd.get('fullName'),
+            phone: fd.get('phone'),
+            email: fd.get('email'),
+            address: fd.get('address'),
+            city: fd.get('city'),
+            state: fd.get('state'),
+            zip: fd.get('zip'),
+            notes: fd.get('notes') || ''
+          },
+          paymentMethod: fd.get('paymentMethod'),
+          items: items.map(i => ({ title: i.title, qty: i.qty, price: i.priceNum })),
+          subtotal: sub,
+          shipping: ship,
+          total: tot
+        };
+        saveOrderRecord(orderRecord);
+        if (isCartCheckout) {
+          cart = [];
+          saveCart();
+        }
+        showToast(`Order <strong>${orderId}</strong> confirmed!`);
+
+        modal.innerHTML = `
+          <div class="bm-order-dialog p-4 p-md-5 text-center" style="max-width:620px;">
+            <button type="button" class="bm-order-close" id="bm-order-close-btn">&times;</button>
+            <div class="mb-3">
+              <i class="fas fa-check-circle text-success" style="font-size:3.5rem;"></i>
+            </div>
+            <h3 class="font-weight-bold text-dark mb-1">Order Placed Successfully!</h3>
+            <p class="text-muted mb-3">Thank you, <strong>${orderRecord.customer.fullName}</strong>. Your order is confirmed in real time.</p>
+            <div class="bg-light border rounded p-3 text-left mb-4 small">
+              <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted">Order ID:</span>
+                <span class="font-weight-bold text-primary">${orderRecord.orderId}</span>
+              </div>
+              <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted">Delivery To:</span>
+                <span class="font-weight-bold text-right">${orderRecord.customer.address}, ${orderRecord.customer.city}, ${orderRecord.customer.state} ${orderRecord.customer.zip}</span>
+              </div>
+              <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted">Payment Method:</span>
+                <span class="font-weight-bold">${orderRecord.paymentMethod}</span>
+              </div>
+              <div class="border-top pt-2 mt-2">
+                ${orderRecord.items.map(it => `<div class="d-flex justify-content-between"><span>${it.qty}× ${it.title}</span><span class="font-weight-bold">$${(it.price * it.qty).toFixed(2)}</span></div>`).join('')}
+              </div>
+              <div class="border-top pt-2 mt-2 d-flex justify-content-between">
+                <span class="font-weight-bold">Total Amount:</span>
+                <span class="h6 font-weight-bold text-danger mb-0">$${orderRecord.total.toFixed(2)}</span>
+              </div>
+            </div>
+            <div class="d-flex justify-content-center" style="gap:10px;">
+              <button type="button" class="btn btn-primary font-weight-bold" id="bm-receipt-track-btn"><i class="fas fa-truck mr-1"></i> Track Order</button>
+              <button type="button" class="btn btn-outline-secondary font-weight-bold" id="bm-receipt-continue-btn">Continue Shopping</button>
+            </div>
+          </div>
+        `;
+        document.getElementById('bm-order-close-btn').onclick = closeOrderModal;
+        document.getElementById('bm-receipt-continue-btn').onclick = closeOrderModal;
+        document.getElementById('bm-receipt-track-btn').onclick = () => {
+          closeOrderModal();
+          openOrderTracker(orderRecord.orderId);
+        };
+      };
+    };
+
+    renderOrderView();
+  }
+
+  function openOrderTracker(prefillId = '') {
+    const modal = ensureOrderModal();
+    const orders = getSavedOrders();
+
+    const renderTracker = (queryId) => {
+      const match = queryId ? orders.find(o => o.orderId.toLowerCase() === queryId.trim().toLowerCase()) : orders[0];
+      modal.innerHTML = `
+        <div class="bm-order-dialog p-4" style="max-width:640px;">
+          <button type="button" class="bm-order-close" id="bm-order-close-btn">&times;</button>
+          <h4 class="font-weight-bold text-dark mb-1"><i class="fas fa-truck text-primary mr-2"></i>Real-Time Order Tracker</h4>
+          <p class="small text-muted mb-3">Enter your H-US Mart Order ID to check live dispatch status.</p>
+          <div class="input-group mb-3">
+            <input type="text" class="form-control" id="bm-track-input" placeholder="e.g. HUS-2026-1234" value="${queryId || (match ? match.orderId : '')}">
+            <div class="input-group-append">
+              <button class="btn btn-primary font-weight-bold" id="bm-track-btn" type="button">Track</button>
+            </div>
+          </div>
+          ${match ? `
+            <div class="border rounded p-3 bg-light small">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="font-weight-bold text-primary">${match.orderId}</span>
+                <span class="badge badge-success px-2 py-1">${match.status}</span>
+              </div>
+              <div class="text-muted mb-2">Placed: ${match.createdAt} • Total: <strong>$${match.total.toFixed(2)}</strong></div>
+              <div class="progress mb-2" style="height:8px;">
+                <div class="progress-bar bg-success" style="width:55%;"></div>
+              </div>
+              <div class="d-flex justify-content-between text-muted" style="font-size:0.75rem;">
+                <span class="text-success font-weight-bold">✓ Order Placed</span>
+                <span class="text-success font-weight-bold">✓ Confirmed</span>
+                <span>Packing</span>
+                <span>Delivered</span>
+              </div>
+            </div>
+          ` : `<div class="alert alert-info small mb-0">No order found yet. Place an order on any product to track it here in real time!</div>`}
+          ${orders.length > 0 ? `
+            <div class="mt-3">
+              <div class="small font-weight-bold text-muted mb-2">Recent Orders on This Device:</div>
+              <div class="d-flex flex-wrap" style="gap:6px;">
+                ${orders.slice(0, 5).map(o => `<button type="button" class="btn btn-sm btn-outline-primary bm-recent-order-btn" data-oid="${o.orderId}">${o.orderId} ($${o.total.toFixed(2)})</button>`).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+      modal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('bm-order-close-btn').onclick = closeOrderModal;
+      modal.onclick = (e) => { if (e.target === modal) closeOrderModal(); };
+      document.getElementById('bm-track-btn').onclick = () => renderTracker(document.getElementById('bm-track-input').value);
+      modal.querySelectorAll('.bm-recent-order-btn').forEach(b => {
+        b.onclick = () => renderTracker(b.dataset.oid);
+      });
+    };
+
+    renderTracker(prefillId);
+  }
+
+  function openInfoModal(route) {
+    const modal = ensureOrderModal();
+    const PAGES = {
+      '/help': { title: 'Help & Customer Support', body: '<p>Need assistance with an order or product? Call us at <strong>(929) 373-3003</strong> or email <a href="mailto:contact@hamnahtradinginc.com">contact@hamnahtradinginc.com</a>.</p><p>Support Hours: Mon–Sat 9:00 AM – 7:00 PM EST.</p>' },
+      '/faqs': { title: 'Frequently Asked Questions', body: '<ul><li><strong>How fast is shipping?</strong> Orders ship within 24 hours and arrive in 2–4 business days.</li><li><strong>Free Delivery?</strong> All orders over $50 qualify for FREE US Delivery!</li><li><strong>Payment?</strong> Cash on Delivery, Credit/Debit Card, and Express Pay are supported.</li></ul>' },
+      '/shipping-delivery': { title: 'Shipping & Delivery', body: '<p>Standard US Delivery is <strong>$5.99</strong> and <strong>FREE on orders $50+</strong>. Same-day dispatch on orders placed before 2:00 PM EST.</p>' },
+      '/returns-policy': { title: 'Returns & Exchanges', body: '<p>30-day hassle-free returns on all unused items in original packaging. Contact our support team with your Order ID to initiate a return.</p>' },
+      '/privacy-policy': { title: 'Privacy Policy', body: '<p>Hamnah Trading Inc. (D/B/A H-US Mart) respects your privacy. Customer order details are used solely for order fulfillment and delivery updates.</p>' },
+      '/terms-of-use': { title: 'Terms of Service', body: '<p>All products are subject to availability. Prices and promotional deals are updated in real time.</p>' },
+      '/about-bandm-stores': { title: 'About H-US Mart', body: '<p><strong>Hamnah Trading Inc. (D/B/A H-US Mart)</strong> — Big Brands, Big Savings across Home, Kitchen, Toys, Electronics, and Seasonal essentials.</p><p>13840 97th Ave, Jamaica, NY 11435, USA.</p>' },
+      '/careers': { title: 'Careers at H-US Mart', body: '<p>Join one of the fastest-growing discount retailers! Send your resume to <a href="mailto:contact@hamnahtradinginc.com">contact@hamnahtradinginc.com</a>.</p>' },
+      '/new-stores': { title: 'New Store Openings', body: '<p>We are expanding across New York, New Jersey, and neighboring states! Visit our Store Locator for nearest locations.</p>' }
+    };
+
+    if (route === '/contact-form' || route === '/newsletter') {
+      const isNewsletter = route === '/newsletter';
+      modal.innerHTML = `
+        <div class="bm-order-dialog p-4" style="max-width:540px;">
+          <button type="button" class="bm-order-close" id="bm-order-close-btn">&times;</button>
+          <h4 class="font-weight-bold text-dark mb-2">${isNewsletter ? 'Subscribe to VIP Deals' : 'Contact H-US Mart'}</h4>
+          <form id="bm-info-contact-form">
+            ${isNewsletter ? '' : '<div class="form-group mb-2"><label class="small font-weight-bold">Your Name *</label><input type="text" class="form-control form-control-sm" required></div>'}
+            <div class="form-group mb-2"><label class="small font-weight-bold">Email Address *</label><input type="email" class="form-control form-control-sm" required placeholder="you@example.com"></div>
+            ${isNewsletter ? '' : '<div class="form-group mb-3"><label class="small font-weight-bold">Message *</label><textarea class="form-control form-control-sm" rows="3" required></textarea></div>'}
+            <button type="submit" class="btn btn-block bm-order-submit-btn">${isNewsletter ? 'Subscribe Now' : 'Send Message'}</button>
+          </form>
+        </div>
+      `;
+      modal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('bm-order-close-btn').onclick = closeOrderModal;
+      modal.onclick = (e) => { if (e.target === modal) closeOrderModal(); };
+      document.getElementById('bm-info-contact-form').onsubmit = (e) => {
+        e.preventDefault();
+        closeOrderModal();
+        showToast(isNewsletter ? 'Subscribed to VIP Deals!' : 'Message sent! Our team will reply shortly.');
+      };
+      return;
+    }
+
+    const page = PAGES[route] || { title: 'H-US Mart', body: '<p>Explore our latest deals and products on the homepage.</p>' };
+    modal.innerHTML = `
+      <div class="bm-order-dialog p-4" style="max-width:580px;">
+        <button type="button" class="bm-order-close" id="bm-order-close-btn">&times;</button>
+        <h4 class="font-weight-bold text-dark mb-3">${page.title}</h4>
+        <div class="text-secondary small" style="line-height:1.6;">${page.body}</div>
+        <button type="button" class="btn btn-primary btn-sm mt-3 font-weight-bold" id="bm-info-ok-btn">Close</button>
+      </div>
+    `;
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    document.getElementById('bm-order-close-btn').onclick = closeOrderModal;
+    document.getElementById('bm-info-ok-btn').onclick = closeOrderModal;
+    modal.onclick = (e) => { if (e.target === modal) closeOrderModal(); };
+  }
+
+  window.bmOpenOrderModal = (prod) => openOrderModal(prod, false);
+  window.bmOpenCheckoutModal = () => openOrderModal(null, true);
+  window.bmOpenOrderTracker = openOrderTracker;
+
+  function setupGlobalLinkInterceptors() {
+    document.addEventListener('click', function(e) {
+      const card = e.target.closest('.bm-product-card');
+      if (card && !e.target.closest('.bm-btn-add-cart') && !e.target.closest('.bm-card-action-bar')) {
+        e.preventDefault();
+        e.stopPropagation();
+        openOrderModal(extractProductFromCard(card), false);
+        return;
+      }
+
+      const anchor = e.target.closest('a[href]');
+      if (!anchor) return;
+      const href = anchor.getAttribute('href');
+      if (!href || href.startsWith('#') || href.startsWith('http') || href.startsWith('mailto:') || href.startsWith('tel:') || href.startsWith('javascript:')) return;
+      if (anchor.classList.contains('bm-dept-link') || anchor.classList.contains('bm-menu-link')) return;
+
+      const cleanPath = href.split('?')[0].split('#')[0];
+      if (cleanPath === '/' || cleanPath === '') {
+        e.preventDefault();
+        clearCatalogFilter();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      if (cleanPath === '/track-order') {
+        e.preventDefault();
+        openOrderTracker();
+        return;
+      }
+
+      if (cleanPath === '/stores') {
+        return; // handled by Store Finder
+      }
+
+      const infoRoutes = ['/help', '/faqs', '/contact-form', '/shipping-delivery', '/returns-policy', '/privacy-policy', '/terms-of-use', '/about-bandm-stores', '/careers', '/newsletter', '/new-stores'];
+      if (infoRoutes.includes(cleanPath)) {
+        e.preventDefault();
+        openInfoModal(cleanPath);
+        return;
+      }
+
+      // Check if it's a specific product link
+      const matchedProd = findProductByHrefOrTitle(cleanPath, anchor.textContent);
+      if (matchedProd) {
+        e.preventDefault();
+        openOrderModal(matchedProd, false);
+        return;
+      }
+
+      // Otherwise treat as category / promo / deals route and filter catalog in real time!
+      e.preventDefault();
+      const slug = cleanPath.replace(/^\/products\//, '').replace(/^\//, '').replace(/-/g, ' ');
+      const list = catalogProducts && catalogProducts.length ? catalogProducts : [];
+      let filtered = list.filter(p =>
+        (p.department && p.department.toLowerCase().includes(slug.toLowerCase())) ||
+        (p.category && p.category.toLowerCase().includes(slug.toLowerCase())) ||
+        (p.tags && p.tags.some(t => t.toLowerCase().includes(slug.toLowerCase()))) ||
+        (p.title && p.title.toLowerCase().includes(slug.toLowerCase()))
+      );
+      const label = slug.replace(/\b\w/g, c => c.toUpperCase()) || 'All Products';
+      if (filtered.length === 0) filtered = list;
+      renderFilteredProducts(filtered, label, 'Live Catalog');
+    }, true);
+  }
+
+  function handleInitialRoute() {
+    const path = window.location.pathname;
+    if (path && path.startsWith('/products/')) {
+      const matched = findProductByHrefOrTitle(path, '');
+      if (matched) {
+        openOrderModal(matched, false);
+      }
+    } else if (path === '/track-order') {
+      openOrderTracker();
+    }
+  }
+
+  // 5. INITIALIZE IN PAGE
   function init() {
     applyTheme(currentTheme, false);
-    loadCatalog();
+    loadCatalog().then(() => {
+      handleInitialRoute();
+    });
 
     // A. Bind Basket Button in Header
     const cartBtn = document.getElementById('bm-cart-btn');
@@ -415,28 +1002,17 @@
 
       document.getElementById("bm-basket-close").onclick = closeBasketDrawer;
       document.getElementById("bm-basket-overlay").onclick = closeBasketDrawer;
-      document.getElementById("bm-checkout-btn").onclick = () => {
-        alert("🎉 Thank you for testing H-US Mart Checkout!");
-      };
+    }
+
+    const checkoutBtn = document.getElementById("bm-checkout-btn");
+    if (checkoutBtn) {
+      checkoutBtn.onclick = () => openOrderModal(null, true);
     }
 
     // C. Enhance Product Cards on Current Page (New Arrivals & Top Trending)
     document.querySelectorAll(".bm-product-card, article.product, .product-card").forEach(card => {
       if (card.querySelector(".bm-card-action-bar")) return;
-
-      const titleLink = card.querySelector(".bm-product-stretch-link, h2 a, h3 a, .product-title a");
-      const title = titleLink ? titleLink.textContent.trim() : "H-US Mart Product";
-
-      let price = 0;
-      const priceEl = card.querySelector(".bm-product-price-container, .price, .product-price, .h5");
-      if (priceEl) {
-        const m = priceEl.textContent.match(/[\$\u00A3\u20AC]?([0-9]+\.[0-9]{2})/);
-        if (m) price = parseFloat(m[1]);
-      }
-
-      const imgEl = card.querySelector("img");
-      const img = imgEl ? (imgEl.src || imgEl.getAttribute("data-src")) : "";
-
+      const prod = extractProductFromCard(card);
       const bar = document.createElement("div");
       bar.className = "bm-card-action-bar";
       bar.innerHTML = `
@@ -449,12 +1025,13 @@
       bar.querySelector(".bm-btn-add-cart").onclick = (e) => {
         e.preventDefault();
         e.stopPropagation();
-        addToCart({ title, price, img, id: title.replace(/\W+/g, '-').toLowerCase() });
+        addToCart({ title: prod.title, price: parseNumericPrice(prod.priceNum !== undefined ? prod.priceNum : prod.price), img: prod.img, id: prod.id });
       };
     });
 
-    // D. Setup Real-time Menu Interceptors
+    // D. Setup Real-time Menu & Global Link Interceptors
     setupMenuSyncInterceptors();
+    setupGlobalLinkInterceptors();
 
     renderCart();
   }

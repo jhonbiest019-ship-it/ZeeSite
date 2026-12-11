@@ -449,9 +449,13 @@
     }
   }
 
-  // 6. QUICK VIEW MODAL
+  // 6. QUICK VIEW / REAL-TIME ORDER MODAL
   function openQuickView(prod) {
     if (!prod) return;
+    if (typeof window.bmOpenOrderModal === 'function') {
+      window.bmOpenOrderModal(prod);
+      return;
+    }
     let modal = document.getElementById('bm-quickview-modal');
     if (!modal) {
       modal = document.createElement('div');
@@ -696,11 +700,14 @@
       });
 
       document.getElementById('bm-checkout-btn').onclick = () => {
+        if (typeof window.bmOpenCheckoutModal === 'function') {
+          window.bmOpenCheckoutModal();
+          return;
+        }
         if (cart.length === 0) {
           alert("Your basket is empty! Please add items before checking out.");
           return;
         }
-        alert("🎉 Thank you for testing the B&M Clone Checkout! In a production site, this connects to the payment gateway.");
       };
     }
 
