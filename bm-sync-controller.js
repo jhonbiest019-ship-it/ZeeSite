@@ -963,7 +963,70 @@
           <p class="mb-0 font-weight-bold text-dark">Thank you for choosing H-US Mart. We appreciate your confidence in our business.</p>
         `
       },
-      '/privacy-policy': { title: 'Privacy Policy', body: '<p>Hamnah Trading Inc. (D/B/A H-US Mart) respects your privacy. Customer order details are used solely for order fulfillment and delivery updates.</p>' },
+      '/privacy-policy': {
+        title: 'Privacy Policy',
+        body: `
+          <p class="font-weight-bold text-dark mb-3">Effective Date: January 1st, 2022</p>
+          <p class="mb-2"><strong>1. Introduction</strong><br>Hamnah Trading Inc., doing business as H-US Mart ("H-US Mart," "Company," "we," "us," or "our"), recognizes the importance of protecting the privacy and personal information of our customers, website visitors, and business partners.<br>This Privacy Policy describes how personal information may be collected, used, disclosed, maintained, and protected when you access our website, communicate with our business, or use our available products and services.</p>
+          <p class="mb-1"><strong>2. Information We Collect</strong><br>Depending on your interactions with our website and services, we may collect the following categories of information:</p>
+          <p class="mb-1"><strong>Personal Information</strong></p>
+          <ul class="pl-3 mb-2">
+            <li>Full name</li>
+            <li>Email address</li>
+            <li>Contact number</li>
+            <li>Billing and shipping addresses</li>
+            <li>Account and order-related information</li>
+            <li>Customer service communications</li>
+          </ul>
+          <p class="mb-1"><strong>Technical Information</strong></p>
+          <ul class="pl-3 mb-2">
+            <li>Internet Protocol (IP) address</li>
+            <li>Browser type and device information</li>
+            <li>Website usage and navigation data</li>
+            <li>Cookie and session information</li>
+          </ul>
+          <p class="mb-2"><strong>Transaction Information</strong><br>Where purchasing services are available, we may collect information necessary to process transactions, verify payments, fulfill orders, and provide customer assistance.</p>
+          <p class="mb-1"><strong>3. How We Use Your Information</strong><br>Personal information may be used for the following purposes:</p>
+          <ul class="pl-3 mb-2">
+            <li>Processing and fulfilling customer orders.</li>
+            <li>Providing customer service and responding to inquiries.</li>
+            <li>Communicating order confirmations and service-related updates.</li>
+            <li>Improving website functionality and customer experience.</li>
+            <li>Maintaining business and transaction records.</li>
+            <li>Detecting and preventing fraud or unauthorized activities.</li>
+            <li>Complying with applicable legal and regulatory obligations.</li>
+            <li>Providing promotional communications where permitted by law.</li>
+          </ul>
+          <p class="mb-2"><strong>4. Cookies and Similar Technologies</strong><br>Our website may use cookies and similar technologies to support website functionality, remember user preferences, measure website performance, and improve the browsing experience.<br>Users may manage cookie preferences through their browser settings or available website privacy controls.<br>Disabling certain cookies may affect website functionality.</p>
+          <p class="mb-2"><strong>5. Payment Information</strong><br>Where online payment functionality is available, payment transactions may be processed through designated payment service providers.<br>Such providers may process payment information in accordance with their own applicable privacy and security practices.</p>
+          <p class="mb-1"><strong>6. Disclosure of Personal Information</strong><br>Personal information may be disclosed, where necessary, to service providers and other parties supporting our business operations, including:</p>
+          <ul class="pl-3 mb-2">
+            <li>Payment processing providers.</li>
+            <li>Shipping and logistics companies.</li>
+            <li>Website hosting and technology service providers.</li>
+            <li>Customer service and communication platforms.</li>
+            <li>Professional advisors and regulatory authorities.</li>
+            <li>Other parties where disclosure is required or permitted by law.</li>
+          </ul>
+          <p class="mb-2">Any disclosures for advertising, analytics, or other commercial purposes will be subject to applicable privacy requirements and available consumer choices.</p>
+          <p class="mb-2"><strong>7. Data Security</strong><br>We seek to implement reasonable administrative, technical, and organizational safeguards appropriate to the nature of the personal information we process.<br>However, no method of electronic transmission or information storage can be guaranteed to be completely secure.</p>
+          <p class="mb-2"><strong>8. Data Retention</strong><br>Personal information is retained for periods reasonably necessary to fulfill the purposes described in this Privacy Policy, including operational, accounting, legal, regulatory, and dispute resolution requirements.</p>
+          <p class="mb-1"><strong>9. Your Privacy Rights</strong><br>Depending on your state of residence and applicable law, you may have rights concerning your personal information, including the right to request:</p>
+          <ul class="pl-3 mb-2">
+            <li>Access to certain personal information.</li>
+            <li>Correction of inaccurate information.</li>
+            <li>Deletion of eligible personal information.</li>
+            <li>Information regarding applicable data processing activities.</li>
+            <li>Opting out of certain uses or disclosures of personal information.</li>
+          </ul>
+          <p class="mb-2">Privacy-related requests may be submitted through our designated contact email. Identity verification may be required before processing certain requests.</p>
+          <p class="mb-2"><strong>10. Marketing Communications</strong><br>Customers may unsubscribe from promotional emails by using the unsubscribe mechanism included in such communications or by contacting our team.<br>Essential transaction-related and service-related communications may continue where necessary.</p>
+          <p class="mb-2"><strong>11. Children's Privacy</strong><br>Our website and services are intended for a general audience and are not directed toward children under the age of 13.<br>If we become aware that personal information has been collected from a child in circumstances prohibited by applicable law, we will take appropriate action against a primary user.</p>
+          <p class="mb-2"><strong>12. Third-Party Websites</strong><br>Our website may contain links to third-party websites or services.<br>H-US Mart is not responsible for the privacy practices of independently operated third-party websites. We encourage users to review their respective privacy policies.</p>
+          <p class="mb-2"><strong>13. Changes to This Privacy Policy</strong><br>We may update this Privacy Policy from time to time to reflect changes in our business operations, website functionality, or applicable legal requirements.<br>The latest version will be published on this page with its applicable effective date.</p>
+          <p class="mb-0"><strong>14. Contact Information</strong><br>For questions, concerns, or requests regarding this Privacy Policy, please contact:<br><strong>Hamnah Trading Inc.</strong><br>D/B/A H-US Mart<br>13840 97th Avenue<br>Jamaica, NY 11435<br>United States of America<br><strong>Email:</strong> <a href="mailto:contact@hamnahtradinginc.com">contact@hamnahtradinginc.com</a><br><strong>Phone:</strong> <a href="tel:+19293733003">+1 (929) 373-3003</a></p>
+        `
+      },
       '/terms-of-use': { title: 'Terms of Service', body: '<p>All products are subject to availability. Prices and promotional deals are updated in real time.</p>' },
       '/about-bandm-stores': { title: 'About H-US Mart', body: '<p><strong>Hamnah Trading Inc. (D/B/A H-US Mart)</strong> — Big Brands, Big Savings across Home, Kitchen, Toys, Electronics, and Seasonal essentials.</p><p>13840 97th Ave, Jamaica, NY 11435, USA.</p>' },
       '/careers': { title: 'Careers at H-US Mart', body: '<p>Join one of the fastest-growing discount retailers! Send your resume to <a href="mailto:contact@hamnahtradinginc.com">contact@hamnahtradinginc.com</a>.</p>' },
