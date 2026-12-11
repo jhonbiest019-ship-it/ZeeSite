@@ -918,14 +918,54 @@
             <h6 class="font-weight-bold text-dark mt-3 mb-1">Send Us a Message</h6>
             <p class="mb-2">Please complete the contact form below with the relevant details. Our team will review your inquiry and respond as soon as reasonably possible.</p>
           </div>
-          <form id="bm-info-contact-form" class="mt-2">
-            <div class="form-row">
-              <div class="form-group col-sm-6 mb-2"><label class="small font-weight-bold">Your Name *</label><input type="text" class="form-control form-control-sm" required></div>
-              <div class="form-group col-sm-6 mb-2"><label class="small font-weight-bold">Email Address *</label><input type="email" class="form-control form-control-sm" required placeholder="you@example.com"></div>
-            </div>
-            <div class="form-group mb-3"><label class="small font-weight-bold">Message *</label><textarea class="form-control form-control-sm" rows="3" required></textarea></div>
-            <button type="submit" class="btn btn-block bm-order-submit-btn">Send Message</button>
-          </form>
+          <div class="bm-dark-contact-card mt-3">
+            <h5 class="font-weight-bold text-white mb-3">Send Us a Message</h5>
+            <form id="bm-info-contact-form">
+              <div class="form-row">
+                <div class="form-group col-6 mb-3">
+                  <label>First Name *</label>
+                  <input type="text" class="form-control bm-dark-input" required placeholder="First name">
+                </div>
+                <div class="form-group col-6 mb-3">
+                  <label>Last Name *</label>
+                  <input type="text" class="form-control bm-dark-input" required placeholder="Last name">
+                </div>
+              </div>
+              <div class="form-group mb-3">
+                <label>Email Address *</label>
+                <input type="email" class="form-control bm-dark-input" required placeholder="Enter your email address">
+              </div>
+              <div class="form-group mb-3">
+                <label>Phone Number</label>
+                <input type="tel" class="form-control bm-dark-input" placeholder="Enter your phone number">
+              </div>
+              <div class="form-group mb-3">
+                <label>Nature of Inquiry *</label>
+                <select class="form-control bm-dark-input" required>
+                  <option value="">Please select</option>
+                  <option value="Product Information">Product Information</option>
+                  <option value="Order Assistance">Order Assistance</option>
+                  <option value="Shipping &amp; Delivery">Shipping &amp; Delivery</option>
+                  <option value="Returns &amp; Exchanges">Returns &amp; Exchanges</option>
+                  <option value="Business / Supplier Inquiry">Business &amp; Supplier Inquiry</option>
+                  <option value="General Inquiry">General Inquiry</option>
+                </select>
+              </div>
+              <div class="form-group mb-3">
+                <label>Order Number (if applicable)</label>
+                <input type="text" class="form-control bm-dark-input" placeholder="Enter order number">
+              </div>
+              <div class="form-group mb-3">
+                <label>Your Message *</label>
+                <textarea class="form-control bm-dark-input bm-dark-textarea" rows="4" required placeholder="How can we help you?"></textarea>
+              </div>
+              <div class="form-group form-check mb-3">
+                <input type="checkbox" class="form-check-input" id="bm-contact-privacy-chk" required>
+                <label class="form-check-label text-white" for="bm-contact-privacy-chk">I have read and agree to the Privacy Policy.</label>
+              </div>
+              <button type="submit" class="btn btn-block bm-dark-submit-btn">Submit Inquiry</button>
+            </form>
+          </div>
           <p class="small font-weight-bold text-dark mt-3 mb-0">We appreciate your interest in H-US Mart and look forward to hearing from you.</p>
         </div>
       `;

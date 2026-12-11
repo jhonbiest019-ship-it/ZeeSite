@@ -676,3 +676,62 @@
 .bm-product-card {
   cursor: pointer;
 }
+
+/* ==========================================================================
+   DARK CONTACT FORM CARD (MATCHING USER DESIGN)
+   ========================================================================== */
+.bm-dark-contact-card {
+  background: #1a1a1a;
+  color: #f8fafc;
+  border: 1px solid #333333;
+  border-radius: 16px;
+  padding: 22px;
+}
+
+.bm-dark-contact-card label {
+  color: #e5e7eb;
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.bm-dark-input {
+  background: #242424 !important;
+  border: 1px solid #3f3f46 !important;
+  color: #ffffff !important;
+  border-radius: 999px !important;
+  padding: 10px 16px !important;
+  height: auto !important;
+  font-size: 0.9rem !important;
+}
+
+.bm-dark-input::placeholder {
+  color: #71717a !important;
+}
+
+.bm-dark-input:focus {
+  border-color: #a1a1aa !important;
+  box-shadow: none !important;
+  background: #27272a !important;
+}
+
+.bm-dark-textarea {
+  border-radius: 14px !important;
+  padding: 12px 16px !important;
+}
+
+.bm-dark-submit-btn {
+  background: #3f3f46;
+  color: #e4e4e7;
+  border: none;
+  border-radius: 999px;
+  padding: 11px 20px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.bm-dark-submit-btn:hover {
+  background: #f15a24;
+  color: #ffffff;
+}
