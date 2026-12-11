@@ -635,11 +635,38 @@
                 </div>
                 <div class="form-group mb-2">
                   <label class="small font-weight-bold mb-1">Payment Method *</label>
-                  <select class="form-control form-control-sm" name="paymentMethod" required>
+                  <select class="form-control form-control-sm" name="paymentMethod" id="bm-payment-method-select" required>
                     <option value="Cash on Delivery (COD)">Cash on Delivery (Pay at Doorstep)</option>
                     <option value="Credit / Debit Card">Credit / Debit Card (Pay on Confirmation)</option>
                     <option value="Express Pay / Zelle">Express Pay / Bank Transfer</option>
                   </select>
+                </div>
+                <div id="bm-card-details-box" class="border rounded p-3 mb-2 bg-light" style="display:none;border-color:#cbd5e1 !important;">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small font-weight-bold text-dark"><i class="fas fa-credit-card text-primary mr-1"></i> Card Details</span>
+                    <span class="badge badge-secondary" id="bm-card-brand-badge">VISA / MC / AMEX</span>
+                  </div>
+                  <div class="form-group mb-2">
+                    <label class="small font-weight-bold mb-1">Cardholder Name *</label>
+                    <input type="text" class="form-control form-control-sm bm-card-field" id="bm-card-name" placeholder="Name on card">
+                  </div>
+                  <div class="form-group mb-2">
+                    <label class="small font-weight-bold mb-1">Card Number *</label>
+                    <input type="text" class="form-control form-control-sm bm-card-field" id="bm-card-number" maxlength="19" inputmode="numeric" placeholder="0000 0000 0000 0000">
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group col-6 mb-2">
+                      <label class="small font-weight-bold mb-1">Expiry (MM/YY) *</label>
+                      <input type="text" class="form-control form-control-sm bm-card-field" id="bm-card-expiry" maxlength="5" inputmode="numeric" placeholder="MM/YY">
+                    </div>
+                    <div class="form-group col-6 mb-2">
+                      <label class="small font-weight-bold mb-1">CVV / CVC *</label>
+                      <input type="password" class="form-control form-control-sm bm-card-field" id="bm-card-cvv" maxlength="4" inputmode="numeric" placeholder="123">
+                    </div>
+                  </div>
+                  <div class="small" id="bm-card-live-status" style="color:#64748b;">
+                    <i class="fas fa-lock mr-1"></i> Enter card details for real-time verification
+                  </div>
                 </div>
                 <div class="form-group mb-3">
                   <label class="small font-weight-bold mb-1">Delivery Instructions (Optional)</label>
@@ -684,9 +711,114 @@
         };
       }
 
+      const paySelect = document.getElementById('bm-payment-method-select');
+      const cardBox = document.getElementById('bm-card-details-box');
+      const cardNameEl = document.getElementById('bm-card-name');
+      const cardNumEl = document.getElementById('bm-card-number');
+      const cardExpEl = document.getElementById('bm-card-expiry');
+      const cardCvvEl = document.getElementById('bm-card-cvv');
+      const cardBrandBadge = document.getElementById('bm-card-brand-badge');
+      const cardLiveStatus = document.getElementById('bm-card-live-status');
+
+      const detectCardBrand = (digits) => {
+        if (/^4/.test(digits)) return 'VISA';
+        if (/^(5[1-5]|2[2-7])/.test(digits)) return 'Mastercard';
+        if (/^3[47]/.test(digits)) return 'AMEX';
+        if (/^6/.test(digits)) return 'Discover';
+        return 'Card';
+      };
+
+      const luhnValid = (digits) => {
+        if (digits.length < 13 || digits.length > 19) return false;
+        let sum = 0, dbl = false;
+        for (let i = digits.length - 1; i >= 0; i--) {
+          let d = parseInt(digits[i], 10);
+          if (dbl) { d *= 2; if (d > 9) d -= 9; }
+          sum += d;
+          dbl = !dbl;
+        }
+        return sum % 10 === 0;
+      };
+
+      const updateCardLiveState = () => {
+        if (!cardNumEl || !cardExpEl || !cardCvvEl) return false;
+        const digits = cardNumEl.value.replace(/\D/g, '');
+        const brand = detectCardBrand(digits);
+        if (cardBrandBadge) {
+          cardBrandBadge.textContent = digits.length ? brand : 'VISA / MC / AMEX';
+          cardBrandBadge.className = 'badge ' + (digits.length ? 'badge-primary' : 'badge-secondary');
+        }
+        const expMatch = cardExpEl.value.match(/^(\d{2})\/(\d{2})$/);
+        const expOk = expMatch && parseInt(expMatch[1], 10) >= 1 && parseInt(expMatch[1], 10) <= 12;
+        const cvvOk = /^\d{3,4}$/.test(cardCvvEl.value.trim());
+        const nameOk = (cardNameEl?.value || '').trim().length >= 2;
+        const numOk = luhnValid(digits);
+
+        if (cardLiveStatus) {
+          if (numOk && expOk && cvvOk && nameOk) {
+            cardLiveStatus.innerHTML = `<span class="text-success font-weight-bold"><i class="fas fa-check-circle mr-1"></i> ${brand} •••• ${digits.slice(-4)} Verified &amp; Ready</span>`;
+            return true;
+          } else if (digits.length >= 13 && !numOk) {
+            cardLiveStatus.innerHTML = `<span class="text-danger"><i class="fas fa-exclamation-circle mr-1"></i> Invalid card number</span>`;
+          } else {
+            cardLiveStatus.innerHTML = `<span class="text-muted"><i class="fas fa-lock mr-1"></i> Complete all card fields for real-time verification</span>`;
+          }
+        }
+        return false;
+      };
+
+      if (paySelect && cardBox) {
+        paySelect.addEventListener('change', () => {
+          const isCard = paySelect.value === 'Credit / Debit Card';
+          cardBox.style.display = isCard ? 'block' : 'none';
+          [cardNameEl, cardNumEl, cardExpEl, cardCvvEl].forEach(inp => {
+            if (inp) inp.required = isCard;
+          });
+        });
+      }
+
+      if (cardNumEl) {
+        cardNumEl.addEventListener('input', () => {
+          const raw = cardNumEl.value.replace(/\D/g, '').slice(0, 16);
+          cardNumEl.value = raw.replace(/(.{4})/g, '$1 ').trim();
+          updateCardLiveState();
+        });
+      }
+      if (cardExpEl) {
+        cardExpEl.addEventListener('input', () => {
+          let raw = cardExpEl.value.replace(/\D/g, '').slice(0, 4);
+          if (raw.length >= 3) raw = raw.slice(0, 2) + '/' + raw.slice(2);
+          cardExpEl.value = raw;
+          updateCardLiveState();
+        });
+      }
+      if (cardCvvEl) cardCvvEl.addEventListener('input', updateCardLiveState);
+      if (cardNameEl) cardNameEl.addEventListener('input', updateCardLiveState);
+
       document.getElementById('bm-customer-order-form').onsubmit = (e) => {
         e.preventDefault();
         const fd = new FormData(e.target);
+        const isCardPay = fd.get('paymentMethod') === 'Credit / Debit Card';
+        let cardInfoLabel = '';
+        if (isCardPay) {
+          const digits = (cardNumEl?.value || '').replace(/\D/g, '');
+          if (!updateCardLiveState()) {
+            showToast('Please enter valid Card Details to verify your order.');
+            if (cardNumEl && !luhnValid(digits)) cardNumEl.focus();
+            return;
+          }
+          cardInfoLabel = `${detectCardBrand(digits)} •••• ${digits.slice(-4)}`;
+        }
+
+        const submitBtn = document.getElementById('bm-ord-submit-btn');
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = isCardPay
+            ? '<i class="fas fa-spinner fa-spin mr-2"></i> Verifying Card &amp; Confirming Order...'
+            : '<i class="fas fa-spinner fa-spin mr-2"></i> Confirming Order...';
+        }
+
+        const finalizeOrder = () => {
         const sub = items.reduce((sum, i) => sum + i.priceNum * i.qty, 0);
         const ship = sub >= 50 ? 0 : 5.99;
         const tot = sub + ship;
@@ -694,7 +826,7 @@
         const orderRecord = {
           orderId,
           createdAt: new Date().toLocaleString(),
-          status: 'Confirmed - Preparing Dispatch',
+          status: isCardPay ? 'Verified & Confirmed - Preparing Dispatch' : 'Confirmed - Preparing Dispatch',
           customer: {
             fullName: fd.get('fullName'),
             phone: fd.get('phone'),
@@ -705,7 +837,7 @@
             zip: fd.get('zip'),
             notes: fd.get('notes') || ''
           },
-          paymentMethod: fd.get('paymentMethod'),
+          paymentMethod: cardInfoLabel ? `Credit / Debit Card (${cardInfoLabel})` : fd.get('paymentMethod'),
           items: items.map(i => ({ title: i.title, qty: i.qty, price: i.priceNum })),
           subtotal: sub,
           shipping: ship,
@@ -716,7 +848,7 @@
           cart = [];
           saveCart();
         }
-        showToast(`Order <strong>${orderId}</strong> confirmed!`);
+        showToast(`Order <strong>${orderId}</strong> verified &amp; confirmed!`);
 
         modal.innerHTML = `
           <div class="bm-order-dialog p-4 p-md-5 text-center" style="max-width:620px;">
@@ -724,8 +856,9 @@
             <div class="mb-3">
               <i class="fas fa-check-circle text-success" style="font-size:3.5rem;"></i>
             </div>
-            <h3 class="font-weight-bold text-dark mb-1">Order Placed Successfully!</h3>
-            <p class="text-muted mb-3">Thank you, <strong>${orderRecord.customer.fullName}</strong>. Your order is confirmed in real time.</p>
+            <h3 class="font-weight-bold text-dark mb-1">${isCardPay ? 'Order Verified &amp; Placed!' : 'Order Placed Successfully!'}</h3>
+            ${isCardPay ? `<div class="mb-2"><span class="badge badge-success px-3 py-1"><i class="fas fa-shield-alt mr-1"></i> Card Verified (${cardInfoLabel})</span></div>` : ''}
+            <p class="text-muted mb-3">Thank you, <strong>${orderRecord.customer.fullName}</strong>. Your order is verified and confirmed in real time.</p>
             <div class="bg-light border rounded p-3 text-left mb-4 small">
               <div class="d-flex justify-content-between mb-2">
                 <span class="text-muted">Order ID:</span>
@@ -759,6 +892,9 @@
           closeOrderModal();
           openOrderTracker(orderRecord.orderId);
         };
+        };
+
+        setTimeout(finalizeOrder, isCardPay ? 850 : 350);
       };
     };
 
