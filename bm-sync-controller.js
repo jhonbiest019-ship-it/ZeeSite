@@ -840,7 +840,25 @@
           <p class="mb-0 font-weight-bold text-dark">Thank you for choosing H-US Mart. We appreciate your trust and look forward to serving you.</p>
         `
       },
-      '/faqs': { title: 'Frequently Asked Questions', body: '<ul><li><strong>How fast is shipping?</strong> Orders ship within 24 hours and arrive in 2–4 business days.</li><li><strong>Free Delivery?</strong> All orders over $50 qualify for FREE US Delivery!</li><li><strong>Payment?</strong> Cash on Delivery, Credit/Debit Card, and Express Pay are supported.</li></ul>' },
+      '/faqs': {
+        title: 'Frequently Asked Questions',
+        body: `
+          <h6 class="font-weight-bold text-dark mb-3">Everything You Need to Know About Shopping at H-US Mart</h6>
+          <p class="mb-2"><strong>1. What is H-US Mart?</strong><br>H-US Mart is a value-focused retail brand operated by Hamnah Trading Inc., a New York-based company established in July 2021. Our retail concept brings together everyday essentials, household products, lifestyle merchandise, and seasonal items with an emphasis on affordability and customer convenience.</p>
+          <p class="mb-2"><strong>2. What types of products does H-US Mart offer?</strong><br>Our product categories include home and living, kitchenware, personal care, health and beauty, toys and games, household essentials, electronics, pet supplies, and seasonal merchandise. Product selections may vary depending on availability.</p>
+          <p class="mb-2"><strong>3. Can I purchase products online?</strong><br>Online purchasing availability may vary. Where online checkout is available, customers can place orders directly through our website. Please refer to individual product pages for purchasing options.</p>
+          <p class="mb-2"><strong>4. How can I check product availability?</strong><br>Please visit the relevant product page or contact our customer support team for assistance regarding current availability.</p>
+          <p class="mb-2"><strong>5. Are your prices displayed in US dollars?</strong><br>Yes. Unless otherwise stated, all prices displayed on our website are in United States dollars (USD).</p>
+          <p class="mb-2"><strong>6. How can I track my order?</strong><br>For eligible online orders, shipment tracking information will be provided when available. You may also contact our customer support team with your order number for assistance.</p>
+          <p class="mb-2"><strong>7. Can I cancel or modify my order?</strong><br>Cancellation and modification requests are subject to the order's processing status. Please contact us as soon as possible after placing your order.</p>
+          <p class="mb-2"><strong>8. What should I do if I receive a damaged or incorrect item?</strong><br>Please contact our customer support team with your order details and photographs of the affected merchandise and packaging, where available. We will review the matter and assist with an appropriate resolution.</p>
+          <p class="mb-2"><strong>9. Can I return or exchange a product?</strong><br>Returns and exchanges are subject to our applicable Returns &amp; Exchanges Policy, product eligibility, and proof of purchase.</p>
+          <p class="mb-2"><strong>10. How can I stay informed about promotions?</strong><br>Visit our website regularly or subscribe to our newsletter, where available, to receive information about featured products, promotional offers, and company updates.</p>
+          <p class="mb-2"><strong>11. Do you offer wholesale or business purchasing opportunities?</strong><br>Businesses interested in wholesale purchases, commercial supply arrangements, or potential partnerships are welcome to contact us to discuss available opportunities.</p>
+          <p class="mb-2"><strong>12. How can I contact H-US Mart?</strong><br>You can reach us by email at <a href="mailto:contact@hamnahtradinginc.com">contact@hamnahtradinginc.com</a> or by telephone at <a href="tel:+19293733003">+1 (929) 373-3003</a>.</p>
+          <p class="mb-0 font-weight-bold text-dark">Our team will be happy to assist you.</p>
+        `
+      },
       '/shipping-delivery': { title: 'Shipping & Delivery', body: '<p>Standard US Delivery is <strong>$5.99</strong> and <strong>FREE on orders $50+</strong>. Same-day dispatch on orders placed before 2:00 PM EST.</p>' },
       '/returns-policy': { title: 'Returns & Exchanges', body: '<p>30-day hassle-free returns on all unused items in original packaging. Contact our support team with your Order ID to initiate a return.</p>' },
       '/privacy-policy': { title: 'Privacy Policy', body: '<p>Hamnah Trading Inc. (D/B/A H-US Mart) respects your privacy. Customer order details are used solely for order fulfillment and delivery updates.</p>' },
