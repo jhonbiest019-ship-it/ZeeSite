@@ -1336,24 +1336,24 @@
       };
 
       modal.innerHTML = `
-        <div class="bm-order-dialog p-3 p-md-4" style="max-width:720px;background:#111111;color:#e4e4e7;">
+        <div class="bm-order-dialog p-3 p-md-4" style="max-width:520px;background:#111111;color:#e4e4e7;">
           <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#27272a;color:#fff;">&times;</button>
-          <div class="bm-about-hero bm-about-clickable active mb-3" data-about-key="company">
+          <div class="bm-about-hero bm-about-clickable mb-3" data-about-key="company">
             <div class="small text-uppercase mb-2" style="letter-spacing:1.2px;color:#93c5fd;font-weight:600;">OUR COMPANY</div>
-            <h3 class="font-weight-bold text-white mb-2" style="line-height:1.25;">Bringing Exceptional Value to Everyday Life.</h3>
-            <p class="mb-0 small" style="color:#cbd5e1;">Discover the company, values, and vision behind H-US Mart. <span style="color:#fb923c;">(Tap any card below to view details)</span></p>
+            <h3 class="font-weight-bold text-white mb-2" style="line-height:1.22;">Bringing Exceptional Value to Everyday Life.</h3>
+            <p class="mb-0 small" style="color:#cbd5e1;">Discover the company, values, and vision behind H-US Mart.</p>
           </div>
           <div class="row no-gutters mb-3" style="margin-left:-6px;margin-right:-6px;">
             <div class="col-6 p-2">
               <div class="bm-about-grid-card bm-about-clickable" data-about-key="story">
                 <div class="h3 font-weight-bold text-white mb-1">2021</div>
-                <div class="small" style="color:#a1a1aa;">Year Established &bull; Our Story</div>
+                <div class="small" style="color:#a1a1aa;">Year Established</div>
               </div>
             </div>
             <div class="col-6 p-2">
               <div class="bm-about-grid-card bm-about-clickable" data-about-key="newyork">
                 <div class="h3 font-weight-bold text-white mb-1">New York</div>
-                <div class="small" style="color:#a1a1aa;">Home State &bull; What We Do</div>
+                <div class="small" style="color:#a1a1aa;">Company's Home State</div>
               </div>
             </div>
             <div class="col-6 p-2">
@@ -1371,8 +1371,8 @@
               </div>
             </div>
           </div>
-          <h5 class="font-weight-bold text-white mb-2 px-1">Our Core Values</h5>
-          <div class="row no-gutters mb-3">
+          <h5 class="font-weight-bold text-white bm-about-title-white mb-2 px-1">Our Core Values</h5>
+          <div class="row no-gutters mb-2">
             <div class="col-4 bm-about-val-item bm-about-clickable" data-about-key="customers"><i class="fas fa-hands-helping"></i><span>Customers</span></div>
             <div class="col-4 bm-about-val-item bm-about-clickable" data-about-key="integrity"><i class="fas fa-shield-alt"></i><span>Integrity</span></div>
             <div class="col-4 bm-about-val-item bm-about-clickable" data-about-key="quality"><i class="far fa-check-circle"></i><span>Quality</span></div>
@@ -1380,10 +1380,7 @@
             <div class="col-4 bm-about-val-item bm-about-clickable" data-about-key="innovation"><i class="far fa-lightbulb"></i><span>Innovation</span></div>
             <div class="col-4 bm-about-val-item bm-about-clickable" data-about-key="growth"><i class="fas fa-seedling"></i><span>Growth</span></div>
           </div>
-          <div id="bm-about-detail-panel" class="bm-about-grid-card small" style="line-height:1.65;color:#d4d4d8;border-color:#fb923c;">
-            <h6 class="font-weight-bold text-white mb-2">${ABOUT_SECTIONS.company.title}</h6>
-            ${ABOUT_SECTIONS.company.html}
-          </div>
+          <div id="bm-about-detail-panel" class="bm-about-grid-card small mt-2" style="display:none;line-height:1.65;color:#d4d4d8;border-color:#fb923c;"></div>
         </div>
       `;
       modal.classList.add('active');
@@ -1397,9 +1394,15 @@
           const key = el.getAttribute('data-about-key');
           const sec = ABOUT_SECTIONS[key];
           if (!sec || !detailPanel) return;
+          const alreadyActive = el.classList.contains('active') && detailPanel.style.display === 'block';
           modal.querySelectorAll('[data-about-key]').forEach(x => x.classList.remove('active'));
+          if (alreadyActive) {
+            detailPanel.style.display = 'none';
+            return;
+          }
           el.classList.add('active');
           detailPanel.innerHTML = `<h6 class="font-weight-bold text-white mb-2">${sec.title}</h6>${sec.html}`;
+          detailPanel.style.display = 'block';
           detailPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         });
       });
