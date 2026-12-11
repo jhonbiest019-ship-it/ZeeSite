@@ -1246,6 +1246,120 @@
       return;
     }
 
+    if (route === '/new-stores') {
+      const NS_SECTIONS = {
+        looking: {
+          title: 'Looking Ahead. Building New Opportunities.',
+          html: `
+            <p class="mb-2">At H-US Mart, our vision extends beyond everyday retail. We aspire to develop a sustainable retail presence that brings greater convenience, accessibility, and value to customers.</p>
+            <p class="mb-0">As part of our long-term business development strategy, we continue to explore opportunities to strengthen our retail operations, enhance customer accessibility, and identify suitable markets for future growth.</p>
+          `
+        },
+        growth: {
+          title: 'Our Growth Vision',
+          html: `
+            <p class="mb-2">Our approach to potential retail expansion is guided by several important considerations:</p>
+            <ul class="pl-3 mb-2">
+              <li>Customer demand and market opportunities.</li>
+              <li>Accessibility and convenience.</li>
+              <li>Operational sustainability.</li>
+              <li>Supplier and distribution capabilities.</li>
+              <li>Long-term commercial viability.</li>
+              <li>The ability to deliver a positive customer experience.</li>
+            </ul>
+            <p class="mb-0">We believe that responsible expansion requires careful planning, a strong operational foundation, and a genuine understanding of the communities we aim to serve.</p>
+          `
+        },
+        upcoming: {
+          title: 'Upcoming Store Announcements',
+          html: `
+            <p class="mb-2">Confirmed information concerning future H-US Mart store openings, locations, launch dates, and opening events will be published on this page as it becomes available.</p>
+            <p class="mb-0">Please check back regularly for official company announcements.</p>
+          `
+        },
+        business: {
+          title: 'Business and Commercial Opportunities',
+          html: `<p class="mb-0">We welcome appropriate inquiries from commercial property representatives, retail development partners, suppliers, and other businesses interested in exploring potential opportunities with H-US Mart.</p>`
+        },
+        connected: {
+          title: 'Stay Connected',
+          html: `
+            <p class="mb-2">For information about our business development initiatives or potential commercial opportunities, please contact:</p>
+            <p class="mb-2"><strong class="text-white">Hamnah Trading Inc.</strong><br>D/B/A H-US Mart</p>
+            <p class="mb-1"><strong class="text-white">Email:</strong> <a href="mailto:contact@hamnahtradinginc.com" style="color:#fb923c;">contact@hamnahtradinginc.com</a></p>
+            <p class="mb-0"><strong class="text-white">Phone:</strong> <a href="tel:+19293733003" style="color:#fb923c;">+1 (929) 373-3003</a></p>
+          `
+        }
+      };
+
+      modal.innerHTML = `
+        <div class="bm-order-dialog p-3 p-md-4" style="max-width:680px;background:#111111;color:#e4e4e7;">
+          <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#27272a;color:#fff;">&times;</button>
+          <div class="bm-about-hero mb-3">
+            <div class="small text-uppercase mb-2" style="letter-spacing:1.2px;color:#93c5fd;font-weight:600;">NEW STORE OPENINGS</div>
+            <h3 class="font-weight-bold text-white mb-2" style="line-height:1.2;">Looking Ahead. Building New Opportunities.</h3>
+            <p class="mb-0 small" style="color:#cbd5e1;">H-US Mart ~ Building Value. Exploring New Possibilities.</p>
+          </div>
+          <div class="row no-gutters mb-3" style="margin-left:-4px;margin-right:-4px;">
+            <div class="col-12 p-1">
+              <button type="button" class="bm-effect-btn active" data-ns-sec="looking">
+                <span><i class="fas fa-store mr-2"></i>Looking Ahead. Building New Opportunities.</span>
+                <i class="fas fa-chevron-right"></i>
+              </button>
+            </div>
+            <div class="col-6 p-1">
+              <button type="button" class="bm-effect-btn" data-ns-sec="growth">
+                <span>Our Growth Vision</span>
+                <i class="fas fa-chevron-right"></i>
+              </button>
+            </div>
+            <div class="col-6 p-1">
+              <button type="button" class="bm-effect-btn" data-ns-sec="upcoming">
+                <span>Upcoming Store Announcements</span>
+                <i class="fas fa-chevron-right"></i>
+              </button>
+            </div>
+            <div class="col-6 p-1">
+              <button type="button" class="bm-effect-btn" data-ns-sec="business">
+                <span>Business &amp; Commercial Opportunities</span>
+                <i class="fas fa-chevron-right"></i>
+              </button>
+            </div>
+            <div class="col-6 p-1">
+              <button type="button" class="bm-effect-btn" data-ns-sec="connected">
+                <span>Stay Connected</span>
+                <i class="fas fa-chevron-right"></i>
+              </button>
+            </div>
+          </div>
+          <div id="bm-ns-detail" class="bm-about-grid-card small mb-3" style="line-height:1.65;color:#d4d4d8;border-color:#fb923c;">
+            <h6 class="font-weight-bold text-white mb-2">${NS_SECTIONS.looking.title}</h6>
+            ${NS_SECTIONS.looking.html}
+          </div>
+          <div class="text-center small pt-2 font-weight-bold text-white" style="border-top:1px solid #27272a;">
+            H-US Mart ~ Building Value. Exploring New Possibilities.
+          </div>
+        </div>
+      `;
+      modal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('bm-order-close-btn').onclick = closeOrderModal;
+      modal.onclick = (e) => { if (e.target === modal) closeOrderModal(); };
+
+      const nsDetail = document.getElementById('bm-ns-detail');
+      modal.querySelectorAll('[data-ns-sec]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const k = btn.getAttribute('data-ns-sec');
+          const sec = NS_SECTIONS[k];
+          if (!sec || !nsDetail) return;
+          modal.querySelectorAll('[data-ns-sec]').forEach(x => x.classList.remove('active'));
+          btn.classList.add('active');
+          nsDetail.innerHTML = `<h6 class="font-weight-bold text-white mb-2">${sec.title}</h6>${sec.html}`;
+        });
+      });
+      return;
+    }
+
     if (route === '/seasonal-favourites') {
       const SEAS_SECTIONS = {
         celebrate: {
