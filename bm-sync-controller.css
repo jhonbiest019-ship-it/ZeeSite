@@ -925,3 +925,11 @@
 .bm-effect-btn.active i {
   transform: rotate(90deg);
 }
+
+#bm-live-catalog-sync .card-header,
+#bm-live-catalog-sync .card-header h3,
+#bm-sync-category-title {
+  color: #ffffff !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  letter-spacing: 0.3px;
+}

@@ -235,7 +235,7 @@
             <div class="card h-100 border shadow-sm bm-sync-card text-center position-relative" data-sync-idx="${idx}" style="cursor:pointer;">
               ${p.badge ? `<span class="badge badge-danger position-absolute" style="top:10px;left:10px;z-index:2;font-size:0.75rem;">${p.badge}</span>` : ''}
               <div class="p-3 d-flex align-items-center justify-content-center" style="height: 180px; background: #fff;">
-                <img src="${p.img}" alt="${p.title}" class="img-fluid" style="max-height: 160px; object-fit: contain;">
+                <img src="${p.img}" alt="${p.title}" class="img-fluid" style="max-height: 160px; object-fit: contain;" onerror="this.onerror=null;this.src='/logo.png';this.style.opacity='0.35';">
               </div>
               <div class="card-body d-flex flex-column p-3">
                 <span class="text-muted small mb-1 text-uppercase font-weight-bold" style="font-size:0.7rem;">${p.department || 'Discount Mart'}</span>
