@@ -276,12 +276,13 @@
 
     container.style.display = 'block';
 
-    // Smooth scroll to container with highlight
+    // Smooth scroll directly to the top of the live catalog showcase
     setTimeout(() => {
-      container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const targetY = Math.max(0, container.getBoundingClientRect().top + window.pageYOffset - 16);
+      window.scrollTo({ top: targetY, behavior: 'smooth' });
       container.classList.add('bm-highlight-pulse');
       setTimeout(() => container.classList.remove('bm-highlight-pulse'), 1500);
-    }, 150);
+    }, 220);
   }
 
   function clearCatalogFilter() {
