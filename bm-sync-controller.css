@@ -968,35 +968,6 @@ footer.bm-footer .bm-footer-col ul li a:hover {
   text-decoration: underline !important;
 }
 
-footer.bm-footer .row {
-  flex-direction: column !important;
-}
-
-footer.bm-footer .row > .col-lg-4 {
-  flex: 0 0 100% !important;
-  max-width: 100% !important;
-  width: 100% !important;
-  padding-top: 16px !important;
-  padding-bottom: 16px !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
-}
-
-footer.bm-footer .row > .col-lg-4:last-child {
-  border-bottom: none !important;
-}
-
-footer.bm-footer .bm-footer-col .collapse {
-  display: block !important;
-}
-
-footer.bm-footer .bm-footer-toggle {
-  display: none !important;
-}
-
-footer.bm-footer .bm-footer-col > p > span.d-none.d-lg-inline {
-  display: inline !important;
-}
-
 /* ==========================================================================
    POWERED BY / US PAYMENT CARD BADGES IN FOOTER
    ========================================================================== */
