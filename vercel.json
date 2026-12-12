@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "name": "bmstores-clone",
+  "name": "h-us-mart",
   "cleanUrls": true,
   "headers": [
     {
@@ -15,12 +15,12 @@
   ],
   "routes": [
     {
-      "src": "/bm-sync-controller.js",
-      "dest": "/bm-sync-controller.js"
+      "src": "/h-us-sync-controller.js",
+      "dest": "/h-us-sync-controller.js"
     },
     {
-      "src": "/bm-sync-controller.css",
-      "dest": "/bm-sync-controller.css"
+      "src": "/h-us-sync-controller.css",
+      "dest": "/h-us-sync-controller.css"
     },
     {
       "src": "/css/(.*)",

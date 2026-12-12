@@ -1,12 +1,12 @@
 /**
- * B&M Stores / H-US Mart - Real-Time Sync & Theme Engine
+ * H-US Mart - Real-Time Sync & Theme Engine
  */
 (function() {
   'use strict';
 
   // 1. THEME STATE
   const THEMES = [
-    { id: "original", name: "Original B&M (100% Match)" },
+    { id: "original", name: "Original H-US Mart" },
     { id: "royal-navy", name: "Royal Navy & Champagne Gold" },
     { id: "forest-green", name: "Forest Green & Cream" },
     { id: "charcoal-electric", name: "Charcoal & Electric Blue" }
@@ -196,68 +196,79 @@
       .then(data => {
         catalogProducts = data || [];
         window.bmCatalogProducts = catalogProducts;
-        console.log('[BM Sync Engine] Loaded', catalogProducts.length, 'catalog products');
+        console.log('[H-US Sync Engine] Loaded', catalogProducts.length, 'catalog products');
         return catalogProducts;
       })
       .catch(err => {
-        console.warn('[BM Sync Engine] Could not load products.json directly, fallback to embedded catalog', err);
+        console.warn('[H-US Sync Engine] Could not load products.json directly, fallback to embedded catalog', err);
         return [];
       });
   }
 
   function renderFilteredProducts(products, title, badgeText = 'Category') {
-    const container = document.getElementById('bm-live-catalog-sync');
-    const grid = document.getElementById('bm-sync-product-grid');
-    const titleEl = document.getElementById('bm-sync-category-title');
-    const badgeEl = document.getElementById('bm-sync-category-badge');
-    const countEl = document.getElementById('bm-sync-category-count');
+    const legacyContainer = document.getElementById('bm-live-catalog-sync');
+    if (legacyContainer) legacyContainer.style.display = 'none';
 
-    if (!container || !grid) return;
+    const modal = ensureOrderModal();
+    const countText = `${products.length} item${products.length !== 1 ? 's' : ''}`;
 
-    if (titleEl) titleEl.textContent = title;
-    if (badgeEl) badgeEl.textContent = badgeText;
-    if (countEl) countEl.textContent = `${products.length} item${products.length !== 1 ? 's' : ''}`;
-
-    if (products.length === 0) {
-      grid.innerHTML = `
+    const cardsHtml = products.length === 0
+      ? `
         <div class="col-12 text-center py-5">
           <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
           <h5>No products currently listed under "${title}"</h5>
           <p class="text-muted small">Check back soon or explore our New Arrivals!</p>
         </div>
-      `;
-    } else {
-      grid.innerHTML = products.map((p, idx) => {
-        const rawPrice = typeof p.priceNum === 'number' ? p.priceNum : (typeof p.price === 'number' ? p.price : (parseFloat(String(p.price).replace(/[^0-9.]/g, '')) || 0));
-        const safeId = (p.id || p.title.replace(/\W+/g, '-').toLowerCase()).replace(/'/g, "\\'");
-        return `
-          <div class="col-6 col-md-4 col-lg-3 mb-4">
-            <div class="card h-100 border shadow-sm bm-sync-card text-center position-relative" data-sync-idx="${idx}" style="cursor:pointer;">
-              ${p.badge ? `<span class="badge badge-danger position-absolute" style="top:10px;left:10px;z-index:2;font-size:0.75rem;">${p.badge}</span>` : ''}
-              <div class="p-3 d-flex align-items-center justify-content-center" style="height: 180px; background: #fff;">
-                <img src="${p.img}" alt="${p.title}" class="img-fluid" style="max-height: 160px; object-fit: contain;" onerror="this.onerror=null;this.src='/logo.png';this.style.opacity='0.35';">
-              </div>
-              <div class="card-body d-flex flex-column p-3">
-                <span class="text-muted small mb-1 text-uppercase font-weight-bold" style="font-size:0.7rem;">${p.department || 'Discount Mart'}</span>
-                <h6 class="card-title font-weight-bold mb-2 flex-grow-1" style="font-size: 0.95rem; line-height: 1.3;">${p.title}</h6>
-                <div class="my-2">
-                  <span class="h5 font-weight-bold text-danger mb-0">${typeof p.price === 'string' ? p.price : ('$' + rawPrice.toFixed(2))}</span>
-                  ${p.rrp ? `<span class="small text-muted ml-1" style="text-decoration: line-through;">${p.rrp}</span>` : ''}
+      `
+      : products.map((p, idx) => {
+          const rawPrice = typeof p.priceNum === 'number' ? p.priceNum : (typeof p.price === 'number' ? p.price : (parseFloat(String(p.price).replace(/[^0-9.]/g, '')) || 0));
+          return `
+            <div class="col-6 col-md-4 col-lg-3 mb-4">
+              <div class="card h-100 border shadow-sm bm-sync-card text-center position-relative" data-sync-idx="${idx}" style="cursor:pointer;">
+                ${p.badge ? `<span class="badge badge-danger position-absolute" style="top:10px;left:10px;z-index:2;font-size:0.75rem;">${p.badge}</span>` : ''}
+                <div class="p-3 d-flex align-items-center justify-content-center" style="height: 180px; background: #fff;">
+                  <img src="${p.img}" alt="${p.title}" class="img-fluid" style="max-height: 160px; object-fit: contain;" onerror="this.onerror=null;this.src='/Logo.jpg';this.style.opacity='0.35';">
                 </div>
-                <div class="d-flex flex-column mt-auto" style="gap:6px;">
-                  <button type="button" class="btn btn-primary btn-block btn-sm font-weight-bold bm-sync-order-btn" data-sync-order="${idx}">
-                    <i class="fas fa-bolt mr-1"></i> Order Now
-                  </button>
-                  <button type="button" class="btn btn-primary btn-block btn-sm font-weight-bold bm-sync-add-btn" data-sync-add="${idx}">
-                    <i class="fas fa-shopping-cart mr-1"></i> Add to Cart
-                  </button>
+                <div class="card-body d-flex flex-column p-3">
+                  <span class="text-muted small mb-1 text-uppercase font-weight-bold" style="font-size:0.7rem;">${p.department || 'Discount Mart'}</span>
+                  <h6 class="card-title font-weight-bold mb-2 flex-grow-1" style="font-size: 0.95rem; line-height: 1.3;">${p.title}</h6>
+                  <div class="my-2">
+                    <span class="h5 font-weight-bold text-danger mb-0">${typeof p.price === 'string' ? p.price : ('$' + rawPrice.toFixed(2))}</span>
+                    ${p.rrp ? `<span class="small text-muted ml-1" style="text-decoration: line-through;">${p.rrp}</span>` : ''}
+                  </div>
+                  <div class="d-flex flex-column mt-auto" style="gap:6px;">
+                    <button type="button" class="btn btn-primary btn-block btn-sm font-weight-bold bm-sync-order-btn" data-sync-order="${idx}">
+                      <i class="fas fa-bolt mr-1"></i> Order Now
+                    </button>
+                    <button type="button" class="btn btn-primary btn-block btn-sm font-weight-bold bm-sync-add-btn" data-sync-add="${idx}">
+                      <i class="fas fa-shopping-cart mr-1"></i> Add to Cart
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        `;
-      }).join('');
+          `;
+        }).join('');
 
+    modal.innerHTML = `
+      <div class="bm-order-dialog p-3 p-md-4" style="max-width:1140px;">
+        <button type="button" class="bm-order-close" id="bm-order-close-btn" title="Close">&times;</button>
+        <div class="d-flex flex-wrap align-items-center justify-content-between border-bottom pb-3 mb-4 pr-5">
+          <div class="d-flex align-items-center flex-wrap" style="gap:10px;">
+            <span class="badge badge-primary px-2 py-1" style="font-size:0.8rem;">${badgeText}</span>
+            <h4 class="font-weight-bold text-dark mb-0">${title}</h4>
+            <span class="text-muted small font-weight-bold">(${countText})</span>
+          </div>
+          <button type="button" class="btn btn-outline-secondary btn-sm font-weight-bold mt-2 mt-sm-0" id="bm-catalog-back-btn">
+            <i class="fas fa-arrow-left mr-1"></i> Back to Home
+          </button>
+        </div>
+        <div class="row" id="bm-catalog-page-grid">${cardsHtml}</div>
+      </div>
+    `;
+
+    const grid = document.getElementById('bm-catalog-page-grid');
+    if (grid) {
       grid.querySelectorAll('.bm-sync-card').forEach(cardEl => {
         const idx = parseInt(cardEl.getAttribute('data-sync-idx'), 10);
         const prod = products[idx];
@@ -274,15 +285,11 @@
       });
     }
 
-    container.style.display = 'block';
-
-    // Smooth scroll directly to the top of the live catalog showcase
-    setTimeout(() => {
-      const targetY = Math.max(0, container.getBoundingClientRect().top + window.pageYOffset - 16);
-      window.scrollTo({ top: targetY, behavior: 'smooth' });
-      container.classList.add('bm-highlight-pulse');
-      setTimeout(() => container.classList.remove('bm-highlight-pulse'), 1500);
-    }, 220);
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    document.getElementById('bm-order-close-btn').onclick = closeOrderModal;
+    document.getElementById('bm-catalog-back-btn').onclick = closeOrderModal;
+    modal.onclick = (e) => { if (e.target === modal) closeOrderModal(); };
   }
 
   function clearCatalogFilter() {
@@ -349,6 +356,16 @@
           return;
         }
 
+        if (this.getAttribute('href') === '#help') {
+          openInfoModal('/help');
+          return;
+        }
+
+        if (this.getAttribute('href') === '#contact') {
+          openInfoModal('/contact-form');
+          return;
+        }
+
         if (promo) {
           // Promo filter
           if (!catalogProducts || catalogProducts.length === 0) {
@@ -372,14 +389,25 @@
             renderFilteredProducts(filtered.length ? filtered : catalogProducts.slice(0, 8), promoName, 'Featured Deal');
           }
         } else if (targetSelector) {
-          // Direct Section Scroll
-          const targetEl = document.querySelector(targetSelector);
-          if (targetEl) {
-            setTimeout(() => {
-              targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              targetEl.classList.add('bm-highlight-pulse');
-              setTimeout(() => targetEl.classList.remove('bm-highlight-pulse'), 1500);
-            }, 200);
+          const openSectionAsPage = () => {
+            if (targetSelector === '#new-arrivals') {
+              const items = catalogProducts.filter(p => (p.badge && p.badge.toLowerCase().includes('new')) || (p.tags && p.tags.some(t => t.toLowerCase().includes('new'))));
+              renderFilteredProducts(items.length ? items : catalogProducts.slice(0, 12), 'New Arrivals', 'New In');
+            } else if (targetSelector === '#top-trending') {
+              const items = catalogProducts.filter(p => (p.badge && p.badge.toLowerCase().includes('trend')) || (p.tags && p.tags.some(t => t.toLowerCase().includes('trend'))));
+              renderFilteredProducts(items.length ? items : catalogProducts.slice(0, 12), 'Top Trending', 'Trending');
+            } else {
+              renderFilteredProducts(catalogProducts, 'All Products', 'Catalog');
+            }
+          };
+
+          if (!catalogProducts || catalogProducts.length === 0) {
+            fetch('/products.json').then(r => r.json()).then(data => {
+              catalogProducts = data || [];
+              openSectionAsPage();
+            });
+          } else {
+            openSectionAsPage();
           }
         }
       });
@@ -391,8 +419,6 @@
       clearBtn.addEventListener('click', function(e) {
         e.preventDefault();
         clearCatalogFilter();
-        const newArr = document.getElementById('new-arrivals');
-        if (newArr) newArr.scrollIntoView({ behavior: 'smooth' });
       });
     }
   }
@@ -1578,61 +1604,73 @@
         { k: 'hr', icon: 'fas fa-users', label: 'Human Resources' }
       ];
 
-      modal.innerHTML = `
-        <div class="bm-order-dialog p-3 p-md-4" style="max-width:680px;background:#111111;color:#e4e4e7;">
-          <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#27272a;color:#fff;">&times;</button>
-          <div class="bm-about-hero mb-3">
-            <div class="small text-uppercase mb-2" style="letter-spacing:1.2px;color:#93c5fd;font-weight:600;">CAREERS AT H-US MART</div>
-            <h3 class="font-weight-bold text-white mb-2" style="line-height:1.2;">Build Your Future. Create Meaningful Opportunities.</h3>
-            <p class="mb-0 small" style="color:#cbd5e1;">H-US Mart ~ Grow Professionally. Contribute Meaningfully.</p>
-          </div>
+      const renderCareersList = () => {
+        modal.innerHTML = `
+          <div class="bm-order-dialog p-3 p-md-4" style="max-width:680px;background:#111111;color:#e4e4e7;">
+            <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#27272a;color:#fff;">&times;</button>
+            <div class="bm-about-hero mb-3">
+              <div class="small text-uppercase mb-2" style="letter-spacing:1.2px;color:#93c5fd;font-weight:600;">CAREERS AT H-US MART</div>
+              <h3 class="font-weight-bold text-white mb-2" style="line-height:1.2;">Build Your Future. Create Meaningful Opportunities.</h3>
+              <p class="mb-0 small" style="color:#cbd5e1;">H-US Mart ~ Grow Professionally. Contribute Meaningfully.</p>
+            </div>
 
-          <div class="row no-gutters mb-2" style="margin-left:-6px;margin-right:-6px;">
-            ${CARDS.map(c => `
-              <div class="col-6 p-2">
-                <div class="bm-about-grid-card bm-about-clickable" data-cr-sec="${c.k}">
-                  <div class="mb-2"><i class="${c.icon} text-white" style="font-size:1.25rem;"></i></div>
-                  <h6 class="font-weight-bold text-white mb-1">${c.label}</h6>
-                  <div class="small" style="color:#a1a1aa;">Explore potential career opportunities.</div>
+            <div class="row no-gutters mb-2" style="margin-left:-6px;margin-right:-6px;">
+              ${CARDS.map(c => `
+                <div class="col-6 p-2">
+                  <div class="bm-about-grid-card bm-about-clickable" data-cr-sec="${c.k}">
+                    <div class="mb-2"><i class="${c.icon} text-white" style="font-size:1.25rem;"></i></div>
+                    <h6 class="font-weight-bold text-white mb-1">${c.label}</h6>
+                    <div class="small" style="color:#a1a1aa;">Explore potential career opportunities.</div>
+                  </div>
                 </div>
+              `).join('')}
+            </div>
+
+            <div class="row no-gutters mb-3" style="margin-left:-4px;margin-right:-4px;">
+              <div class="col-6 p-1"><button type="button" class="bm-effect-btn" data-cr-sec="future"><span>Build Your Future</span><i class="fas fa-chevron-right"></i></button></div>
+              <div class="col-6 p-1"><button type="button" class="bm-effect-btn" data-cr-sec="why"><span>Why H-US Mart?</span><i class="fas fa-chevron-right"></i></button></div>
+              <div class="col-6 p-1"><button type="button" class="bm-effect-btn" data-cr-sec="current"><span>Current Career Opportunities</span><i class="fas fa-chevron-right"></i></button></div>
+              <div class="col-6 p-1"><button type="button" class="bm-effect-btn" data-cr-sec="inquiries"><span>General Career Inquiries</span><i class="fas fa-chevron-right"></i></button></div>
+            </div>
+
+            <div class="text-center small pt-2 font-weight-bold text-white" style="border-top:1px solid #27272a;">
+              H-US Mart ~ Grow Professionally. Contribute Meaningfully.
+            </div>
+          </div>
+        `;
+        document.getElementById('bm-order-close-btn').onclick = closeOrderModal;
+        modal.querySelectorAll('[data-cr-sec]').forEach(el => {
+          el.addEventListener('click', () => {
+            const k = el.getAttribute('data-cr-sec');
+            const sec = CR_SECTIONS[k];
+            if (sec) renderCareersDetail(sec);
+          });
+        });
+      };
+
+      const renderCareersDetail = (sec) => {
+        modal.innerHTML = `
+          <div class="bm-order-dialog p-3 p-md-4" style="max-width:680px;background:#111111;color:#e4e4e7;">
+            <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#27272a;color:#fff;">&times;</button>
+            <div class="bm-faq-card">
+              <button type="button" class="btn btn-sm btn-outline-light mb-3" id="bm-cr-back-btn">
+                <i class="fas fa-arrow-left mr-1"></i> Back to Careers
+              </button>
+              <h4 class="font-weight-bold text-white mb-3">${sec.title}</h4>
+              <div class="p-3 p-md-4 rounded" style="background:#18181b;border:1px solid #27272a;color:#e4e4e7;line-height:1.7;font-size:0.95rem;">
+                ${sec.html}
               </div>
-            `).join('')}
+            </div>
           </div>
+        `;
+        document.getElementById('bm-order-close-btn').onclick = closeOrderModal;
+        document.getElementById('bm-cr-back-btn').onclick = renderCareersList;
+      };
 
-          <div class="row no-gutters mb-3" style="margin-left:-4px;margin-right:-4px;">
-            <div class="col-6 p-1"><button type="button" class="bm-effect-btn active" data-cr-sec="future"><span>Build Your Future</span><i class="fas fa-chevron-right"></i></button></div>
-            <div class="col-6 p-1"><button type="button" class="bm-effect-btn" data-cr-sec="why"><span>Why H-US Mart?</span><i class="fas fa-chevron-right"></i></button></div>
-            <div class="col-6 p-1"><button type="button" class="bm-effect-btn" data-cr-sec="current"><span>Current Career Opportunities</span><i class="fas fa-chevron-right"></i></button></div>
-            <div class="col-6 p-1"><button type="button" class="bm-effect-btn" data-cr-sec="inquiries"><span>General Career Inquiries</span><i class="fas fa-chevron-right"></i></button></div>
-          </div>
-
-          <div id="bm-cr-detail" class="bm-about-grid-card small mb-3" style="line-height:1.65;color:#d4d4d8;border-color:#fb923c;">
-            <h6 class="font-weight-bold text-white mb-2">${CR_SECTIONS.future.title}</h6>
-            ${CR_SECTIONS.future.html}
-          </div>
-
-          <div class="text-center small pt-2 font-weight-bold text-white" style="border-top:1px solid #27272a;">
-            H-US Mart ~ Grow Professionally. Contribute Meaningfully.
-          </div>
-        </div>
-      `;
+      renderCareersList();
       modal.classList.add('active');
       document.body.style.overflow = 'hidden';
-      document.getElementById('bm-order-close-btn').onclick = closeOrderModal;
       modal.onclick = (e) => { if (e.target === modal) closeOrderModal(); };
-
-      const crDetail = document.getElementById('bm-cr-detail');
-      modal.querySelectorAll('[data-cr-sec]').forEach(el => {
-        el.addEventListener('click', () => {
-          const k = el.getAttribute('data-cr-sec');
-          const sec = CR_SECTIONS[k];
-          if (!sec || !crDetail) return;
-          modal.querySelectorAll('[data-cr-sec]').forEach(x => x.classList.remove('active'));
-          el.classList.add('active');
-          crDetail.innerHTML = `<h6 class="font-weight-bold text-white mb-2">${sec.title}</h6>${sec.html}`;
-          crDetail.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        });
-      });
       return;
     }
 
@@ -1682,71 +1720,85 @@
         }
       };
 
-      modal.innerHTML = `
-        <div class="bm-order-dialog p-3 p-md-4" style="max-width:680px;background:#111111;color:#e4e4e7;">
-          <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#27272a;color:#fff;">&times;</button>
-          <div class="bm-about-hero mb-3">
-            <div class="small text-uppercase mb-2" style="letter-spacing:1.2px;color:#93c5fd;font-weight:600;">NEW STORE OPENINGS</div>
-            <h3 class="font-weight-bold text-white mb-2" style="line-height:1.2;">Looking Ahead. Building New Opportunities.</h3>
-            <p class="mb-0 small" style="color:#cbd5e1;">H-US Mart ~ Building Value. Exploring New Possibilities.</p>
+      const renderNewStoresList = () => {
+        modal.innerHTML = `
+          <div class="bm-order-dialog p-3 p-md-4" style="max-width:680px;background:#111111;color:#e4e4e7;">
+            <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#27272a;color:#fff;">&times;</button>
+            <div class="bm-about-hero mb-3">
+              <div class="small text-uppercase mb-2" style="letter-spacing:1.2px;color:#93c5fd;font-weight:600;">NEW STORE OPENINGS</div>
+              <h3 class="font-weight-bold text-white mb-2" style="line-height:1.2;">Looking Ahead. Building New Opportunities.</h3>
+              <p class="mb-0 small" style="color:#cbd5e1;">H-US Mart ~ Building Value. Exploring New Possibilities.</p>
+            </div>
+            <div class="row no-gutters mb-3" style="margin-left:-4px;margin-right:-4px;">
+              <div class="col-12 p-1">
+                <button type="button" class="bm-effect-btn" data-ns-sec="looking">
+                  <span><i class="fas fa-store mr-2"></i>Looking Ahead. Building New Opportunities.</span>
+                  <i class="fas fa-chevron-right"></i>
+                </button>
+              </div>
+              <div class="col-6 p-1">
+                <button type="button" class="bm-effect-btn" data-ns-sec="growth">
+                  <span>Our Growth Vision</span>
+                  <i class="fas fa-chevron-right"></i>
+                </button>
+              </div>
+              <div class="col-6 p-1">
+                <button type="button" class="bm-effect-btn" data-ns-sec="upcoming">
+                  <span>Upcoming Store Announcements</span>
+                  <i class="fas fa-chevron-right"></i>
+                </button>
+              </div>
+              <div class="col-6 p-1">
+                <button type="button" class="bm-effect-btn" data-ns-sec="business">
+                  <span>Business &amp; Commercial Opportunities</span>
+                  <i class="fas fa-chevron-right"></i>
+                </button>
+              </div>
+              <div class="col-6 p-1">
+                <button type="button" class="bm-effect-btn" data-ns-sec="connected">
+                  <span>Stay Connected</span>
+                  <i class="fas fa-chevron-right"></i>
+                </button>
+              </div>
+            </div>
+            <div class="text-center small pt-2 font-weight-bold text-white" style="border-top:1px solid #27272a;">
+              H-US Mart ~ Building Value. Exploring New Possibilities.
+            </div>
           </div>
-          <div class="row no-gutters mb-3" style="margin-left:-4px;margin-right:-4px;">
-            <div class="col-12 p-1">
-              <button type="button" class="bm-effect-btn active" data-ns-sec="looking">
-                <span><i class="fas fa-store mr-2"></i>Looking Ahead. Building New Opportunities.</span>
-                <i class="fas fa-chevron-right"></i>
+        `;
+        document.getElementById('bm-order-close-btn').onclick = closeOrderModal;
+        modal.querySelectorAll('[data-ns-sec]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const k = btn.getAttribute('data-ns-sec');
+            const sec = NS_SECTIONS[k];
+            if (sec) renderNewStoresDetail(sec);
+          });
+        });
+      };
+
+      const renderNewStoresDetail = (sec) => {
+        modal.innerHTML = `
+          <div class="bm-order-dialog p-3 p-md-4" style="max-width:680px;background:#111111;color:#e4e4e7;">
+            <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#27272a;color:#fff;">&times;</button>
+            <div class="bm-faq-card">
+              <button type="button" class="btn btn-sm btn-outline-light mb-3" id="bm-ns-back-btn">
+                <i class="fas fa-arrow-left mr-1"></i> Back to New Store Openings
               </button>
-            </div>
-            <div class="col-6 p-1">
-              <button type="button" class="bm-effect-btn" data-ns-sec="growth">
-                <span>Our Growth Vision</span>
-                <i class="fas fa-chevron-right"></i>
-              </button>
-            </div>
-            <div class="col-6 p-1">
-              <button type="button" class="bm-effect-btn" data-ns-sec="upcoming">
-                <span>Upcoming Store Announcements</span>
-                <i class="fas fa-chevron-right"></i>
-              </button>
-            </div>
-            <div class="col-6 p-1">
-              <button type="button" class="bm-effect-btn" data-ns-sec="business">
-                <span>Business &amp; Commercial Opportunities</span>
-                <i class="fas fa-chevron-right"></i>
-              </button>
-            </div>
-            <div class="col-6 p-1">
-              <button type="button" class="bm-effect-btn" data-ns-sec="connected">
-                <span>Stay Connected</span>
-                <i class="fas fa-chevron-right"></i>
-              </button>
+              <h4 class="font-weight-bold text-white mb-3">${sec.title}</h4>
+              <div class="p-3 p-md-4 rounded" style="background:#18181b;border:1px solid #27272a;color:#e4e4e7;line-height:1.7;font-size:0.95rem;">
+                ${sec.html}
+              </div>
             </div>
           </div>
-          <div id="bm-ns-detail" class="bm-about-grid-card small mb-3" style="line-height:1.65;color:#d4d4d8;border-color:#fb923c;">
-            <h6 class="font-weight-bold text-white mb-2">${NS_SECTIONS.looking.title}</h6>
-            ${NS_SECTIONS.looking.html}
-          </div>
-          <div class="text-center small pt-2 font-weight-bold text-white" style="border-top:1px solid #27272a;">
-            H-US Mart ~ Building Value. Exploring New Possibilities.
-          </div>
-        </div>
-      `;
+        `;
+        document.getElementById('bm-order-close-btn').onclick = closeOrderModal;
+        document.getElementById('bm-ns-back-btn').onclick = renderNewStoresList;
+      };
+
+      renderNewStoresList();
       modal.classList.add('active');
       document.body.style.overflow = 'hidden';
-      document.getElementById('bm-order-close-btn').onclick = closeOrderModal;
       modal.onclick = (e) => { if (e.target === modal) closeOrderModal(); };
-
-      const nsDetail = document.getElementById('bm-ns-detail');
-      modal.querySelectorAll('[data-ns-sec]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const k = btn.getAttribute('data-ns-sec');
-          const sec = NS_SECTIONS[k];
-          if (!sec || !nsDetail) return;
-          modal.querySelectorAll('[data-ns-sec]').forEach(x => x.classList.remove('active'));
-          btn.classList.add('active');
-          nsDetail.innerHTML = `<h6 class="font-weight-bold text-white mb-2">${sec.title}</h6>${sec.html}`;
-        });
-      });
       return;
     }
 
@@ -2007,77 +2059,256 @@
         }
       };
 
-      modal.innerHTML = `
-        <div class="bm-order-dialog p-3 p-md-4" style="max-width:520px;background:#111111;color:#e4e4e7;">
-          <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#27272a;color:#fff;">&times;</button>
-          <div class="bm-about-hero bm-about-clickable mb-3" data-about-key="company">
-            <div class="small text-uppercase mb-2" style="letter-spacing:1.2px;color:#93c5fd;font-weight:600;">OUR COMPANY</div>
-            <h3 class="font-weight-bold text-white mb-2" style="line-height:1.22;">Bringing Exceptional Value to Everyday Life.</h3>
-            <p class="mb-0 small" style="color:#cbd5e1;">Discover the company, values, and vision behind H-US Mart.</p>
+      const renderAboutList = () => {
+        modal.innerHTML = `
+          <div class="bm-order-dialog p-3 p-md-4" style="max-width:520px;background:#111111;color:#e4e4e7;">
+            <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#27272a;color:#fff;">&times;</button>
+            <div class="bm-about-hero bm-about-clickable mb-3" data-about-key="company">
+              <div class="small text-uppercase mb-2" style="letter-spacing:1.2px;color:#93c5fd;font-weight:600;">OUR COMPANY</div>
+              <h3 class="font-weight-bold text-white mb-2" style="line-height:1.22;">Bringing Exceptional Value to Everyday Life.</h3>
+              <p class="mb-0 small" style="color:#cbd5e1;">Discover the company, values, and vision behind H-US Mart.</p>
+            </div>
+            <div class="row no-gutters mb-3" style="margin-left:-6px;margin-right:-6px;">
+              <div class="col-6 p-2">
+                <div class="bm-about-grid-card bm-about-clickable" data-about-key="story">
+                  <div class="h3 font-weight-bold text-white mb-1">2021</div>
+                  <div class="small" style="color:#a1a1aa;">Year Established</div>
+                </div>
+              </div>
+              <div class="col-6 p-2">
+                <div class="bm-about-grid-card bm-about-clickable" data-about-key="newyork">
+                  <div class="h3 font-weight-bold text-white mb-1">New York</div>
+                  <div class="small" style="color:#a1a1aa;">Company's Home State</div>
+                </div>
+              </div>
+              <div class="col-6 p-2">
+                <div class="bm-about-grid-card bm-about-clickable" data-about-key="mission">
+                  <div class="mb-2"><i class="fas fa-bullseye text-white" style="font-size:1.25rem;"></i></div>
+                  <h6 class="font-weight-bold text-white mb-1">Our Mission</h6>
+                  <div class="small" style="color:#a1a1aa;">Making everyday value more accessible.</div>
+                </div>
+              </div>
+              <div class="col-6 p-2">
+                <div class="bm-about-grid-card bm-about-clickable" data-about-key="vision">
+                  <div class="mb-2"><i class="far fa-eye text-white" style="font-size:1.25rem;"></i></div>
+                  <h6 class="font-weight-bold text-white mb-1">Our Vision</h6>
+                  <div class="small" style="color:#a1a1aa;">Building a trusted American retail brand.</div>
+                </div>
+              </div>
+            </div>
+            <h5 class="font-weight-bold text-white bm-about-title-white mb-2 px-1">Our Core Values</h5>
+            <div class="row no-gutters mb-2">
+              <div class="col-4 bm-about-val-item bm-about-clickable" data-about-key="customers"><i class="fas fa-hands-helping"></i><span>Customers</span></div>
+              <div class="col-4 bm-about-val-item bm-about-clickable" data-about-key="integrity"><i class="fas fa-shield-alt"></i><span>Integrity</span></div>
+              <div class="col-4 bm-about-val-item bm-about-clickable" data-about-key="quality"><i class="far fa-check-circle"></i><span>Quality</span></div>
+              <div class="col-4 bm-about-val-item bm-about-clickable" data-about-key="excellence"><i class="fas fa-chart-line"></i><span>Excellence</span></div>
+              <div class="col-4 bm-about-val-item bm-about-clickable" data-about-key="innovation"><i class="far fa-lightbulb"></i><span>Innovation</span></div>
+              <div class="col-4 bm-about-val-item bm-about-clickable" data-about-key="growth"><i class="fas fa-seedling"></i><span>Growth</span></div>
+            </div>
           </div>
-          <div class="row no-gutters mb-3" style="margin-left:-6px;margin-right:-6px;">
-            <div class="col-6 p-2">
-              <div class="bm-about-grid-card bm-about-clickable" data-about-key="story">
-                <div class="h3 font-weight-bold text-white mb-1">2021</div>
-                <div class="small" style="color:#a1a1aa;">Year Established</div>
-              </div>
-            </div>
-            <div class="col-6 p-2">
-              <div class="bm-about-grid-card bm-about-clickable" data-about-key="newyork">
-                <div class="h3 font-weight-bold text-white mb-1">New York</div>
-                <div class="small" style="color:#a1a1aa;">Company's Home State</div>
-              </div>
-            </div>
-            <div class="col-6 p-2">
-              <div class="bm-about-grid-card bm-about-clickable" data-about-key="mission">
-                <div class="mb-2"><i class="fas fa-bullseye text-white" style="font-size:1.25rem;"></i></div>
-                <h6 class="font-weight-bold text-white mb-1">Our Mission</h6>
-                <div class="small" style="color:#a1a1aa;">Making everyday value more accessible.</div>
-              </div>
-            </div>
-            <div class="col-6 p-2">
-              <div class="bm-about-grid-card bm-about-clickable" data-about-key="vision">
-                <div class="mb-2"><i class="far fa-eye text-white" style="font-size:1.25rem;"></i></div>
-                <h6 class="font-weight-bold text-white mb-1">Our Vision</h6>
-                <div class="small" style="color:#a1a1aa;">Building a trusted American retail brand.</div>
+        `;
+        document.getElementById('bm-order-close-btn').onclick = closeOrderModal;
+        modal.querySelectorAll('[data-about-key]').forEach(el => {
+          el.addEventListener('click', () => {
+            const key = el.getAttribute('data-about-key');
+            const sec = ABOUT_SECTIONS[key];
+            if (sec) renderAboutDetail(sec);
+          });
+        });
+      };
+
+      const renderAboutDetail = (sec) => {
+        modal.innerHTML = `
+          <div class="bm-order-dialog p-3 p-md-4" style="max-width:520px;background:#111111;color:#e4e4e7;">
+            <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#27272a;color:#fff;">&times;</button>
+            <div class="bm-faq-card">
+              <button type="button" class="btn btn-sm btn-outline-light mb-3" id="bm-about-back-btn">
+                <i class="fas fa-arrow-left mr-1"></i> Back to About H-US Mart
+              </button>
+              <h4 class="font-weight-bold text-white mb-3">${sec.title}</h4>
+              <div class="p-3 p-md-4 rounded" style="background:#18181b;border:1px solid #27272a;color:#e4e4e7;line-height:1.7;font-size:0.95rem;">
+                ${sec.html}
               </div>
             </div>
           </div>
-          <h5 class="font-weight-bold text-white bm-about-title-white mb-2 px-1">Our Core Values</h5>
-          <div class="row no-gutters mb-2">
-            <div class="col-4 bm-about-val-item bm-about-clickable" data-about-key="customers"><i class="fas fa-hands-helping"></i><span>Customers</span></div>
-            <div class="col-4 bm-about-val-item bm-about-clickable" data-about-key="integrity"><i class="fas fa-shield-alt"></i><span>Integrity</span></div>
-            <div class="col-4 bm-about-val-item bm-about-clickable" data-about-key="quality"><i class="far fa-check-circle"></i><span>Quality</span></div>
-            <div class="col-4 bm-about-val-item bm-about-clickable" data-about-key="excellence"><i class="fas fa-chart-line"></i><span>Excellence</span></div>
-            <div class="col-4 bm-about-val-item bm-about-clickable" data-about-key="innovation"><i class="far fa-lightbulb"></i><span>Innovation</span></div>
-            <div class="col-4 bm-about-val-item bm-about-clickable" data-about-key="growth"><i class="fas fa-seedling"></i><span>Growth</span></div>
-          </div>
-          <div id="bm-about-detail-panel" class="bm-about-grid-card small mt-2" style="display:none;line-height:1.65;color:#d4d4d8;border-color:#fb923c;"></div>
-        </div>
-      `;
+        `;
+        document.getElementById('bm-order-close-btn').onclick = closeOrderModal;
+        document.getElementById('bm-about-back-btn').onclick = renderAboutList;
+      };
+
+      renderAboutList();
       modal.classList.add('active');
       document.body.style.overflow = 'hidden';
-      document.getElementById('bm-order-close-btn').onclick = closeOrderModal;
       modal.onclick = (e) => { if (e.target === modal) closeOrderModal(); };
+      return;
+    }
 
-      const detailPanel = document.getElementById('bm-about-detail-panel');
-      modal.querySelectorAll('[data-about-key]').forEach(el => {
-        el.addEventListener('click', () => {
-          const key = el.getAttribute('data-about-key');
-          const sec = ABOUT_SECTIONS[key];
-          if (!sec || !detailPanel) return;
-          const alreadyActive = el.classList.contains('active') && detailPanel.style.display === 'block';
-          modal.querySelectorAll('[data-about-key]').forEach(x => x.classList.remove('active'));
-          if (alreadyActive) {
-            detailPanel.style.display = 'none';
-            return;
-          }
-          el.classList.add('active');
-          detailPanel.innerHTML = `<h6 class="font-weight-bold text-white mb-2">${sec.title}</h6>${sec.html}`;
-          detailPanel.style.display = 'block';
-          detailPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    const renderHighlightPageModal = (pageTitle, pageSubtitle, backLabel, items) => {
+      const renderList = () => {
+        modal.innerHTML = `
+          <div class="bm-order-dialog p-3 p-md-4" style="max-width:680px;background:#111111;">
+            <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#27272a;color:#fff;">&times;</button>
+            <div class="bm-faq-card">
+              <h4 class="font-weight-bold text-white mb-1">${pageTitle}</h4>
+              <p class="small mb-3" style="color:#a1a1aa;">${pageSubtitle}</p>
+              <div>
+                ${items.map((item, idx) => `
+                  <div class="bm-faq-item">
+                    <button type="button" class="bm-faq-question" data-hl-idx="${idx}">
+                      <span>${item.q}</span>
+                      <i class="fas fa-chevron-right bm-faq-chevron"></i>
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+        document.getElementById('bm-order-close-btn').onclick = closeOrderModal;
+        modal.querySelectorAll('[data-hl-idx]').forEach(btn => {
+          btn.onclick = () => renderDetail(items[parseInt(btn.getAttribute('data-hl-idx'), 10)]);
         });
-      });
+      };
+
+      const renderDetail = (item) => {
+        modal.innerHTML = `
+          <div class="bm-order-dialog p-3 p-md-4" style="max-width:680px;background:#111111;">
+            <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#27272a;color:#fff;">&times;</button>
+            <div class="bm-faq-card">
+              <button type="button" class="btn btn-sm btn-outline-light mb-3" id="bm-hl-back-btn">
+                <i class="fas fa-arrow-left mr-1"></i> ${backLabel}
+              </button>
+              <h4 class="font-weight-bold text-white mb-3">${item.q}</h4>
+              <div class="p-3 p-md-4 rounded" style="background:#18181b;border:1px solid #27272a;color:#e4e4e7;line-height:1.7;font-size:0.95rem;">
+                ${item.a}
+              </div>
+            </div>
+          </div>
+        `;
+        document.getElementById('bm-order-close-btn').onclick = closeOrderModal;
+        document.getElementById('bm-hl-back-btn').onclick = renderList;
+      };
+
+      renderList();
+      modal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+      modal.onclick = (e) => { if (e.target === modal) closeOrderModal(); };
+    };
+
+    if (route === '/shipping-delivery') {
+      renderHighlightPageModal('Shipping &amp; Delivery Policy', 'Reliable Shipping. Convenient Delivery. Customer-Focused Service.', 'Back to Shipping &amp; Delivery', [
+        { q: '1. Order Processing', a: '<p class="mb-2">Orders placed through our available online purchasing channels are subject to payment verification, product availability, and order confirmation.</p><p class="mb-0">Applicable processing times will be communicated during the purchasing process. Orders placed on weekends or public holidays may require additional processing time.</p>' },
+        { q: '2. Shipping Destinations', a: '<p class="mb-2">Shipping services are available to eligible destinations within the United States, as indicated during checkout.</p><p class="mb-0">Certain products and destinations may be subject to shipping restrictions due to carrier limitations, product characteristics, or applicable regulations.</p>' },
+        { q: '3. Shipping Methods and Charges', a: '<p class="mb-2">Available shipping methods, estimated delivery dates, and applicable shipping charges will be displayed before the customer completes a purchase.</p><p class="mb-0">Shipping charges may vary depending on package weight, dimensions, destination, and selected shipping service.</p>' },
+        { q: '4. Shipping Confirmation and Tracking', a: '<p class="mb-2">Once an eligible order has been dispatched, customers will receive available shipment confirmation and tracking information through their registered contact details.</p><p class="mb-0">Tracking information may require additional time to become active within the shipping carrier\'s system.</p>' },
+        { q: '5. Delivery Estimates and Delays', a: '<p class="mb-2">Delivery estimates may be affected by carrier operations, severe weather, public holidays, and other unforeseen circumstances.</p><p class="mb-0">If we are unable to dispatch an order within the applicable promised shipping period, we will communicate the delay and provide appropriate cancellation and refund options in accordance with applicable consumer protection laws.</p>' },
+        { q: '6. Incorrect or Incomplete Shipping Information', a: '<p class="mb-2">Customers are responsible for providing accurate and complete delivery information when placing an order.</p><p class="mb-0">If you discover an error in your shipping address, please contact us immediately. Address modifications may not be possible once an order has been dispatched.</p>' },
+        { q: '7. Missing, Lost, or Damaged Shipments', a: '<p class="mb-2">If your order arrives damaged, appears incomplete, or is marked as delivered but has not been received, please contact our customer support team.</p><p class="mb-0">We will review the available shipment information and, where appropriate, coordinate with the relevant shipping service provider to investigate the matter and determine a suitable resolution.</p>' },
+        { q: '8. Customer Support', a: '<p class="mb-2">For questions regarding shipping, delivery, or shipment tracking, please contact:</p><p class="mb-1"><strong class="text-white">H-US Mart Customer Support</strong></p><p class="mb-1"><strong class="text-white">Email:</strong> <a href="mailto:contact@hamnahtradinginc.com">contact@hamnahtradinginc.com</a></p><p class="mb-2"><strong class="text-white">Phone:</strong> <a href="tel:+19293733003">+1 (929) 373-3003</a></p><p class="mb-0 font-weight-bold text-white">We appreciate your business and thank you for shopping with H-US Mart.</p>' }
+      ]);
+      return;
+    }
+
+    if (route === '/privacy-policy') {
+      renderHighlightPageModal('Privacy Policy', 'Effective Date: January 1st, 2022', 'Back to Privacy Policy', [
+        { q: '1. Introduction', a: '<p class="mb-2">Hamnah Trading Inc., doing business as H-US Mart ("H-US Mart," "Company," "we," "us," or "our"), recognizes the importance of protecting the privacy and personal information of our customers, website visitors, and business partners.</p><p class="mb-0">This Privacy Policy describes how personal information may be collected, used, disclosed, maintained, and protected when you access our website, communicate with our business, or use our available products and services.</p>' },
+        { q: '2. Information We Collect', a: '<p class="mb-1"><strong class="text-white">Personal Information</strong></p><ul class="pl-3 mb-2"><li>Full name</li><li>Email address</li><li>Contact number</li><li>Billing and shipping addresses</li><li>Account and order-related information</li><li>Customer service communications</li></ul><p class="mb-1"><strong class="text-white">Technical Information</strong></p><ul class="pl-3 mb-2"><li>Internet Protocol (IP) address</li><li>Browser type and device information</li><li>Website usage and navigation data</li><li>Cookie and session information</li></ul><p class="mb-0"><strong class="text-white">Transaction Information:</strong> Where purchasing services are available, we may collect information necessary to process transactions, verify payments, fulfill orders, and provide customer assistance.</p>' },
+        { q: '3. How We Use Your Information', a: '<ul class="pl-3 mb-0"><li>Processing and fulfilling customer orders.</li><li>Providing customer service and responding to inquiries.</li><li>Communicating order confirmations and service-related updates.</li><li>Improving website functionality and customer experience.</li><li>Maintaining business and transaction records.</li><li>Detecting and preventing fraud or unauthorized activities.</li><li>Complying with applicable legal and regulatory obligations.</li><li>Providing promotional communications where permitted by law.</li></ul>' },
+        { q: '4. Cookies and Similar Technologies', a: '<p class="mb-2">Our website may use cookies and similar technologies to support website functionality, remember user preferences, measure website performance, and improve the browsing experience.</p><p class="mb-2">Users may manage cookie preferences through their browser settings or available website privacy controls.</p><p class="mb-0">Disabling certain cookies may affect website functionality.</p>' },
+        { q: '5. Payment Information', a: '<p class="mb-2">Where online payment functionality is available, payment transactions may be processed through designated payment service providers.</p><p class="mb-0">Such providers may process payment information in accordance with their own applicable privacy and security practices.</p>' },
+        { q: '6. Disclosure of Personal Information', a: '<p class="mb-2">Personal information may be disclosed, where necessary, to service providers and other parties supporting our business operations, including:</p><ul class="pl-3 mb-2"><li>Payment processing providers.</li><li>Shipping and logistics companies.</li><li>Website hosting and technology service providers.</li><li>Customer service and communication platforms.</li><li>Professional advisors and regulatory authorities.</li><li>Other parties where disclosure is required or permitted by law.</li></ul><p class="mb-0">Any disclosures for advertising, analytics, or other commercial purposes will be subject to applicable privacy requirements and available consumer choices.</p>' },
+        { q: '7. Data Security', a: '<p class="mb-2">We seek to implement reasonable administrative, technical, and organizational safeguards appropriate to the nature of the personal information we process.</p><p class="mb-0">However, no method of electronic transmission or information storage can be guaranteed to be completely secure.</p>' },
+        { q: '8. Data Retention', a: '<p class="mb-0">Personal information is retained for periods reasonably necessary to fulfill the purposes described in this Privacy Policy, including operational, accounting, legal, regulatory, and dispute resolution requirements.</p>' },
+        { q: '9. Your Privacy Rights', a: '<p class="mb-2">Depending on your state of residence and applicable law, you may have rights concerning your personal information, including the right to request:</p><ul class="pl-3 mb-2"><li>Access to certain personal information.</li><li>Correction of inaccurate information.</li><li>Deletion of eligible personal information.</li><li>Information regarding applicable data processing activities.</li><li>Opting out of certain uses or disclosures of personal information.</li></ul><p class="mb-0">Privacy-related requests may be submitted through our designated contact email. Identity verification may be required before processing certain requests.</p>' },
+        { q: '10. Marketing Communications', a: '<p class="mb-2">Customers may unsubscribe from promotional emails by using the unsubscribe mechanism included in such communications or by contacting our team.</p><p class="mb-0">Essential transaction-related and service-related communications may continue where necessary.</p>' },
+        { q: '11. Children\'s Privacy', a: '<p class="mb-2">Our website and services are intended for a general audience and are not directed toward children under the age of 13.</p><p class="mb-0">If we become aware that personal information has been collected from a child in circumstances prohibited by applicable law, we will take appropriate action against a primary user.</p>' },
+        { q: '12. Third-Party Websites', a: '<p class="mb-2">Our website may contain links to third-party websites or services.</p><p class="mb-0">H-US Mart is not responsible for the privacy practices of independently operated third-party websites. We encourage users to review their respective privacy policies.</p>' },
+        { q: '13. Changes to This Privacy Policy', a: '<p class="mb-2">We may update this Privacy Policy from time to time to reflect changes in our business operations, website functionality, or applicable legal requirements.</p><p class="mb-0">The latest version will be published on this page with its applicable effective date.</p>' },
+        { q: '14. Contact Information', a: '<p class="mb-2">For questions, concerns, or requests regarding this Privacy Policy, please contact:</p><p class="mb-2"><strong class="text-white">Hamnah Trading Inc.</strong><br>D/B/A H-US Mart<br>13840 97th Avenue<br>Jamaica, NY 11435<br>United States of America</p><p class="mb-1"><strong class="text-white">Email:</strong> <a href="mailto:contact@hamnahtradinginc.com">contact@hamnahtradinginc.com</a></p><p class="mb-0"><strong class="text-white">Phone:</strong> <a href="tel:+19293733003">+1 (929) 373-3003</a></p>' }
+      ]);
+      return;
+    }
+
+    if (route === '/help') {
+      const HELP_ITEMS = [
+        {
+          title: 'Product Information',
+          body: '<p class="mb-2">Need assistance finding a product or understanding its features, specifications, pricing, or availability? Contact us, and we will be happy to assist.</p><p class="mb-0">At H-US Mart, our team is ready to help you check product details and find the best value items for your home and everyday needs.</p>'
+        },
+        {
+          title: 'Order Assistance',
+          body: '<p class="mb-2">Get help with order confirmations, order status, payment inquiries, and requests relating to your purchases, where online ordering is available.</p><p class="mb-0">Please keep your order number ready when reaching out so we can assist you faster.</p>'
+        },
+        {
+          title: 'Shipping & Delivery',
+          body: '<p class="mb-2">Find information about available shipping options, delivery estimates, and shipment tracking.</p><p class="mb-0">For eligible online orders, tracking details are provided once your order has been dispatched.</p>'
+        },
+        {
+          title: 'Returns & Exchanges',
+          body: '<p class="mb-2">Learn more about return eligibility, refunds, exchanges, and how to resolve issues with your purchase.</p><p class="mb-0">Returns and exchanges are handled in accordance with our Returns &amp; Exchanges Policy and proof of purchase.</p>'
+        },
+        {
+          title: 'General Inquiries',
+          body: '<p class="mb-2">For questions regarding H-US Mart, our products, business operations, or potential business opportunities, please reach out to our team.</p><p class="mb-0">We welcome feedback, wholesale inquiries, and partnership requests.</p>'
+        },
+        {
+          title: 'Get in Touch',
+          body: '<p class="mb-2">Our customer support team is here to help you:</p><ul class="mb-3 pl-3"><li><strong>Email:</strong> <a href="mailto:contact@hamnahtradinginc.com">contact@hamnahtradinginc.com</a></li><li><strong>Phone:</strong> <a href="tel:+19293733003">+1 (929) 373-3003</a></li></ul><p class="mb-0 font-weight-bold text-white">Thank you for choosing H-US Mart. We appreciate your trust and look forward to serving you.</p>'
+        }
+      ];
+
+      const renderHelpList = () => {
+        modal.innerHTML = `
+          <div class="bm-order-dialog p-3 p-md-4" style="max-width:680px;background:#111111;">
+            <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#27272a;color:#fff;">&times;</button>
+            <div class="bm-faq-card">
+              <h4 class="font-weight-bold text-white mb-1">Help &amp; Support</h4>
+              <p class="small mb-3" style="color:#a1a1aa;">We're Here to Make Your Shopping Experience Better.</p>
+              <div id="bm-help-accordion">
+                ${HELP_ITEMS.map((item, idx) => `
+                  <div class="bm-faq-item">
+                    <button type="button" class="bm-faq-question" data-help-idx="${idx}">
+                      <span>${item.title}</span>
+                      <i class="fas fa-chevron-right bm-faq-chevron"></i>
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+        document.getElementById('bm-order-close-btn').onclick = closeOrderModal;
+        modal.querySelectorAll('[data-help-idx]').forEach(btn => {
+          btn.onclick = () => {
+            const idx = parseInt(btn.getAttribute('data-help-idx'), 10);
+            renderHelpDetail(HELP_ITEMS[idx]);
+          };
+        });
+      };
+
+      const renderHelpDetail = (item) => {
+        modal.innerHTML = `
+          <div class="bm-order-dialog p-3 p-md-4" style="max-width:680px;background:#111111;">
+            <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#27272a;color:#fff;">&times;</button>
+            <div class="bm-faq-card">
+              <button type="button" class="btn btn-sm btn-outline-light mb-3" id="bm-help-back-btn">
+                <i class="fas fa-arrow-left mr-1"></i> Back to Help &amp; Support
+              </button>
+              <h4 class="font-weight-bold text-white mb-3">${item.title}</h4>
+              <div class="p-3 p-md-4 rounded" style="background:#18181b;border:1px solid #27272a;color:#e4e4e7;line-height:1.7;font-size:0.95rem;">
+                ${item.body}
+              </div>
+            </div>
+          </div>
+        `;
+        document.getElementById('bm-order-close-btn').onclick = closeOrderModal;
+        document.getElementById('bm-help-back-btn').onclick = renderHelpList;
+      };
+
+      renderHelpList();
+      modal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+      modal.onclick = (e) => { if (e.target === modal) closeOrderModal(); };
       return;
     }
 
@@ -2096,44 +2327,233 @@
         { q: '11. Do you offer wholesale or business purchasing opportunities?', a: 'Businesses interested in wholesale purchases, commercial supply arrangements, or potential partnerships are welcome to contact us to discuss available opportunities.' },
         { q: '12. How can I contact H-US Mart?', a: 'You can reach us by email at <a href="mailto:contact@hamnahtradinginc.com">contact@hamnahtradinginc.com</a> or by telephone at <a href="tel:+19293733003">+1 (929) 373-3003</a>. Our team will be happy to assist you.' }
       ];
-      modal.innerHTML = `
-        <div class="bm-order-dialog p-3 p-md-4" style="max-width:680px;background:#111111;">
-          <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#27272a;color:#fff;">&times;</button>
-          <div class="bm-faq-card">
-            <h4 class="font-weight-bold text-white mb-1">Frequently Asked Questions</h4>
-            <p class="small mb-3" style="color:#a1a1aa;">Everything You Need to Know About Shopping at H-US Mart</p>
-            <div id="bm-faq-accordion">
-              ${FAQ_ITEMS.map((item, idx) => `
-                <div class="bm-faq-item${idx === 0 ? ' active' : ''}">
-                  <button type="button" class="bm-faq-question">
-                    <span>${item.q}</span>
-                    <i class="fas fa-chevron-down bm-faq-chevron"></i>
-                  </button>
-                  <div class="bm-faq-answer">${item.a}</div>
-                </div>
-              `).join('')}
+      const renderFaqList = () => {
+        modal.innerHTML = `
+          <div class="bm-order-dialog p-3 p-md-4" style="max-width:680px;background:#111111;">
+            <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#27272a;color:#fff;">&times;</button>
+            <div class="bm-faq-card">
+              <h4 class="font-weight-bold text-white mb-1">Frequently Asked Questions</h4>
+              <p class="small mb-3" style="color:#a1a1aa;">Everything You Need to Know About Shopping at H-US Mart</p>
+              <div id="bm-faq-accordion">
+                ${FAQ_ITEMS.map((item, idx) => `
+                  <div class="bm-faq-item">
+                    <button type="button" class="bm-faq-question" data-faq-idx="${idx}">
+                      <span>${item.q}</span>
+                      <i class="fas fa-chevron-right bm-faq-chevron"></i>
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
             </div>
           </div>
-        </div>
-      `;
+        `;
+        document.getElementById('bm-order-close-btn').onclick = closeOrderModal;
+        modal.querySelectorAll('.bm-faq-question').forEach(btn => {
+          btn.onclick = () => {
+            const idx = parseInt(btn.getAttribute('data-faq-idx'), 10);
+            renderFaqDetail(FAQ_ITEMS[idx]);
+          };
+        });
+      };
+
+      const renderFaqDetail = (item) => {
+        modal.innerHTML = `
+          <div class="bm-order-dialog p-3 p-md-4" style="max-width:680px;background:#111111;">
+            <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#27272a;color:#fff;">&times;</button>
+            <div class="bm-faq-card">
+              <button type="button" class="btn btn-sm btn-outline-light mb-3" id="bm-faq-back-btn">
+                <i class="fas fa-arrow-left mr-1"></i> Back to FAQs
+              </button>
+              <h4 class="font-weight-bold text-white mb-3">${item.q}</h4>
+              <div class="p-3 p-md-4 rounded" style="background:#18181b;border:1px solid #27272a;color:#e4e4e7;line-height:1.7;font-size:0.95rem;">
+                ${item.a}
+              </div>
+            </div>
+          </div>
+        `;
+        document.getElementById('bm-order-close-btn').onclick = closeOrderModal;
+        document.getElementById('bm-faq-back-btn').onclick = renderFaqList;
+      };
+
+      renderFaqList();
       modal.classList.add('active');
       document.body.style.overflow = 'hidden';
-      document.getElementById('bm-order-close-btn').onclick = closeOrderModal;
       modal.onclick = (e) => { if (e.target === modal) closeOrderModal(); };
-      modal.querySelectorAll('.bm-faq-question').forEach(btn => {
-        btn.onclick = () => {
-          const item = btn.closest('.bm-faq-item');
-          const wasActive = item.classList.contains('active');
-          modal.querySelectorAll('.bm-faq-item').forEach(el => el.classList.remove('active'));
-          if (!wasActive) item.classList.add('active');
-        };
-      });
       return;
     }
 
-    if (route === '/contact-form' || route === '/newsletter') {
-      const isNewsletter = route === '/newsletter';
-      modal.innerHTML = isNewsletter ? `
+    if (route === '/returns-policy') {
+      const RETURNS_SECTIONS = [
+        {
+          q: '1. Return Eligibility',
+          a: '<p class="mb-2">Eligible merchandise may be returned within 30 calendar days of delivery for online purchases or the date of purchase for in-store transactions.</p><p class="mb-1">To qualify for a standard return:</p><ul class="pl-3 mb-0"><li>The item must be unused and in its original condition.</li><li>Original packaging, accessories, and accompanying materials should be included.</li><li>A valid receipt, order confirmation, or other acceptable proof of purchase must be provided.</li><li>The product must not fall within an excluded return category.</li></ul>'
+        },
+        {
+          q: '2. Non-Returnable Merchandise',
+          a: '<p class="mb-2">Unless defective, incorrectly supplied, or otherwise required by law, the following products may be excluded from standard returns:</p><ul class="pl-3 mb-2"><li>Opened personal care and hygiene products.</li><li>Opened cosmetics and certain health-related products.</li><li>Perishable food and beverage products.</li><li>Gift cards and prepaid products.</li><li>Merchandise clearly identified as final sale or sold as-is before purchase.</li></ul><p class="mb-0">Regular promotional and discounted merchandise remains eligible unless expressly designated as final sale before purchase.</p>'
+        },
+        {
+          q: '3. Damaged, Defective, or Incorrect Items',
+          a: '<p class="mb-2">If you receive damaged, defective, incomplete, or incorrect merchandise, please contact our customer support team promptly.</p><p class="mb-2">Please provide your order number, a description of the issue, and photographs where available.</p><p class="mb-0">Following our review, we will provide an appropriate resolution, which may include a replacement, exchange, or refund.</p>'
+        },
+        {
+          q: '4. How to Request a Return',
+          a: '<p class="mb-2">To initiate a return for an online purchase:</p><ol class="pl-3 mb-2"><li>Contact our customer support team.</li><li>Provide your order details and the reason for the return.</li><li>Follow the return instructions provided by our team.</li><li>Package the merchandise appropriately for transportation.</li></ol><p class="mb-0">For in-store purchases, where applicable, please follow the return instructions provided at the point of purchase.</p>'
+        },
+        {
+          q: '5. Refunds',
+          a: '<p class="mb-2">Once returned merchandise has been received and inspected, eligible refunds will be issued to the original payment method.</p><p class="mb-2">Please allow approximately 5–10 business days after refund issuance for the amount to appear in your account, depending on your financial institution.</p><p class="mb-0">No restocking fee applies to eligible standard returns.</p>'
+        },
+        {
+          q: '6. Return Shipping Costs',
+          a: '<p class="mb-2">Customers may be responsible for return shipping costs when returning merchandise due to a change of mind or personal preference.</p><p class="mb-2">Where a return results from an error attributable to H-US Mart, including eligible defective or incorrectly supplied merchandise, we will provide an appropriate return shipping solution.</p><p class="mb-0">Original shipping charges for change-of-mind returns are non-refundable unless otherwise required by applicable law.</p>'
+        },
+        {
+          q: '7. Exchanges',
+          a: '<p class="mb-2">Exchanges are subject to product availability and applicable return eligibility requirements.</p><p class="mb-0">If a replacement product is unavailable, an eligible refund may be provided.</p>'
+        },
+        {
+          q: '8. Consumer Rights',
+          a: '<p class="mb-2">Nothing in this policy is intended to restrict any rights or remedies available to customers under applicable consumer protection laws.</p><p class="mb-0">Customers are entitled to request a written copy of this Returns &amp; Exchanges Policy.</p>'
+        },
+        {
+          q: '9. Contact Us',
+          a: '<p class="mb-2">For assistance with returns, exchanges, or refunds:</p><ul class="mb-2 pl-3"><li><strong class="text-white">Email:</strong> <a href="mailto:contact@hamnahtradinginc.com">contact@hamnahtradinginc.com</a></li><li><strong class="text-white">Phone:</strong> <a href="tel:+19293733003">+1 (929) 373-3003</a></li></ul><p class="mb-0 font-weight-bold text-white">Thank you for choosing H-US Mart. We appreciate your confidence in our business.</p>'
+        }
+      ];
+
+      const renderReturnsList = () => {
+        modal.innerHTML = `
+          <div class="bm-order-dialog p-3 p-md-4" style="max-width:680px;background:#111111;">
+            <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#27272a;color:#fff;">&times;</button>
+            <div class="bm-faq-card">
+              <h4 class="font-weight-bold text-white mb-1">Returns &amp; Exchanges Policy</h4>
+              <p class="small mb-3" style="color:#a1a1aa;">Shop with Confidence at H-US Mart</p>
+              <div id="bm-returns-accordion">
+                ${RETURNS_SECTIONS.map((item, idx) => `
+                  <div class="bm-faq-item">
+                    <button type="button" class="bm-faq-question" data-returns-idx="${idx}">
+                      <span>${item.q}</span>
+                      <i class="fas fa-chevron-right bm-faq-chevron"></i>
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+        document.getElementById('bm-order-close-btn').onclick = closeOrderModal;
+        modal.querySelectorAll('[data-returns-idx]').forEach(btn => {
+          btn.onclick = () => {
+            const idx = parseInt(btn.getAttribute('data-returns-idx'), 10);
+            renderReturnsDetail(RETURNS_SECTIONS[idx]);
+          };
+        });
+      };
+
+      const renderReturnsDetail = (item) => {
+        modal.innerHTML = `
+          <div class="bm-order-dialog p-3 p-md-4" style="max-width:680px;background:#111111;">
+            <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#27272a;color:#fff;">&times;</button>
+            <div class="bm-faq-card">
+              <button type="button" class="btn btn-sm btn-outline-light mb-3" id="bm-returns-back-btn">
+                <i class="fas fa-arrow-left mr-1"></i> Back to Returns Policy
+              </button>
+              <h4 class="font-weight-bold text-white mb-3">${item.q}</h4>
+              <div class="p-3 p-md-4 rounded" style="background:#18181b;border:1px solid #27272a;color:#e4e4e7;line-height:1.7;font-size:0.95rem;">
+                ${item.a}
+              </div>
+            </div>
+          </div>
+        `;
+        document.getElementById('bm-order-close-btn').onclick = closeOrderModal;
+        document.getElementById('bm-returns-back-btn').onclick = renderReturnsList;
+      };
+
+      renderReturnsList();
+      modal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+      modal.onclick = (e) => { if (e.target === modal) closeOrderModal(); };
+      return;
+    }
+
+    if (route === '/terms-of-use') {
+      const TERMS_SECTIONS = [
+        { q: '1. Introduction and Acceptance of Terms', a: '<p class="mb-2">Welcome to H-US Mart, a retail brand operated by Hamnah Trading Inc.</p><p class="mb-2">These Terms of Service govern your access to and use of our website, available purchasing services, products, and related customer services.</p><p class="mb-0">By accessing or using our website, you agree to comply with these Terms of Service to the extent applicable to your use.</p>' },
+        { q: '2. Company Information', a: '<p class="mb-0">H-US Mart is operated by Hamnah Trading Inc., a company established in the State of New York, United States of America, on July 8, 2021.</p>' },
+        { q: '3. Website Usage', a: '<p class="mb-2">Users agree to access and use our website for lawful purposes only.</p><p class="mb-0">Users must not engage in activities that interfere with website functionality, compromise security, infringe intellectual property rights, or violate applicable laws and regulations.</p>' },
+        { q: '4. Product Information and Availability', a: '<p class="mb-2">We aim to provide accurate product descriptions, images, specifications, pricing, and availability information.</p><p class="mb-2">Product packaging, appearance, specifications, and availability may vary.</p><p class="mb-0">All products are subject to availability. Displaying a product on our website does not necessarily constitute a guarantee of inventory availability.</p>' },
+        { q: '5. Pricing and Payment', a: '<p class="mb-2">Unless otherwise specified, prices are displayed in United States dollars (USD).</p><p class="mb-2">Applicable sales taxes, shipping charges, and other disclosed fees may be added during the purchasing process.</p><p class="mb-2">Prices and promotional offers may change prospectively without notice.</p><p class="mb-0">Where online purchasing is available, customers must provide accurate billing and payment information when completing a transaction.</p>' },
+        { q: '6. Order Acceptance', a: '<p class="mb-2">Submission of an order does not necessarily constitute acceptance of that order.</p><p class="mb-2">Orders may be subject to inventory confirmation, payment verification, fraud prevention procedures, and applicable purchasing restrictions.</p><p class="mb-0">Where an order cannot be fulfilled, any payment collected will be refunded as required by applicable law.</p>' },
+        { q: '7. Shipping and Delivery', a: '<p class="mb-2">Shipping and delivery services are governed by our Shipping &amp; Delivery Policy.</p><p class="mb-0">Available delivery options, charges, and estimated delivery information will be communicated during the purchasing process where applicable.</p>' },
+        { q: '8. Returns, Exchanges, and Refunds', a: '<p class="mb-2">Returns, exchanges, and refunds are governed by our published Returns &amp; Exchanges Policy and applicable consumer protection laws.</p><p class="mb-0">Customers are encouraged to review the relevant policy before completing a purchase.</p>' },
+        { q: '9. Promotional Offers', a: '<p class="mb-2">Discounts, promotional offers, and seasonal campaigns may be subject to specific eligibility requirements, availability, purchase limitations, and promotional periods.</p><p class="mb-0">Additional terms may apply to individual offers.</p>' },
+        { q: '10. Intellectual Property', a: '<p class="mb-2">The original website content, brand identity, graphics, and materials owned by or properly licensed to Hamnah Trading Inc. are protected by applicable intellectual property laws.</p><p class="mb-2">Third-party trademarks, product names, and brand identities remain the property of their respective owners.</p><p class="mb-0">References to third-party brands do not imply sponsorship, endorsement, or affiliation unless expressly stated.</p>' },
+        { q: '11. Third-Party Services', a: '<p class="mb-2">Our website may utilize third-party service providers for technology, payment processing, shipping, communication, or other operational purposes.</p><p class="mb-0">Certain third-party services may be subject to their own terms and conditions.</p>' },
+        { q: '12. Limitation of Liability', a: '<p class="mb-2">To the extent permitted by applicable law, H-US Mart shall not be responsible for indirect or consequential damages arising solely from the use of our website or related services.</p><p class="mb-0">Nothing in these Terms excludes liability or limits consumer rights where such exclusion or limitation is prohibited by law.</p>' },
+        { q: '13. Privacy and Personal Information', a: '<p class="mb-2">The collection and processing of personal information are governed by our Privacy Policy.</p><p class="mb-0">Customers are encouraged to review the Privacy Policy to understand how their information may be handled.</p>' },
+        { q: '14. Governing Law', a: '<p class="mb-0">These Terms of Service shall be governed by the applicable laws of the State of New York and the United States of America, subject to any mandatory consumer protection laws applicable to the customer.</p>' },
+        { q: '15. Amendments to These Terms', a: '<p class="mb-2">We reserve the right to update these Terms of Service to reflect changes in our business operations, services, or legal obligations.</p><p class="mb-0">Revisions will be published on this page and will apply in accordance with applicable law.</p>' },
+        { q: '16. Contact Information', a: '<p class="mb-2">For inquiries concerning these Terms of Service, please contact:</p><p class="mb-2"><strong class="text-white">Hamnah Trading Inc.</strong><br>D/B/A H-US Mart<br>13840 97th Avenue<br>Jamaica, NY 11435<br>United States of America</p><p class="mb-1"><strong class="text-white">Email:</strong> <a href="mailto:contact@hamnahtradinginc.com">contact@hamnahtradinginc.com</a></p><p class="mb-2"><strong class="text-white">Phone:</strong> <a href="tel:+19293733003">+1 (929) 373-3003</a></p><p class="mb-0 font-weight-bold text-white">All rights reserved.</p>' }
+      ];
+
+      const renderTermsList = () => {
+        modal.innerHTML = `
+          <div class="bm-order-dialog p-3 p-md-4" style="max-width:680px;background:#111111;">
+            <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#27272a;color:#fff;">&times;</button>
+            <div class="bm-faq-card">
+              <h4 class="font-weight-bold text-white mb-1">Terms of Service</h4>
+              <p class="small mb-3" style="color:#a1a1aa;">Effective Date: January 1st, 2022</p>
+              <div id="bm-terms-accordion">
+                ${TERMS_SECTIONS.map((item, idx) => `
+                  <div class="bm-faq-item">
+                    <button type="button" class="bm-faq-question" data-terms-idx="${idx}">
+                      <span>${item.q}</span>
+                      <i class="fas fa-chevron-right bm-faq-chevron"></i>
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+        document.getElementById('bm-order-close-btn').onclick = closeOrderModal;
+        modal.querySelectorAll('[data-terms-idx]').forEach(btn => {
+          btn.onclick = () => {
+            const idx = parseInt(btn.getAttribute('data-terms-idx'), 10);
+            renderTermsDetail(TERMS_SECTIONS[idx]);
+          };
+        });
+      };
+
+      const renderTermsDetail = (item) => {
+        modal.innerHTML = `
+          <div class="bm-order-dialog p-3 p-md-4" style="max-width:680px;background:#111111;">
+            <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#27272a;color:#fff;">&times;</button>
+            <div class="bm-faq-card">
+              <button type="button" class="btn btn-sm btn-outline-light mb-3" id="bm-terms-back-btn">
+                <i class="fas fa-arrow-left mr-1"></i> Back to Terms of Service
+              </button>
+              <h4 class="font-weight-bold text-white mb-3">${item.q}</h4>
+              <div class="p-3 p-md-4 rounded" style="background:#18181b;border:1px solid #27272a;color:#e4e4e7;line-height:1.7;font-size:0.95rem;">
+                ${item.a}
+              </div>
+            </div>
+          </div>
+        `;
+        document.getElementById('bm-order-close-btn').onclick = closeOrderModal;
+        document.getElementById('bm-terms-back-btn').onclick = renderTermsList;
+      };
+
+      renderTermsList();
+      modal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+      modal.onclick = (e) => { if (e.target === modal) closeOrderModal(); };
+      return;
+    }
+
+    if (route === '/newsletter') {
+      modal.innerHTML = `
         <div class="bm-order-dialog p-4" style="max-width:480px;">
           <button type="button" class="bm-order-close" id="bm-order-close-btn">&times;</button>
           <h4 class="font-weight-bold text-dark mb-1"><i class="fas fa-bell text-primary mr-2"></i>Subscribe to H-US Mart</h4>
@@ -2150,76 +2570,6 @@
             <button type="submit" class="btn btn-block font-weight-bold" style="background:#2563eb;border-color:#2563eb;color:#ffffff;border-radius:8px;padding:10px 16px;">Subscribe</button>
           </form>
         </div>
-      ` : `
-        <div class="bm-order-dialog p-4" style="max-width:680px;">
-          <button type="button" class="bm-order-close" id="bm-order-close-btn">&times;</button>
-          <h4 class="font-weight-bold text-dark mb-2">Contact Us</h4>
-          <div class="text-secondary small" style="line-height:1.6;">
-            <h6 class="font-weight-bold text-dark mb-2">Let's Connect. We're Always Happy to Hear from You.</h6>
-            <p>At H-US Mart, we value open communication and meaningful relationships with our customers, suppliers, and business partners.</p>
-            <p>Whether you require assistance with a purchase, have a product-related question, wish to explore a business opportunity, or simply want to share your feedback, we welcome the opportunity to hear from you.</p>
-            <h6 class="font-weight-bold text-dark mt-3 mb-2">Corporate Contact Information</h6>
-            <p class="mb-2"><strong>Hamnah Trading Inc.</strong><br>Doing Business As (D/B/A) H-US Mart</p>
-            <p class="mb-2"><strong>Company Business Address:</strong><br>13840 97th Avenue<br>Jamaica, NY 11435<br>United States of America</p>
-            <p class="mb-2"><strong>Company Email Address:</strong> <a href="mailto:contact@hamnahtradinginc.com">contact@hamnahtradinginc.com</a></p>
-            <p class="mb-3"><strong>Company Telephone:</strong> <a href="tel:+19293733003">+1 (929) 373-3003</a></p>
-            <h6 class="font-weight-bold text-dark mt-3 mb-1">Customer Service Inquiries</h6>
-            <p class="mb-2">For product information, order assistance, delivery inquiries, returns, and general customer support, please contact our customer service team.</p>
-            <h6 class="font-weight-bold text-dark mt-3 mb-1">Business &amp; Supplier Inquiries</h6>
-            <p class="mb-3">We welcome inquiries from manufacturers, distributors, wholesalers, suppliers, and prospective commercial partners interested in developing mutually beneficial business relationships with H-US Mart.</p>
-            <h6 class="font-weight-bold text-dark mt-3 mb-1">Send Us a Message</h6>
-            <p class="mb-2">Please complete the contact form below with the relevant details. Our team will review your inquiry and respond as soon as reasonably possible.</p>
-          </div>
-          <div class="bm-dark-contact-card mt-3">
-            <h5 class="font-weight-bold text-white mb-3">Send Us a Message</h5>
-            <form id="bm-info-contact-form">
-              <div class="form-row">
-                <div class="form-group col-6 mb-3">
-                  <label>First Name *</label>
-                  <input type="text" class="form-control bm-dark-input" required placeholder="First name">
-                </div>
-                <div class="form-group col-6 mb-3">
-                  <label>Last Name *</label>
-                  <input type="text" class="form-control bm-dark-input" required placeholder="Last name">
-                </div>
-              </div>
-              <div class="form-group mb-3">
-                <label>Email Address *</label>
-                <input type="email" class="form-control bm-dark-input" required placeholder="Enter your email address">
-              </div>
-              <div class="form-group mb-3">
-                <label>Phone Number</label>
-                <input type="tel" class="form-control bm-dark-input" placeholder="Enter your phone number">
-              </div>
-              <div class="form-group mb-3">
-                <label>Nature of Inquiry *</label>
-                <select class="form-control bm-dark-input" required>
-                  <option value="">Please select</option>
-                  <option value="Product Information">Product Information</option>
-                  <option value="Order Assistance">Order Assistance</option>
-                  <option value="Shipping &amp; Delivery">Shipping &amp; Delivery</option>
-                  <option value="Returns &amp; Exchanges">Returns &amp; Exchanges</option>
-                  <option value="Business / Supplier Inquiry">Business &amp; Supplier Inquiry</option>
-                  <option value="General Inquiry">General Inquiry</option>
-                </select>
-              </div>
-              <div class="form-group mb-3">
-                <label>Order Number (if applicable)</label>
-                <input type="text" class="form-control bm-dark-input" placeholder="Enter order number">
-              </div>
-              <div class="form-group mb-3">
-                <label>Your Message *</label>
-                <textarea class="form-control bm-dark-input bm-dark-textarea" rows="4" required placeholder="How can we help you?"></textarea>
-              </div>
-              <div class="form-group form-check mb-3">
-                <input type="checkbox" class="form-check-input" id="bm-contact-privacy-chk" required>
-                <label class="form-check-label text-white" for="bm-contact-privacy-chk">I have read and agree to the Privacy Policy.</label>
-              </div>
-              <button type="submit" class="btn btn-block bm-dark-submit-btn">Submit Inquiry</button>
-            </form>
-          </div>
-          <p class="small font-weight-bold text-dark mt-3 mb-0">We appreciate your interest in H-US Mart and look forward to hearing from you.</p>
-        </div>
       `;
       modal.classList.add('active');
       document.body.style.overflow = 'hidden';
@@ -2227,22 +2577,171 @@
       modal.onclick = (e) => { if (e.target === modal) closeOrderModal(); };
       document.getElementById('bm-info-contact-form').onsubmit = (e) => {
         e.preventDefault();
-        if (isNewsletter) {
-          const subName = (document.getElementById('bm-sub-name')?.value || '').trim();
-          modal.innerHTML = `
-            <div class="bm-order-dialog p-4 p-md-5 text-center" style="max-width:440px;">
-              <div class="mb-3"><i class="fas fa-check-circle text-success" style="font-size:3.2rem;"></i></div>
-              <h4 class="font-weight-bold text-dark mb-2">Subscription Successful!</h4>
-              <p class="small text-secondary mb-0">Thank you${subName ? ', <strong>' + subName + '</strong>' : ''}! You are now subscribed to H-US Mart updates &amp; exclusive deals.</p>
-            </div>
-          `;
-          showToast('Subscription Successful!');
-          setTimeout(() => { closeOrderModal(); }, 3500);
-          return;
-        }
-        closeOrderModal();
-        showToast('Message sent! Our team will reply shortly.');
+        const subName = (document.getElementById('bm-sub-name')?.value || '').trim();
+        modal.innerHTML = `
+          <div class="bm-order-dialog p-4 p-md-5 text-center" style="max-width:440px;">
+            <div class="mb-3"><i class="fas fa-check-circle text-success" style="font-size:3.2rem;"></i></div>
+            <h4 class="font-weight-bold text-dark mb-2">Subscription Successful!</h4>
+            <p class="small text-secondary mb-0">Thank you${subName ? ', <strong>' + subName + '</strong>' : ''}! You are now subscribed to H-US Mart updates &amp; exclusive deals.</p>
+          </div>
+        `;
+        showToast('Subscription Successful!');
+        setTimeout(() => { closeOrderModal(); }, 3500);
       };
+      return;
+    }
+
+    if (route === '/contact-form') {
+      const CONTACT_SECTIONS = [
+        {
+          key: 'corporate',
+          title: 'Corporate Contact Information',
+          body: `
+            <p class="mb-2"><strong class="text-white">Hamnah Trading Inc.</strong><br>Doing Business As (D/B/A) H-US Mart</p>
+            <p class="mb-2"><strong class="text-white">Company Business Address:</strong><br>13840 97th Avenue<br>Jamaica, NY 11435<br>United States of America</p>
+            <p class="mb-2"><strong class="text-white">Company Email Address:</strong> <a href="mailto:contact@hamnahtradinginc.com">contact@hamnahtradinginc.com</a></p>
+            <p class="mb-0"><strong class="text-white">Company Telephone:</strong> <a href="tel:+19293733003">+1 (929) 373-3003</a></p>
+          `
+        },
+        {
+          key: 'service',
+          title: 'Customer Service Inquiries',
+          body: `
+            <p class="mb-2">At H-US Mart, we value open communication and meaningful relationships with our customers.</p>
+            <p class="mb-2">For product information, order assistance, delivery inquiries, returns, and general customer support, please contact our customer service team:</p>
+            <ul class="mb-0 pl-3">
+              <li><strong class="text-white">Email:</strong> <a href="mailto:contact@hamnahtradinginc.com">contact@hamnahtradinginc.com</a></li>
+              <li><strong class="text-white">Phone:</strong> <a href="tel:+19293733003">+1 (929) 373-3003</a></li>
+            </ul>
+          `
+        },
+        {
+          key: 'business',
+          title: 'Business & Supplier Inquiries',
+          body: `
+            <p class="mb-2">We welcome inquiries from manufacturers, distributors, wholesalers, suppliers, and prospective commercial partners interested in developing mutually beneficial business relationships with H-US Mart.</p>
+            <p class="mb-0"><strong class="text-white">Corporate Email:</strong> <a href="mailto:contact@hamnahtradinginc.com">contact@hamnahtradinginc.com</a></p>
+          `
+        }
+      ];
+
+      const contactFormHtml = `
+        <div class="bm-dark-contact-card mt-3">
+          <h5 class="font-weight-bold text-white mb-1">Send Us a Message</h5>
+          <p class="small mb-3" style="color:#a1a1aa;">Please complete the contact form below with the relevant details. Our team will review your inquiry and respond as soon as reasonably possible.</p>
+          <form id="bm-info-contact-form">
+            <div class="form-row">
+              <div class="form-group col-6 mb-3">
+                <label>First Name *</label>
+                <input type="text" class="form-control bm-dark-input" required placeholder="First name">
+              </div>
+              <div class="form-group col-6 mb-3">
+                <label>Last Name *</label>
+                <input type="text" class="form-control bm-dark-input" required placeholder="Last name">
+              </div>
+            </div>
+            <div class="form-group mb-3">
+              <label>Email Address *</label>
+              <input type="email" class="form-control bm-dark-input" required placeholder="Enter your email address">
+            </div>
+            <div class="form-group mb-3">
+              <label>Phone Number</label>
+              <input type="tel" class="form-control bm-dark-input" placeholder="Enter your phone number">
+            </div>
+            <div class="form-group mb-3">
+              <label>Nature of Inquiry *</label>
+              <select class="form-control bm-dark-input" required>
+                <option value="">Please select</option>
+                <option value="Product Information">Product Information</option>
+                <option value="Order Assistance">Order Assistance</option>
+                <option value="Shipping &amp; Delivery">Shipping &amp; Delivery</option>
+                <option value="Returns &amp; Exchanges">Returns &amp; Exchanges</option>
+                <option value="Business / Supplier Inquiry">Business &amp; Supplier Inquiry</option>
+                <option value="General Inquiry">General Inquiry</option>
+              </select>
+            </div>
+            <div class="form-group mb-3">
+              <label>Order Number (if applicable)</label>
+              <input type="text" class="form-control bm-dark-input" placeholder="Enter order number">
+            </div>
+            <div class="form-group mb-3">
+              <label>Your Message *</label>
+              <textarea class="form-control bm-dark-input bm-dark-textarea" rows="4" required placeholder="How can we help you?"></textarea>
+            </div>
+            <div class="form-group form-check mb-3">
+              <input type="checkbox" class="form-check-input" id="bm-contact-privacy-chk" required>
+              <label class="form-check-label text-white" for="bm-contact-privacy-chk">I have read and agree to the Privacy Policy.</label>
+            </div>
+            <button type="submit" class="btn btn-block bm-dark-submit-btn">Submit Inquiry</button>
+          </form>
+        </div>
+      `;
+
+      const bindContactFormSubmit = () => {
+        const form = document.getElementById('bm-info-contact-form');
+        if (form) {
+          form.onsubmit = (e) => {
+            e.preventDefault();
+            closeOrderModal();
+            showToast('Message sent! Our team will reply shortly.');
+          };
+        }
+      };
+
+      const renderContactList = () => {
+        modal.innerHTML = `
+          <div class="bm-order-dialog p-3 p-md-4" style="max-width:680px;background:#111111;">
+            <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#27272a;color:#fff;">&times;</button>
+            <div class="bm-faq-card">
+              <h4 class="font-weight-bold text-white mb-1">Contact Us</h4>
+              <p class="small mb-3" style="color:#a1a1aa;">Let's Connect. We're Always Happy to Hear from You.</p>
+              <div id="bm-contact-accordion">
+                ${CONTACT_SECTIONS.map((item, idx) => `
+                  <div class="bm-faq-item">
+                    <button type="button" class="bm-faq-question" data-contact-idx="${idx}">
+                      <span>${item.title}</span>
+                      <i class="fas fa-chevron-right bm-faq-chevron"></i>
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+              ${contactFormHtml}
+            </div>
+          </div>
+        `;
+        document.getElementById('bm-order-close-btn').onclick = closeOrderModal;
+        modal.querySelectorAll('[data-contact-idx]').forEach(btn => {
+          btn.onclick = () => {
+            const idx = parseInt(btn.getAttribute('data-contact-idx'), 10);
+            renderContactDetail(CONTACT_SECTIONS[idx]);
+          };
+        });
+        bindContactFormSubmit();
+      };
+
+      const renderContactDetail = (item) => {
+        modal.innerHTML = `
+          <div class="bm-order-dialog p-3 p-md-4" style="max-width:680px;background:#111111;">
+            <button type="button" class="bm-order-close" id="bm-order-close-btn" style="background:#27272a;color:#fff;">&times;</button>
+            <div class="bm-faq-card">
+              <button type="button" class="btn btn-sm btn-outline-light mb-3" id="bm-contact-back-btn">
+                <i class="fas fa-arrow-left mr-1"></i> Back to Contact Us
+              </button>
+              <h4 class="font-weight-bold text-white mb-3">${item.title}</h4>
+              <div class="p-3 p-md-4 rounded" style="background:#18181b;border:1px solid #27272a;color:#e4e4e7;line-height:1.7;font-size:0.95rem;">
+                ${item.body}
+              </div>
+            </div>
+          </div>
+        `;
+        document.getElementById('bm-order-close-btn').onclick = closeOrderModal;
+        document.getElementById('bm-contact-back-btn').onclick = renderContactList;
+      };
+
+      renderContactList();
+      modal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+      modal.onclick = (e) => { if (e.target === modal) closeOrderModal(); };
       return;
     }
 
@@ -2285,8 +2784,8 @@
       const cleanPath = href.split('?')[0].split('#')[0];
       if (cleanPath === '/' || cleanPath === '') {
         e.preventDefault();
+        closeOrderModal();
         clearCatalogFilter();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
 

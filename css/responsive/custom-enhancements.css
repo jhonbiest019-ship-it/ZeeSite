@@ -1,5 +1,5 @@
 /* ==========================================================================
-   B&M STORES - LUXURY COLOR THEME SYSTEM
+   H-US MART - LUXURY COLOR THEME SYSTEM
    ========================================================================== */
 
 /* 1. THEME 1 (DEFAULT): Royal Navy & Champagne Gold */
@@ -119,7 +119,34 @@ header.bm-navbar, .bg-light.bm-navbar {
   box-shadow: 0 0 10px var(--theme-accent-glow) !important;
   background: #ffffff;
   padding: 1px;
+  object-fit: cover;
+  border-radius: 50%;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#main-company-logo .bm-navbar-logo {
+  height: 68px;
+  width: 68px;
+  margin-top: -8px;
+  margin-bottom: -2px;
+}
+
+@media (min-width: 768px) {
+  #main-company-logo .bm-navbar-logo {
+    height: 76px;
+    width: 76px;
+    margin-top: -8px;
+    margin-bottom: -8px;
+  }
+}
+
+@media (min-width: 992px) {
+  #main-company-logo .bm-navbar-logo {
+    height: 92px;
+    width: 92px;
+    margin-top: -16px;
+    margin-bottom: -16px;
+  }
 }
 
 .bm-navbar-logo:hover {
