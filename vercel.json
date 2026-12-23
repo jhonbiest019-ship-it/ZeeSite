@@ -1,6 +1,4 @@
 {
-  "version": 2,
-  "name": "h-us-mart",
   "cleanUrls": true,
   "headers": [
     {
@@ -13,42 +11,10 @@
       ]
     }
   ],
-  "routes": [
+  "rewrites": [
     {
-      "src": "/h-us-sync-controller.js",
-      "dest": "/h-us-sync-controller.js"
-    },
-    {
-      "src": "/h-us-sync-controller.css",
-      "dest": "/h-us-sync-controller.css"
-    },
-    {
-      "src": "/css/(.*)",
-      "dest": "/css/$1"
-    },
-    {
-      "src": "/js/(.*)",
-      "dest": "/js/$1"
-    },
-    {
-      "src": "/wsimages/(.*)",
-      "dest": "/wsimages/$1"
-    },
-    {
-      "src": "/products.json",
-      "dest": "/products.json"
-    },
-    {
-      "src": "/Logo.jpg",
-      "dest": "/Logo.jpg"
-    },
-    {
-      "src": "/",
-      "dest": "/index.html"
-    },
-    {
-      "src": "/(.*)",
-      "dest": "/index.html"
+      "source": "/((?!css/|js/|wsimages/|products\\.json$|Logo\\.jpg$|bm-logo\\.png$|bm-motto\\.png$|h-us-sync-controller\\.js$|h-us-sync-controller\\.css$).*)",
+      "destination": "/index.html"
     }
   ]
 }
