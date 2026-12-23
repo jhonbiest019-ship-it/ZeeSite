@@ -1011,3 +1011,391 @@ footer.bm-footer .bm-footer-col ul li a:hover {
     text-align: right !important;
   }
 }
+
+/* Dedicated Full-Page View for Help & About Routes */
+body.bm-dedicated-page-active {
+  overflow-y: auto !important;
+}
+
+#bm-dedicated-page {
+  min-height: 60vh;
+}
+
+#bm-dedicated-page .bm-dedicated-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+#bm-dedicated-page .bm-dedicated-host .bm-order-dialog {
+  max-width: 100% !important;
+  width: 100% !important;
+  max-height: none !important;
+  overflow-y: visible !important;
+  margin: 0 auto;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+  animation: none;
+}
+
+#bm-dedicated-page .bm-dedicated-host .bm-order-close {
+  display: none !important;
+}
+
+/* Header Logo: Centered position & consistent size matching reference */
+header.bm-navbar .bm-navbar-logo,
+#main-company-logo .bm-navbar-logo {
+  background: transparent !important;
+  padding: 0 !important;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+}
+
+header.bm-navbar .container > .d-flex > div:has(> #main-company-logo) {
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+#main-company-logo {
+  margin-right: 0 !important;
+  margin-left: 0 !important;
+  position: relative;
+  z-index: 5;
+}
+
+#main-company-logo .bm-navbar-logo {
+  width: 60px !important;
+  height: 60px !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+@media (min-width: 768px) {
+  header.bm-navbar #bm-navbar-modal-toggle {
+    margin-right: 0 !important;
+    order: 1 !important;
+  }
+
+  header.bm-navbar .container > .d-flex > div:has(> #main-company-logo) {
+    margin-left: 28px !important;
+    margin-right: 28px !important;
+    flex-shrink: 0;
+    order: 2 !important;
+  }
+
+  header.bm-navbar form[action="/search"] {
+    margin-left: 0 !important;
+    order: 3 !important;
+  }
+
+  #main-company-logo .bm-navbar-logo {
+    width: 68px !important;
+    height: 68px !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+}
+
+@media (min-width: 992px) {
+  header.bm-navbar .container > .d-flex > div:has(> #main-company-logo) {
+    margin-left: 22px !important;
+    margin-right: 44px !important;
+  }
+
+  #main-company-logo .bm-navbar-logo {
+    width: 76px !important;
+    height: 76px !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+}
+
+@media (min-width: 1200px) {
+  header.bm-navbar .container > .d-flex > div:has(> #main-company-logo) {
+    margin-left: 16px !important;
+    margin-right: 44px !important;
+  }
+}
+
+/* Spacing between Cart, Track Order, and Subscribe buttons */
+header.bm-navbar a[href="/track-order"].bm-navbar-btn,
+header.bm-navbar a[href="/newsletter"].bm-navbar-btn {
+  width: auto !important;
+  white-space: nowrap;
+}
+
+header.bm-navbar a[href="/track-order"].bm-navbar-btn {
+  margin-left: 18px !important;
+}
+
+header.bm-navbar a[href="/newsletter"].bm-navbar-btn {
+  margin-left: 14px !important;
+}
+
+@media (min-width: 768px) {
+  header.bm-navbar form[action="/search"] {
+    margin-right: 18px !important;
+  }
+
+  header.bm-navbar #bm-cart-btn-wrap {
+    margin-left: 0 !important;
+    order: 4 !important;
+  }
+
+  header.bm-navbar a[href="/track-order"].bm-navbar-btn {
+    margin-left: 44px !important;
+    order: 5 !important;
+  }
+
+  header.bm-navbar a[href="/newsletter"].bm-navbar-btn {
+    margin-left: 26px !important;
+    order: 6 !important;
+  }
+}
+
+@media (min-width: 992px) {
+  header.bm-navbar #bm-navbar-modal-toggle {
+    transform: translateX(-14px);
+  }
+
+  header.bm-navbar a[href="/track-order"].bm-navbar-btn,
+  header.bm-navbar a[href="/newsletter"].bm-navbar-btn {
+    transform: translateX(12px);
+  }
+}
+
+@media (min-width: 1200px) {
+  header.bm-navbar #bm-navbar-modal-toggle {
+    transform: translateX(-20px);
+  }
+
+  header.bm-navbar a[href="/track-order"].bm-navbar-btn,
+  header.bm-navbar a[href="/newsletter"].bm-navbar-btn {
+    transform: translateX(22px);
+  }
+}
+
+/* ==========================================================================
+   LATEST NEWS (/latest-news) DEDICATED NEWSROOM DESIGN
+   Scoped strictly to .bm-newsroom-page
+   ========================================================================== */
+.bm-newsroom-page {
+  max-width: 960px !important;
+  background: #ffffff !important;
+  color: #1e293b !important;
+  border-radius: 16px !important;
+}
+
+.bm-newsroom-hero {
+  background: #0d1b31;
+  color: #ffffff;
+  border-radius: 14px;
+  padding: 28px 24px;
+}
+
+@media (min-width: 768px) {
+  .bm-newsroom-hero {
+    padding: 36px 36px;
+  }
+}
+
+.bm-newsroom-eyebrow {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #d6c39c;
+  margin-bottom: 12px;
+}
+
+.bm-newsroom-hero h1,
+.bm-newsroom-title {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.18;
+  color: #ffffff !important;
+  margin-bottom: 16px;
+}
+
+.bm-newsroom-bar {
+  width: 56px;
+  height: 3px;
+  background: #c5a059;
+  border-radius: 2px;
+  margin-bottom: 16px;
+}
+
+.bm-newsroom-lead {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #e6d5b2;
+  line-height: 1.45;
+  margin-bottom: 10px;
+}
+
+.bm-newsroom-sub {
+  font-size: 0.94rem;
+  color: #cbd5e1;
+  line-height: 1.5;
+  margin-bottom: 0;
+}
+
+.bm-newsroom-intro {
+  background: #faf9f6;
+  border: 1px solid #ece7dc;
+  border-radius: 12px;
+  padding: 20px 22px;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: #334155;
+}
+
+.bm-newsroom-grid-heading {
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: #0d1b31;
+}
+
+.bm-newsroom-card {
+  height: 100%;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 22px 20px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.bm-newsroom-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(13, 27, 49, 0.08);
+  border-color: #c5a059;
+}
+
+.bm-newsroom-card-icon {
+  font-size: 1.35rem;
+  color: #b08d46;
+  margin-bottom: 12px;
+}
+
+.bm-newsroom-card-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #0d1b31;
+  margin-bottom: 8px;
+  line-height: 1.3;
+}
+
+.bm-newsroom-card-desc {
+  font-size: 0.92rem;
+  color: #64748b;
+  line-height: 1.45;
+  margin-bottom: 14px;
+  flex-grow: 1;
+}
+
+.bm-newsroom-card-link {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #0d1b31;
+}
+
+.bm-newsroom-bottom {
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid #e6dfd2;
+}
+
+.bm-newsroom-cta-box {
+  background: #f8f5ef;
+  padding: 28px 24px;
+}
+
+.bm-newsroom-cta-title {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: #0d1b31;
+  margin-bottom: 10px;
+}
+
+.bm-newsroom-cta-desc {
+  font-size: 0.95rem;
+  color: #475569;
+  margin-bottom: 18px;
+}
+
+.bm-newsroom-cta-btn {
+  display: block;
+  width: 100%;
+  background: #0d1b31;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 14px 20px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+
+.bm-newsroom-cta-btn:hover {
+  background: #162b4d;
+}
+
+.bm-newsroom-brand-footer {
+  background: #0d1b31;
+  color: #ffffff;
+  text-align: center;
+  padding: 28px 20px;
+}
+
+.bm-newsroom-brand-name {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  margin-bottom: 8px;
+}
+
+.bm-newsroom-brand-motto {
+  font-style: italic;
+  color: #d6c39c;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.bm-newsroom-brand-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.18);
+  margin: 16px auto;
+  max-width: 520px;
+}
+
+.bm-newsroom-brand-sub {
+  font-size: 0.92rem;
+  color: #e2e8f0;
+}
+
+.bm-newsroom-detail-body {
+  background: #faf9f6;
+  border: 1px solid #ece7dc;
+  border-radius: 12px;
+  padding: 24px;
+  font-size: 0.98rem;
+  line-height: 1.7;
+  color: #334155;
+}
+
+.bm-newsroom-contact-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 18px 20px;
+}

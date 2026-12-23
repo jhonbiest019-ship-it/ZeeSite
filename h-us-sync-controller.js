@@ -209,7 +209,7 @@
     const legacyContainer = document.getElementById('bm-live-catalog-sync');
     if (legacyContainer) legacyContainer.style.display = 'none';
 
-    const modal = ensureOrderModal();
+    const modal = ensureInfoHost();
     const countText = `${products.length} item${products.length !== 1 ? 's' : ''}`;
 
     const cardsHtml = products.length === 0
@@ -314,101 +314,74 @@
     }
   }
 
+  function filterCatalogForMenuRoute(route, queryName) {
+    const list = catalogProducts && catalogProducts.length ? catalogProducts : [];
+    if (route === '/department' && queryName) {
+      const target = queryName.toLowerCase();
+      const filtered = list.filter(p =>
+        (p.department && p.department.toLowerCase() === target) ||
+        (p.tags && p.tags.some(t => t.toLowerCase() === target))
+      );
+      return { products: filtered, title: queryName, badge: 'Department' };
+    }
+    if (route === '/promo' && queryName) {
+      const promoLower = queryName.toLowerCase();
+      const filtered = list.filter(p =>
+        (p.tags && p.tags.some(t => t.toLowerCase().includes(promoLower))) ||
+        (p.badge && p.badge.toLowerCase().includes(promoLower)) ||
+        (p.title && p.title.toLowerCase().includes(promoLower)) ||
+        (p.department && p.department.toLowerCase().includes(promoLower))
+      );
+      return { products: filtered.length ? filtered : list.slice(0, 8), title: queryName, badge: 'Featured Deal' };
+    }
+    if (route === '/new-arrivals') {
+      const items = list.filter(p => (p.badge && p.badge.toLowerCase().includes('new')) || (p.tags && p.tags.some(t => t.toLowerCase().includes('new'))));
+      return { products: items.length ? items : list.slice(0, 12), title: 'New Arrivals', badge: 'New In' };
+    }
+    if (route === '/top-trending') {
+      const items = list.filter(p => (p.badge && p.badge.toLowerCase().includes('trend')) || (p.tags && p.tags.some(t => t.toLowerCase().includes('trend'))));
+      return { products: items.length ? items : list.slice(0, 12), title: 'Top Trending', badge: 'Trending' };
+    }
+    return null;
+  }
+
   function setupMenuSyncInterceptors() {
-    // 1. Department Links
+    const openMenuTab = (url) => {
+      closeNavbarDrawer();
+      window.open(url, '_blank', 'noopener,noreferrer');
+    };
+
+    // 1. Department Links -> open in new tab
     document.querySelectorAll('.bm-dept-link').forEach(link => {
       link.addEventListener('click', function(e) {
         e.preventDefault();
-        const dept = this.getAttribute('data-dept');
-        closeNavbarDrawer();
-
-        if (!catalogProducts || catalogProducts.length === 0) {
-          fetch('/products.json').then(r => r.json()).then(data => {
-            catalogProducts = data || [];
-            filterAndShow(dept);
-          });
-        } else {
-          filterAndShow(dept);
-        }
-
-        function filterAndShow(departmentName) {
-          const filtered = catalogProducts.filter(p => {
-            if (p.department && p.department.toLowerCase() === departmentName.toLowerCase()) return true;
-            if (p.tags && p.tags.some(t => t.toLowerCase() === departmentName.toLowerCase())) return true;
-            return false;
-          });
-          renderFilteredProducts(filtered, departmentName, 'Department');
-        }
+        const dept = this.getAttribute('data-dept') || 'All Products';
+        openMenuTab('/department?name=' + encodeURIComponent(dept));
       });
     });
 
-    // 2. Promotional & Section Menu Links
+    // 2. Promotional & Section Menu Links -> open in new tab
     document.querySelectorAll('.bm-menu-link').forEach(link => {
       link.addEventListener('click', function(e) {
         e.preventDefault();
+        const href = this.getAttribute('href');
         const promo = this.getAttribute('data-promo');
         const targetSelector = this.getAttribute('data-target');
 
-        closeNavbarDrawer();
-
-        if (this.getAttribute('href') === '#brands') {
-          openInfoModal('/products/all-categories');
-          return;
-        }
-
-        if (this.getAttribute('href') === '#help') {
-          openInfoModal('/help');
-          return;
-        }
-
-        if (this.getAttribute('href') === '#contact') {
-          openInfoModal('/contact-form');
-          return;
-        }
-
-        if (promo) {
-          // Promo filter
-          if (!catalogProducts || catalogProducts.length === 0) {
-            fetch('/products.json').then(r => r.json()).then(data => {
-              catalogProducts = data || [];
-              filterPromo(promo);
-            });
-          } else {
-            filterPromo(promo);
-          }
-
-          function filterPromo(promoName) {
-            const promoLower = promoName.toLowerCase();
-            const filtered = catalogProducts.filter(p => {
-              if (p.tags && p.tags.some(t => t.toLowerCase().includes(promoLower))) return true;
-              if (p.badge && p.badge.toLowerCase().includes(promoLower)) return true;
-              if (p.title && p.title.toLowerCase().includes(promoLower)) return true;
-              if (p.department && p.department.toLowerCase().includes(promoLower)) return true;
-              return false;
-            });
-            renderFilteredProducts(filtered.length ? filtered : catalogProducts.slice(0, 8), promoName, 'Featured Deal');
-          }
-        } else if (targetSelector) {
-          const openSectionAsPage = () => {
-            if (targetSelector === '#new-arrivals') {
-              const items = catalogProducts.filter(p => (p.badge && p.badge.toLowerCase().includes('new')) || (p.tags && p.tags.some(t => t.toLowerCase().includes('new'))));
-              renderFilteredProducts(items.length ? items : catalogProducts.slice(0, 12), 'New Arrivals', 'New In');
-            } else if (targetSelector === '#top-trending') {
-              const items = catalogProducts.filter(p => (p.badge && p.badge.toLowerCase().includes('trend')) || (p.tags && p.tags.some(t => t.toLowerCase().includes('trend'))));
-              renderFilteredProducts(items.length ? items : catalogProducts.slice(0, 12), 'Top Trending', 'Trending');
-            } else {
-              renderFilteredProducts(catalogProducts, 'All Products', 'Catalog');
-            }
-          };
-
-          if (!catalogProducts || catalogProducts.length === 0) {
-            fetch('/products.json').then(r => r.json()).then(data => {
-              catalogProducts = data || [];
-              openSectionAsPage();
-            });
-          } else {
-            openSectionAsPage();
-          }
+        if (href === '#brands') {
+          openMenuTab('/products/all-categories');
+        } else if (href === '#help') {
+          openMenuTab('/help');
+        } else if (href === '#contact') {
+          openMenuTab('/contact-form');
+        } else if (promo) {
+          openMenuTab('/promo?name=' + encodeURIComponent(promo));
+        } else if (targetSelector === '#new-arrivals') {
+          openMenuTab('/new-arrivals');
+        } else if (targetSelector === '#top-trending') {
+          openMenuTab('/top-trending');
+        } else {
+          openMenuTab('/products/all-categories');
         }
       });
     });
@@ -494,6 +467,8 @@
     } catch (e) {}
   }
 
+  let activeDedicatedHost = null;
+
   function ensureOrderModal() {
     let modal = document.getElementById('bm-order-modal');
     if (!modal) {
@@ -505,10 +480,19 @@
     return modal;
   }
 
+  function ensureInfoHost() {
+    return activeDedicatedHost || ensureOrderModal();
+  }
+
   function closeOrderModal() {
     const modal = document.getElementById('bm-order-modal');
+    const wasModalOpen = modal && modal.classList.contains('active');
     if (modal) modal.classList.remove('active');
     document.body.style.overflow = '';
+    if (!wasModalOpen && activeDedicatedHost) {
+      window.location.href = '/';
+      return;
+    }
     if (window.location.pathname.startsWith('/products/') && window.history && window.history.replaceState) {
       window.history.replaceState({}, '', '/');
     }
@@ -928,7 +912,7 @@
   }
 
   function openOrderTracker(prefillId = '') {
-    const modal = ensureOrderModal();
+    const modal = ensureInfoHost();
     const orders = getSavedOrders();
 
     const renderTracker = (queryId, queryEmail = '') => {
@@ -1035,7 +1019,239 @@
   }
 
   function openInfoModal(route) {
-    const modal = ensureOrderModal();
+    const modal = ensureInfoHost();
+
+    if (route === '/latest-news') {
+      const NEWS_SECTIONS = {
+        corporate: {
+          icon: 'fas fa-building',
+          title: 'Corporate News & Business Developments',
+          subtitle: 'Building a Stronger Foundation for Sustainable Growth',
+          paragraphs: [
+            'At Hamnah Trading Inc., we recognize that long-term commercial success is built upon strategic foresight, operational discipline, adaptability, and responsible business practices.',
+            'Our business development priorities focus on strengthening our commercial capabilities, enhancing operational efficiency, diversifying product offerings, and identifying sustainable opportunities within the evolving retail and consumer goods industry.',
+            'We remain dedicated to developing a resilient, forward-looking business that responds effectively to changing market dynamics and customer expectations.',
+            'Explore this section for official corporate announcements, strategic initiatives, and significant business developments as they become available.'
+          ]
+        },
+        products: {
+          icon: 'fas fa-cube',
+          title: 'Product Innovation & New Arrivals',
+          subtitle: 'Discover More. Experience Greater Value.',
+          paragraphs: [
+            'The retail landscape continues to evolve, bringing new opportunities to introduce innovative products, practical solutions, and exceptional value to everyday living.',
+            'At H-US Mart, our approach to product selection is guided by quality, functionality, affordability, market relevance, and an understanding of modern consumer needs.',
+            'From household essentials and lifestyle products to personal care, home accessories, and seasonal merchandise, we aim to provide a diverse and thoughtfully selected retail experience.',
+            'Stay informed about new product introductions, featured collections, emerging consumer trends, and developments across our product portfolio.'
+          ]
+        },
+        partnerships: {
+          icon: 'fas fa-handshake',
+          title: 'Commercial Partnerships & Supplier Relations',
+          subtitle: 'Stronger Relationships. Shared Opportunities. Sustainable Progress.',
+          paragraphs: [
+            'Meaningful commercial relationships are fundamental to our approach to business development.',
+            'At Hamnah Trading Inc., we seek to cultivate professional and mutually beneficial relationships with manufacturers, wholesalers, distributors, brand representatives, and other commercial partners.',
+            'Our partnership philosophy emphasizes transparency, integrity, responsible sourcing, operational reliability, and shared commercial objectives.',
+            'Through constructive collaboration and strategic supplier engagement, we aim to strengthen our product portfolio, enhance commercial efficiency, and create lasting value throughout our business ecosystem.',
+            'Confirmed partnership announcements and relevant commercial developments will be shared through this platform.'
+          ]
+        },
+        retail: {
+          icon: 'fas fa-shopping-bag',
+          title: 'Retail Excellence & Customer Experience',
+          subtitle: 'Advancing the Way We Serve Our Customers',
+          paragraphs: [
+            'Our customers remain central to our commercial philosophy and long-term business objectives.',
+            'H-US Mart is committed to continuously evaluating opportunities to improve product accessibility, customer convenience, service quality, and the overall shopping experience.',
+            'By embracing evolving retail practices and technological developments, we aim to create a more efficient, accessible, and customer-oriented shopping environment.',
+            'Discover updates concerning our customer-focused initiatives, digital retail developments, service enhancements, and operational improvements.'
+          ]
+        },
+        seasonal: {
+          icon: 'fas fa-calendar-alt',
+          title: 'Seasonal Campaigns & Special Highlights',
+          subtitle: 'Exceptional Value for Every Season and Every Occasion',
+          paragraphs: [
+            'Every season presents new opportunities to discover practical products, refresh everyday essentials, and enjoy meaningful shopping experiences.',
+            'Our seasonal approach is designed to reflect changing consumer preferences, lifestyle requirements, and emerging market trends.',
+            'From seasonal essentials and festive collections to selected promotional opportunities, this section provides information about upcoming campaigns, featured merchandise, and special offers as they become available.',
+            'Explore the latest highlights and discover how H-US Mart aims to bring greater convenience, choice, and value to everyday shopping.'
+          ]
+        },
+        responsibility: {
+          icon: 'fas fa-user-friends',
+          title: 'Community Engagement & Corporate Responsibility',
+          subtitle: 'Growing Responsibly. Creating Meaningful Value.',
+          paragraphs: [
+            'We believe that responsible business development extends beyond commercial performance.',
+            'At Hamnah Trading Inc., our corporate philosophy recognizes the importance of ethical business conduct, accountability, professional integrity, responsible resource management, and constructive engagement with the communities and stakeholders connected to our business.',
+            'As our operations evolve, we aspire to identify meaningful opportunities to contribute positively to the wider commercial and social environment.',
+            'This section will feature relevant community initiatives, corporate responsibility developments, and engagement opportunities when available.'
+          ]
+        },
+        digital: {
+          icon: 'fas fa-desktop',
+          title: 'Digital Innovation & Business Transformation',
+          subtitle: 'Embracing Change. Advancing Possibilities.',
+          paragraphs: [
+            'In an increasingly interconnected commercial environment, digital innovation plays an important role in shaping the future of retail and business operations.',
+            'H-US Mart recognizes the value of technology, data-driven decision-making, efficient digital processes, and continuous operational improvement.',
+            'Our approach focuses on identifying opportunities to strengthen digital capabilities, enhance customer engagement, improve business processes, and support sustainable commercial development.',
+            'We remain committed to exploring practical innovations that contribute to a more responsive, efficient, and future-ready business.'
+          ]
+        },
+        ahead: {
+          icon: 'fas fa-chart-line',
+          title: 'Looking Ahead',
+          subtitle: 'A Forward-Looking Vision for Tomorrow',
+          paragraphs: [
+            'As H-US Mart continues its commercial journey, our priorities remain focused on responsible growth, operational excellence, customer satisfaction, and long-term value creation.',
+            'We believe that sustainable progress is achieved through consistency, strategic thinking, meaningful collaboration, adaptability, and an unwavering commitment to professional integrity.',
+            'Our vision is to develop a distinctive and trusted retail identity that continues to evolve alongside the needs of customers, commercial partners, and the broader marketplace.',
+            'Every step forward represents an opportunity to strengthen our foundations, improve our capabilities, and create greater value for the future.'
+          ]
+        },
+        contact: {
+          icon: 'fas fa-envelope',
+          title: 'Stay Connected with H-US Mart',
+          subtitle: 'Be part of our continuing journey.',
+          paragraphs: [
+            'Visit our official News & Updates center regularly to discover corporate announcements, commercial developments, product highlights, seasonal initiatives, and important company updates.',
+            'For general inquiries, media-related correspondence, commercial opportunities, or further information regarding our business activities, please contact our corporate team.'
+          ],
+          isContact: true
+        }
+      };
+
+      const NEWS_CARDS = [
+        { k: 'corporate', icon: 'fas fa-building', title: 'Corporate News', desc: 'Business developments and strategic initiatives' },
+        { k: 'products', icon: 'fas fa-cube', title: 'Product Highlights', desc: 'New arrivals and featured collections' },
+        { k: 'partnerships', icon: 'fas fa-handshake', title: 'Commercial Partnerships', desc: 'Supplier relations and business opportunities' },
+        { k: 'retail', icon: 'fas fa-shopping-bag', title: 'Retail Excellence', desc: 'Customer experience and service developments' },
+        { k: 'seasonal', icon: 'fas fa-calendar-alt', title: 'Seasonal Campaigns', desc: 'Promotions and seasonal highlights' },
+        { k: 'responsibility', icon: 'fas fa-user-friends', title: 'Corporate Responsibility', desc: 'Community engagement and responsible growth' },
+        { k: 'digital', icon: 'fas fa-desktop', title: 'Digital Innovation', desc: 'Technology and business transformation' },
+        { k: 'ahead', icon: 'fas fa-chart-line', title: 'Looking Ahead', desc: 'Our vision and future direction' }
+      ];
+
+      const renderNewsroomHome = () => {
+        modal.innerHTML = `
+          <div class="bm-order-dialog bm-newsroom-page p-3 p-md-4">
+            <button type="button" class="bm-order-close" id="bm-order-close-btn">&times;</button>
+
+            <div class="bm-newsroom-hero mb-4">
+              <div class="bm-newsroom-eyebrow">HAMNAH TRADING INC. | CORPORATE NEWSROOM</div>
+              <h1 class="bm-newsroom-title">Latest News from H-US Mart</h1>
+              <div class="bm-newsroom-bar"></div>
+              <p class="bm-newsroom-lead">Connecting You with Our Progress, Perspectives, and Possibilities.</p>
+              <p class="bm-newsroom-sub">Discover the developments, initiatives, and opportunities shaping the future of H-US Mart.</p>
+            </div>
+
+            <div class="bm-newsroom-intro mb-4">
+              <p class="font-italic font-weight-bold text-dark mb-2">Discover What's New. Stay Informed. Move Forward with Us.</p>
+              <p class="mb-2">Welcome to the official News &amp; Updates center of H-US Mart, a retail and commercial trading brand operated by Hamnah Trading Inc.</p>
+              <p class="mb-2">This dedicated platform brings together corporate announcements, business developments, retail initiatives, product highlights, seasonal campaigns, and insights into our evolving commercial journey.</p>
+              <p class="mb-2">As we pursue sustainable growth and strengthen our business capabilities, we remain committed to transparent communication, meaningful customer engagement, and building enduring relationships with our customers, suppliers, commercial partners, and stakeholders.</p>
+              <p class="mb-0">Through this platform, we invite you to stay informed about the developments, opportunities, and initiatives shaping the future of H-US Mart.</p>
+            </div>
+
+            <h2 class="bm-newsroom-grid-heading mb-3">Explore Our Newsroom</h2>
+
+            <div class="row bm-newsroom-grid mb-4">
+              ${NEWS_CARDS.map(c => `
+                <div class="col-12 col-md-6 mb-3">
+                  <div class="bm-newsroom-card" data-news-sec="${c.k}" role="button" tabindex="0">
+                    <div class="bm-newsroom-card-icon"><i class="${c.icon}"></i></div>
+                    <h3 class="bm-newsroom-card-title">${c.title}</h3>
+                    <p class="bm-newsroom-card-desc">${c.desc}</p>
+                    <span class="bm-newsroom-card-link">Explore Updates &rarr;</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="bm-newsroom-bottom">
+              <div class="bm-newsroom-cta-box">
+                <h3 class="bm-newsroom-cta-title">Stay Informed. Stay Connected.</h3>
+                <p class="bm-newsroom-cta-desc">Discover our latest corporate announcements, product highlights, and commercial developments.</p>
+                <button type="button" class="bm-newsroom-cta-btn" data-news-sec="contact">Contact Our Corporate Team</button>
+              </div>
+              <div class="bm-newsroom-brand-footer">
+                <div class="bm-newsroom-brand-name">H-US MART</div>
+                <div class="bm-newsroom-brand-motto">Progress with Purpose. Growth with Integrity. Value in Every Experience.</div>
+                <div class="bm-newsroom-brand-divider"></div>
+                <div class="bm-newsroom-brand-sub">Big Brands. Better Prices. Everyday Value.</div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const closeBtn = modal.querySelector('#bm-order-close-btn');
+        if (closeBtn) closeBtn.onclick = closeOrderModal;
+
+        modal.querySelectorAll('[data-news-sec]').forEach(el => {
+          const openSec = () => renderNewsroomDetail(el.getAttribute('data-news-sec'));
+          el.onclick = openSec;
+          el.onkeydown = (ev) => {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+              ev.preventDefault();
+              openSec();
+            }
+          };
+        });
+      };
+
+      const renderNewsroomDetail = (key) => {
+        const sec = NEWS_SECTIONS[key] || NEWS_SECTIONS.corporate;
+        modal.innerHTML = `
+          <div class="bm-order-dialog bm-newsroom-page p-3 p-md-4">
+            <button type="button" class="bm-order-close" id="bm-order-close-btn">&times;</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm font-weight-bold mb-3" id="bm-newsroom-back">
+              <i class="fas fa-arrow-left mr-1"></i> Back to Newsroom
+            </button>
+
+            <div class="bm-newsroom-hero mb-4">
+              <div class="bm-newsroom-eyebrow"><i class="${sec.icon} mr-2"></i>HAMNAH TRADING INC. | CORPORATE NEWSROOM</div>
+              <h1 class="bm-newsroom-title" style="font-size:1.75rem;">${sec.title}</h1>
+              <div class="bm-newsroom-bar"></div>
+              <p class="bm-newsroom-lead mb-0">${sec.subtitle}</p>
+            </div>
+
+            <div class="bm-newsroom-detail-body mb-4">
+              ${sec.paragraphs.map(p => `<p>${p}</p>`).join('')}
+              ${sec.isContact ? `
+                <div class="bm-newsroom-contact-card mt-3">
+                  <p class="font-weight-bold text-dark mb-1">Hamnah Trading Inc.</p>
+                  <p class="mb-1">Doing Business As H-US Mart</p>
+                  <p class="mb-1">13840 97th Avenue</p>
+                  <p class="mb-1">Jamaica, NY 11435</p>
+                  <p class="mb-2">United States of America</p>
+                  <p class="mb-1">Email: <a href="mailto:contact@hamnahtradinginc.com">contact@hamnahtradinginc.com</a></p>
+                  <p class="mb-0">Telephone: <a href="tel:+19293733003">+1 (929) 373-3003</a></p>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="bm-newsroom-brand-footer rounded">
+              <div class="bm-newsroom-brand-name">H-US MART</div>
+              <div class="bm-newsroom-brand-motto">Progress with Purpose. Growth with Integrity. Value in Every Experience.</div>
+              <div class="bm-newsroom-brand-divider"></div>
+              <div class="bm-newsroom-brand-sub">Big Brands. Better Prices. Everyday Value.</div>
+            </div>
+          </div>
+        `;
+        const closeBtn = modal.querySelector('#bm-order-close-btn');
+        if (closeBtn) closeBtn.onclick = closeOrderModal;
+        const backBtn = modal.querySelector('#bm-newsroom-back');
+        if (backBtn) backBtn.onclick = renderNewsroomHome;
+        window.scrollTo(0, 0);
+      };
+
+      renderNewsroomHome();
+      return;
+    }
+
     const PAGES = {
       '/help': {
         title: 'Help & Support',
@@ -2779,6 +2995,7 @@
       if (!anchor) return;
       const href = anchor.getAttribute('href');
       if (!href || href.startsWith('#') || href.startsWith('http') || href.startsWith('mailto:') || href.startsWith('tel:') || href.startsWith('javascript:')) return;
+      if (anchor.getAttribute('target') === '_blank') return;
       if (anchor.classList.contains('bm-dept-link') || anchor.classList.contains('bm-menu-link')) return;
 
       const cleanPath = href.split('?')[0].split('#')[0];
@@ -2830,15 +3047,94 @@
     }, true);
   }
 
+  const DEDICATED_ROUTE_TITLES = {
+    '/help': 'Help & Support',
+    '/faqs': 'Frequently Asked Questions',
+    '/contact-form': 'Contact Us',
+    '/track-order': 'Track Your Order',
+    '/shipping-delivery': 'Shipping & Delivery',
+    '/returns-policy': 'Returns & Exchanges',
+    '/privacy-policy': 'Privacy Policy',
+    '/terms-of-use': 'Terms of Service',
+    '/supplier-relations': 'Supplier & Vendor Relations',
+    '/about-bandm-stores': 'About H-US Mart',
+    '/products/all-categories': 'Big Brands & Savings',
+    '/seasonal-favourites': 'Seasonal Deals',
+    '/new-stores': 'New Store Openings',
+    '/careers': 'Careers',
+    '/latest-news': 'Latest News from H-US Mart',
+    '/new-arrivals': 'New Arrivals',
+    '/top-trending': 'Top Trending',
+    '/department': 'Department',
+    '/promo': 'Featured Deals'
+  };
+
+  function mountDedicatedPage(route) {
+    const params = new URLSearchParams(window.location.search);
+    const queryName = params.get('name');
+    const pageTitle = queryName || DEDICATED_ROUTE_TITLES[route] || 'H-US Mart';
+    document.title = `${pageTitle} | H-US Mart`;
+    document.body.classList.add('bm-dedicated-page-active');
+
+    const footer = document.querySelector('footer.bm-footer');
+    const keepTags = new Set(['HEADER', 'FOOTER', 'SCRIPT', 'STYLE', 'LINK', 'NOSCRIPT']);
+    const keepIds = new Set(['bm-navbar-modal', 'bm-order-modal', 'bm-basket-drawer', 'bm-toast', 'bm-dedicated-page']);
+
+    Array.from(document.body.children).forEach(el => {
+      if (keepTags.has(el.tagName) || keepIds.has(el.id) || el.classList.contains('bm-back-to-top') || el.classList.contains('modal')) {
+        return;
+      }
+      el.style.display = 'none';
+    });
+
+    let pageMain = document.getElementById('bm-dedicated-page');
+    if (!pageMain) {
+      pageMain = document.createElement('main');
+      pageMain.id = 'bm-dedicated-page';
+      pageMain.className = 'container my-4 my-md-5';
+      if (footer && footer.parentNode === document.body) {
+        document.body.insertBefore(pageMain, footer);
+      } else {
+        document.body.appendChild(pageMain);
+      }
+    }
+
+    pageMain.innerHTML = `
+      <div class="bm-dedicated-topbar">
+        <div class="d-flex align-items-center flex-wrap" style="gap:10px;">
+          <a href="/" class="btn btn-outline-secondary btn-sm font-weight-bold">
+            <i class="fas fa-arrow-left mr-1"></i> Back to Home
+          </a>
+          <span class="text-muted small">Home / <strong class="text-dark">${pageTitle}</strong></span>
+        </div>
+      </div>
+      <div id="bm-dedicated-page-host" class="bm-dedicated-host"></div>
+    `;
+
+    activeDedicatedHost = document.getElementById('bm-dedicated-page-host');
+    const menuMatch = filterCatalogForMenuRoute(route, queryName);
+    if (menuMatch) {
+      renderFilteredProducts(menuMatch.products, menuMatch.title, menuMatch.badge);
+    } else if (route === '/track-order') {
+      openOrderTracker();
+    } else {
+      openInfoModal(route);
+    }
+    window.scrollTo(0, 0);
+  }
+
   function handleInitialRoute() {
-    const path = window.location.pathname;
+    const rawPath = window.location.pathname || '/';
+    const path = rawPath.length > 1 ? rawPath.replace(/\/+$/, '') : rawPath;
+    if (DEDICATED_ROUTE_TITLES[path]) {
+      mountDedicatedPage(path);
+      return;
+    }
     if (path && path.startsWith('/products/')) {
       const matched = findProductByHrefOrTitle(path, '');
       if (matched) {
         openOrderModal(matched, false);
       }
-    } else if (path === '/track-order') {
-      openOrderTracker();
     }
   }
 
