@@ -1,11 +1,26 @@
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
 const crypto = require('crypto');
 
 const ROOT_DIR = path.resolve(__dirname, '..');
-const DATA_DIR = path.join(ROOT_DIR, 'data');
+
+function resolveWritableBase() {
+  if (process.env.VERCEL) return path.join(os.tmpdir(), 'zeeesite');
+  try {
+    fs.accessSync(ROOT_DIR, fs.constants.W_OK);
+    return ROOT_DIR;
+  } catch {
+    return path.join(os.tmpdir(), 'zeeesite');
+  }
+}
+
+const WRITABLE_BASE = resolveWritableBase();
+const DATA_DIR = path.join(WRITABLE_BASE, 'data');
 const DB_FILE = path.join(DATA_DIR, 'seasonal-db.json');
-const MEDIA_DIR = path.join(ROOT_DIR, 'wsimages', 'campaigns');
+const MEDIA_DIR = WRITABLE_BASE === ROOT_DIR
+  ? path.join(ROOT_DIR, 'wsimages', 'campaigns')
+  : path.join(WRITABLE_BASE, 'campaigns');
 
 const LOCAL_ADMIN_EMAIL = process.env.LOCAL_ADMIN_EMAIL || 'admin@zeeesite.com';
 const LOCAL_ADMIN_PASSWORD = process.env.LOCAL_ADMIN_PASSWORD || 'ZeeeAdmin@2026';
@@ -236,7 +251,7 @@ function listMedia() {
     .sort((a, b) => b.created_at.localeCompare(a.created_at));
 }
 
-function saveMedia(fileName, base64Data) {
+function saveMedia(fileName, base64Data, contentType = 'image/webp') {
   ensureDb();
   const safe = String(fileName || `upload-${Date.now()}.webp`).replace(/[^a-zA-Z0-9._-]/g, '-');
   const finalName = `${Date.now()}-${safe}`;
@@ -244,7 +259,10 @@ function saveMedia(fileName, base64Data) {
   const buf = Buffer.from(clean, 'base64');
   if (buf.length > 8 * 1024 * 1024) throw new Error('Image must be 8 MB or smaller');
   fs.writeFileSync(path.join(MEDIA_DIR, finalName), buf);
-  return { name: finalName, url: `/wsimages/campaigns/${encodeURIComponent(finalName)}` };
+  const url = WRITABLE_BASE === ROOT_DIR
+    ? `/wsimages/campaigns/${encodeURIComponent(finalName)}`
+    : `data:${contentType};base64,${clean}`;
+  return { name: finalName, url };
 }
 
 function deleteMedia(name) {

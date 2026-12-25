@@ -13,10 +13,11 @@ module.exports = async function handler(req, res) {
       if (req.method === 'GET') return json(res, 200, { items: localStore.listMedia() });
       if (req.method === 'POST') {
         const body = await readJsonBody(req);
-        if (!ALLOWED_MIME.has(String(body.contentType || 'image/webp'))) {
+        const ct = String(body.contentType || 'image/webp');
+        if (!ALLOWED_MIME.has(ct)) {
           return json(res, 400, { error: 'Unsupported image type. Use JPG, PNG, WebP, GIF, or SVG.' });
         }
-        return json(res, 201, localStore.saveMedia(body.fileName, body.base64));
+        return json(res, 201, localStore.saveMedia(body.fileName, body.base64, ct));
       }
       if (req.method === 'DELETE') {
         const body = await readJsonBody(req);
