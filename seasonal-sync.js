@@ -5,19 +5,19 @@
     sliderSlidesHtml: null,
     gridsHtml: [],
     bannerText: null,
-    highlightsHtml: null
+    highlightsHtml: null,
+    newArrivalsSlidesHtml: null
   };
 
-  let lastSignature = 'default';
+  let lastSignature = null;
   let realtimeStarted = false;
 
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  function captureOriginalSnapshots() {
-    const slider = document.querySelector('.bm-slick[data-slider="default"]');
-    if (slider && snapshots.sliderSlidesHtml === null) {
-      const slides = Array.from(slider.querySelectorAll('.bm-slick-item:not(.slick-cloned)'));
-      snapshots.sliderSlidesHtml = slides.map((el) => {
+  function extractCleanSlides(container) {
+    if (!container) return '';
+    return Array.from(container.querySelectorAll('.bm-slick-item:not(.slick-cloned)'))
+      .map((el) => {
         const clone = el.cloneNode(true);
         clone.classList.remove('slick-slide', 'slick-current', 'slick-active');
         clone.removeAttribute('style');
@@ -26,7 +26,28 @@
         clone.removeAttribute('data-slick-index');
         clone.removeAttribute('id');
         return clone.outerHTML;
-      }).join('');
+      })
+      .join('');
+  }
+
+  function filterHtmlItems(html, predicate) {
+    const tmp = document.createElement('div');
+    tmp.innerHTML = html || '';
+    Array.from(tmp.children).forEach((child) => {
+      if (!predicate(child)) child.remove();
+    });
+    return tmp.innerHTML;
+  }
+
+  function isChristmasNode(node) {
+    const html = (node.outerHTML || '').toLowerCase();
+    return html.includes('christmas') || html.includes('437206') || html.includes('437455');
+  }
+
+  function captureOriginalSnapshots() {
+    const slider = document.querySelector('.bm-slick[data-slider="default"]');
+    if (slider && snapshots.sliderSlidesHtml === null) {
+      snapshots.sliderSlidesHtml = extractCleanSlides(slider);
     }
 
     const grids = document.querySelectorAll('.bm-img-grid.bm-img-grid-alt');
@@ -43,28 +64,63 @@
     if (listEl && snapshots.highlightsHtml === null) {
       snapshots.highlightsHtml = listEl.innerHTML;
     }
+
+    const newArrivalsSlider = document.querySelector('#new-arrivals .bm-slick');
+    if (newArrivalsSlider && snapshots.newArrivalsSlidesHtml === null) {
+      snapshots.newArrivalsSlidesHtml = extractCleanSlides(newArrivalsSlider);
+    }
   }
 
-  function updateSlickSlider(html) {
-    const slider = document.querySelector('.bm-slick[data-slider="default"]');
-    if (!slider || !html) return;
+  function updateSlickContainer(selector, html, defaultOpts) {
+    const el = document.querySelector(selector);
+    if (!el || !html) return;
 
     const $ = window.jQuery;
-    if ($ && $.fn && $.fn.slick && $(slider).hasClass('slick-initialized')) {
-      const slickOpts = $(slider).slick('getSlick').options || { dots: true, infinite: true, autoplay: true };
-      $(slider).slick('unslick');
-      slider.innerHTML = html;
-      $(slider).slick({
-        dots: slickOpts.dots !== undefined ? slickOpts.dots : true,
+    if ($ && $.fn && $.fn.slick && $(el).hasClass('slick-initialized')) {
+      const opts = Object.assign({}, $(el).slick('getSlick').options || defaultOpts);
+      delete opts.initialSlide;
+      $(el).slick('unslick');
+      el.innerHTML = html;
+      $(el).slick(opts);
+    } else {
+      el.innerHTML = html;
+    }
+  }
+
+  function applyChristmasVisibility(isChristmasActive) {
+    window.__isChristmasActive = isChristmasActive;
+    document.documentElement.setAttribute('data-christmas-active', isChristmasActive ? 'true' : 'false');
+
+    // 1. Top Strip Ad ("H-US Mart Christmas Shop")
+    const topStripLink = document.querySelector('a[href="/products/christmas"]');
+    if (topStripLink) {
+      const topStripWrap = topStripLink.closest('div.text-center');
+      if (topStripWrap) topStripWrap.style.display = isChristmasActive ? '' : 'none';
+    }
+
+    // 2. Department Menu Tag ("Christmas & Seasonal")
+    const deptLink = document.querySelector('a.bm-dept-link[data-dept="Christmas & Seasonal"]');
+    if (deptLink && deptLink.closest('li.nav-item')) {
+      deptLink.closest('li.nav-item').style.display = isChristmasActive ? '' : 'none';
+    }
+
+    // 3. Promotions Menu Tag ("Christmas Shop")
+    const promoLink = document.querySelector('a.bm-menu-link[data-promo="Christmas"]');
+    if (promoLink && promoLink.closest('li.nav-item')) {
+      promoLink.closest('li.nav-item').style.display = isChristmasActive ? '' : 'none';
+    }
+
+    // 4. New Arrivals Carousel Christmas Products
+    if (snapshots.newArrivalsSlidesHtml) {
+      const targetSlides = isChristmasActive
+        ? snapshots.newArrivalsSlidesHtml
+        : filterHtmlItems(snapshots.newArrivalsSlidesHtml, (el) => !isChristmasNode(el));
+      updateSlickContainer('#new-arrivals .bm-slick', targetSlides, {
+        dots: false,
         infinite: true,
-        autoplay: slickOpts.autoplay !== undefined ? slickOpts.autoplay : true,
-        autoplaySpeed: slickOpts.autoplaySpeed || 5000,
-        arrows: slickOpts.arrows !== undefined ? slickOpts.arrows : true,
-        slidesToShow: 1,
+        slidesToShow: 4,
         slidesToScroll: 1
       });
-    } else {
-      slider.innerHTML = html;
     }
   }
 
@@ -116,12 +172,17 @@
       </a>`;
   }
 
-  function restoreOriginalContent() {
-    if (lastSignature === 'default') return;
-    lastSignature = 'default';
-
+  function restoreDefaultWithoutChristmas() {
     if (snapshots.sliderSlidesHtml) {
-      updateSlickSlider(snapshots.sliderSlidesHtml);
+      const noXmasSlides = filterHtmlItems(snapshots.sliderSlidesHtml, (el) => !isChristmasNode(el));
+      updateSlickContainer('.bm-slick[data-slider="default"]', noXmasSlides, {
+        dots: true,
+        infinite: true,
+        autoplay: true,
+        autoplaySpeed: 5000,
+        slidesToShow: 1,
+        slidesToScroll: 1
+      });
     }
     const grids = document.querySelectorAll('.bm-img-grid.bm-img-grid-alt');
     grids.forEach((g, idx) => {
@@ -133,33 +194,57 @@
     }
     const listEl = document.querySelector('.bm-img-list');
     if (listEl && snapshots.highlightsHtml !== null) {
-      listEl.innerHTML = snapshots.highlightsHtml;
+      listEl.innerHTML = filterHtmlItems(snapshots.highlightsHtml, (el) => !isChristmasNode(el));
     }
   }
 
   function applyCampaign(payload) {
     captureOriginalSnapshots();
 
-    if (!payload || !payload.active || !payload.event) {
-      restoreOriginalContent();
-      return;
-    }
+    const isChristmasActive = Boolean(payload && payload.active && payload.event && payload.event.slug === 'christmas');
+    const sig = payload && payload.active && payload.event
+      ? JSON.stringify({
+          id: payload.event.id,
+          slug: payload.event.slug,
+          u: payload.event.updated_at,
+          bt: payload.event.banner_text,
+          b: (payload.banners || []).map((x) => [x.id, x.image_url, x.button_url, x.display_order]),
+          p: (payload.promotional_posts || []).map((x) => [x.id, x.image_url, x.button_url, x.display_order]),
+          h: (payload.highlights || []).map((x) => [x.id, x.image_url, x.button_url, x.display_order])
+        })
+      : 'default-no-christmas';
 
-    const sig = JSON.stringify({
-      id: payload.event.id,
-      u: payload.event.updated_at,
-      bt: payload.event.banner_text,
-      b: payload.banners.map((x) => [x.id, x.image_url, x.button_url, x.display_order]),
-      p: payload.promotional_posts.map((x) => [x.id, x.image_url, x.button_url, x.display_order]),
-      h: payload.highlights.map((x) => [x.id, x.image_url, x.button_url, x.display_order])
-    });
     if (sig === lastSignature) return;
     lastSignature = sig;
 
+    applyChristmasVisibility(isChristmasActive);
+
+    if (!payload || !payload.active || !payload.event) {
+      restoreDefaultWithoutChristmas();
+      return;
+    }
+
     if (payload.banners && payload.banners.length > 0) {
-      updateSlickSlider(payload.banners.map(buildBannerSlideHtml).join(''));
+      updateSlickContainer('.bm-slick[data-slider="default"]', payload.banners.map(buildBannerSlideHtml).join(''), {
+        dots: true,
+        infinite: true,
+        autoplay: true,
+        autoplaySpeed: 5000,
+        slidesToShow: 1,
+        slidesToScroll: 1
+      });
     } else if (snapshots.sliderSlidesHtml) {
-      updateSlickSlider(snapshots.sliderSlidesHtml);
+      const slidesHtml = isChristmasActive
+        ? snapshots.sliderSlidesHtml
+        : filterHtmlItems(snapshots.sliderSlidesHtml, (el) => !isChristmasNode(el));
+      updateSlickContainer('.bm-slick[data-slider="default"]', slidesHtml, {
+        dots: true,
+        infinite: true,
+        autoplay: true,
+        autoplaySpeed: 5000,
+        slidesToShow: 1,
+        slidesToScroll: 1
+      });
     }
 
     const bannerTextEl = document.querySelector('.bm-banner-text p');
@@ -189,9 +274,13 @@
       if (payload.highlights && payload.highlights.length > 0) {
         listEl.innerHTML = payload.highlights.map(buildHighlightHtml).join('');
       } else if (snapshots.highlightsHtml !== null) {
-        listEl.innerHTML = snapshots.highlightsHtml;
+        listEl.innerHTML = isChristmasActive
+          ? snapshots.highlightsHtml
+          : filterHtmlItems(snapshots.highlightsHtml, (el) => !isChristmasNode(el));
       }
     }
+
+    window.dispatchEvent(new CustomEvent('bm-seasonal-updated', { detail: { isChristmasActive, payload } }));
   }
 
   async function fetchAndApply() {
@@ -201,7 +290,7 @@
       const data = await resp.json();
       applyCampaign(data);
     } catch {
-      // Keep original content untouched on network errors
+      // Keep current state on network errors
     }
   }
 
@@ -217,7 +306,7 @@
       if (!cfg || !cfg.configured || !cfg.supabaseUrl || !cfg.supabaseAnonKey) {
         setInterval(() => {
           if (document.visibilityState === 'visible') fetchAndApply();
-        }, 2500);
+        }, 2000);
         return;
       }
 
@@ -235,7 +324,7 @@
       let debounceTimer = null;
       const triggerRefresh = () => {
         clearTimeout(debounceTimer);
-        debounceTimer = setTimeout(fetchAndApply, 250);
+        debounceTimer = setTimeout(fetchAndApply, 200);
       };
 
       client

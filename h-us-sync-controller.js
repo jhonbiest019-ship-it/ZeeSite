@@ -206,6 +206,14 @@
   }
 
   function renderFilteredProducts(products, title, badgeText = 'Category') {
+    if (window.__isChristmasActive === false) {
+      products = (products || []).filter((p) => {
+        const dept = String(p.department || '').toLowerCase();
+        const tStr = String(p.title || '').toLowerCase();
+        const tags = Array.isArray(p.tags) ? p.tags.map((t) => String(t).toLowerCase()) : [];
+        return !dept.includes('christmas') && !tStr.includes('christmas') && !tags.some((t) => t.includes('christmas'));
+      });
+    }
     const legacyContainer = document.getElementById('bm-live-catalog-sync');
     if (legacyContainer) legacyContainer.style.display = 'none';
 

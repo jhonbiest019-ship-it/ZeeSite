@@ -60,9 +60,52 @@ function ensureDb() {
   }
 }
 
+function seedChristmasDefaults(db) {
+  const xmas = db.events.find((e) => e.slug === 'christmas');
+  if (!xmas) return false;
+  const now = new Date().toISOString();
+  let changed = false;
+  if (!db.banners.some((b) => b.event_id === xmas.id)) {
+    db.banners.push({
+      id: crypto.randomUUID(),
+      event_id: xmas.id,
+      title: 'H-US Mart Christmas Shop Now Open.',
+      subtitle: 'Festive gifts, decorations, toys & seasonal essentials',
+      image_url: '/wsimages/slider/slide2.webp',
+      button_text: 'Shop Christmas',
+      button_url: '/products/christmas',
+      is_enabled: true,
+      display_order: 0,
+      created_at: now,
+      updated_at: now
+    });
+    changed = true;
+  }
+  if (!db.highlights.some((h) => h.event_id === xmas.id)) {
+    db.highlights.push({
+      id: crypto.randomUUID(),
+      event_id: xmas.id,
+      title: 'Save on Lynx and Dove Gifts at H-US Mart.',
+      description: 'Christmas Gifts & Festive Sets',
+      image_url: '/wsimages/banners/8.webp',
+      button_url: '/products/christmas-gifts',
+      is_enabled: true,
+      display_order: 0,
+      created_at: now,
+      updated_at: now
+    });
+    changed = true;
+  }
+  return changed;
+}
+
 function readDb() {
   ensureDb();
-  return JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
+  const db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
+  if (seedChristmasDefaults(db)) {
+    fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2), 'utf8');
+  }
+  return db;
 }
 
 function writeDb(db) {
