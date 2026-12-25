@@ -67,6 +67,13 @@ module.exports = async function handler(req, res) {
         const action = body.action || 'update';
         if (action === 'activate') {
           if (!body.id) return json(res, 400, { error: 'Event id is required' });
+          const hasContent =
+            db.banners.some((b) => b.event_id === body.id && b.is_enabled) ||
+            db.promotional_posts.some((p) => p.event_id === body.id && p.is_enabled) ||
+            db.highlights.some((h) => h.event_id === body.id && h.is_enabled);
+          if (!hasContent) {
+            return json(res, 400, { error: 'This campaign is not available yet. Add at least 1 enabled banner, post, or highlight first.' });
+          }
           localStore.activateEvent(db, body.id, true);
           return json(res, 200, { success: true, event_id: body.id, is_active: true });
         }
@@ -146,6 +153,15 @@ module.exports = async function handler(req, res) {
 
       if (action === 'activate') {
         if (!body.id) return json(res, 400, { error: 'Event id is required' });
+        const eid = encodeURIComponent(body.id);
+        const [bRows, pRows, hRows] = await Promise.all([
+          sbRest(`banners?event_id=eq.${eid}&is_enabled=eq.true&limit=1&select=id`),
+          sbRest(`promotional_posts?event_id=eq.${eid}&is_enabled=eq.true&limit=1&select=id`),
+          sbRest(`highlights?event_id=eq.${eid}&is_enabled=eq.true&limit=1&select=id`)
+        ]);
+        if ((!bRows || !bRows.length) && (!pRows || !pRows.length) && (!hRows || !hRows.length)) {
+          return json(res, 400, { error: 'This campaign is not available yet. Add at least 1 enabled banner, post, or highlight first.' });
+        }
         await sbRpc('toggle_seasonal_event', { target_event_id: body.id, new_state: true });
         return json(res, 200, { success: true, event_id: body.id, is_active: true });
       }

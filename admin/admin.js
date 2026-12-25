@@ -241,6 +241,13 @@
     renderSettings();
   }
 
+  function getEventContentCount(eventId) {
+    const b = (state.overview.banners || []).filter((x) => x.event_id === eventId && x.is_enabled).length;
+    const p = (state.overview.promotional_posts || []).filter((x) => x.event_id === eventId && x.is_enabled).length;
+    const h = (state.overview.highlights || []).filter((x) => x.event_id === eventId && x.is_enabled).length;
+    return b + p + h;
+  }
+
   function renderOverview() {
     const ov = state.overview;
     const s = ov.stats;
@@ -253,42 +260,55 @@
       <div class="stat-card"><div class="stat-label">Highlights</div><div class="stat-val">${s.totalHighlights}</div></div>
     `;
 
-    $('#quick-switch-grid').innerHTML = ov.events.map((ev) => `
+    $('#quick-switch-grid').innerHTML = ov.events.map((ev) => {
+      const count = getEventContentCount(ev.id);
+      const hasContent = count > 0;
+      return `
       <div class="switch-card ${ev.is_active ? 'is-active' : ''}">
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
             <h4>${esc(ev.name)}</h4>
-            <span class="badge ${ev.is_active ? 'badge-on' : 'badge-off'}">${ev.is_active ? 'ON' : 'OFF'}</span>
+            <span class="badge ${ev.is_active ? 'badge-on' : 'badge-off'}">${ev.is_active ? 'ON' : (hasContent ? 'OFF' : 'NO CONTENT')}</span>
           </div>
           <p class="muted" style="font-size:0.8rem;margin:6px 0 0;">${esc(ev.description || 'Seasonal campaign')}</p>
         </div>
         ${ev.is_active
           ? `<button class="btn btn-danger btn-sm" onclick="window.__admin.switchEvent('${esc(ev.id)}', false)">Turn OFF</button>`
-          : `<button class="btn btn-primary btn-sm" onclick="window.__admin.switchEvent('${esc(ev.id)}', true)">Turn ON</button>`
+          : (hasContent
+              ? `<button class="btn btn-primary btn-sm" onclick="window.__admin.switchEvent('${esc(ev.id)}', true)">Turn ON</button>`
+              : `<button class="btn btn-outline btn-sm" disabled title="Add at least 1 banner, post, or highlight first">Unavailable (Add Content)</button>`)
         }
-      </div>
-    `).join('');
+      </div>`;
+    }).join('');
   }
 
   function renderEvents() {
     const events = state.overview.events || [];
-    $('#events-tbody').innerHTML = events.map((ev) => `
+    $('#events-tbody').innerHTML = events.map((ev) => {
+      const count = getEventContentCount(ev.id);
+      const hasContent = count > 0;
+      return `
       <tr>
         <td><strong>${esc(ev.name)}</strong></td>
         <td><code>${esc(ev.slug)}</code></td>
         <td>${ev.start_date ? new Date(ev.start_date).toLocaleDateString() : '—'} to ${ev.end_date ? new Date(ev.end_date).toLocaleDateString() : '—'}</td>
-        <td><span class="badge ${ev.is_active ? 'badge-on' : 'badge-off'}">${ev.is_active ? 'ACTIVE' : 'INACTIVE'}</span></td>
+        <td>
+          <span class="badge ${ev.is_active ? 'badge-on' : 'badge-off'}">${ev.is_active ? 'ACTIVE' : 'INACTIVE'}</span>
+          ${!hasContent ? '<span class="badge badge-off" style="margin-left:6px;">No Content</span>' : ''}
+        </td>
         <td>
           <div class="toolbar">
             ${ev.is_active
               ? `<button class="btn btn-danger btn-sm" onclick="window.__admin.switchEvent('${esc(ev.id)}', false)">Turn OFF</button>`
-              : `<button class="btn btn-success btn-sm" onclick="window.__admin.switchEvent('${esc(ev.id)}', true)">Turn ON</button>`}
+              : (hasContent
+                  ? `<button class="btn btn-success btn-sm" onclick="window.__admin.switchEvent('${esc(ev.id)}', true)">Turn ON</button>`
+                  : `<button class="btn btn-outline btn-sm" disabled title="Add a banner, post, or highlight first">Turn ON</button>`)}
             <button class="btn btn-outline btn-sm" onclick="window.__admin.editEvent('${esc(ev.id)}')">Edit</button>
             <button class="btn btn-danger btn-sm" onclick="window.__admin.deleteEvent('${esc(ev.id)}')"><i class="fas fa-trash"></i></button>
           </div>
         </td>
-      </tr>
-    `).join('');
+      </tr>`;
+    }).join('');
   }
 
   function renderActiveCampaign() {
