@@ -146,12 +146,43 @@ module.exports = async function handler(req, res) {
 
       if (action === 'activate') {
         if (!body.id) return json(res, 400, { error: 'Event id is required' });
-        await sbRpc('toggle_seasonal_event', { target_event_id: body.id, new_state: true });
+        try {
+          await sbRpc('toggle_seasonal_event', { target_event_id: body.id, new_state: true });
+        } catch {
+          const nowIso = new Date().toISOString();
+          await sbRest(`events?id=eq.${encodeURIComponent(body.id)}`, {
+            method: 'PATCH',
+            body: { is_active: true, updated_at: nowIso }
+          });
+          await sbRest('site_settings?id=eq.1', {
+            method: 'PATCH',
+            body: { active_event_id: body.id, updated_at: nowIso }
+          });
+        }
         return json(res, 200, { success: true, event_id: body.id, is_active: true });
       }
 
       if (action === 'deactivate') {
-        await sbRpc('toggle_seasonal_event', { target_event_id: body.id || null, new_state: false });
+        try {
+          await sbRpc('toggle_seasonal_event', { target_event_id: body.id || null, new_state: false });
+        } catch {
+          const nowIso = new Date().toISOString();
+          if (body.id) {
+            await sbRest(`events?id=eq.${encodeURIComponent(body.id)}`, {
+              method: 'PATCH',
+              body: { is_active: false, updated_at: nowIso }
+            });
+          } else {
+            await sbRest('events?is_active=eq.true', {
+              method: 'PATCH',
+              body: { is_active: false, updated_at: nowIso }
+            });
+          }
+          await sbRest('site_settings?id=eq.1', {
+            method: 'PATCH',
+            body: { active_event_id: null, updated_at: nowIso }
+          });
+        }
         return json(res, 200, { success: true, event_id: body.id || null, is_active: false });
       }
 
