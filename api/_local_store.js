@@ -197,13 +197,24 @@ function evaluateScheduler(db) {
   return db;
 }
 
-function activateEvent(db, targetId) {
+function activateEvent(db, targetId, active = true) {
   const nowIso = new Date().toISOString();
-  db.events.forEach((e) => {
-    e.is_active = Boolean(targetId && e.id === targetId);
-    if (e.is_active) e.updated_at = nowIso;
-  });
-  db.site_settings.active_event_id = targetId || null;
+  if (!targetId) {
+    db.events.forEach((e) => {
+      if (e.is_active) {
+        e.is_active = false;
+        e.updated_at = nowIso;
+      }
+    });
+  } else {
+    const ev = db.events.find((e) => e.id === targetId);
+    if (ev) {
+      ev.is_active = Boolean(active);
+      ev.updated_at = nowIso;
+    }
+  }
+  const firstActive = db.events.find((e) => e.is_active);
+  db.site_settings.active_event_id = firstActive ? firstActive.id : null;
   db.site_settings.updated_at = nowIso;
   writeDb(db);
 }

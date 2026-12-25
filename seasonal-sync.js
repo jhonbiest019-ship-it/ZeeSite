@@ -248,14 +248,17 @@
   function applyCampaign(payload) {
     captureOriginalSnapshots();
 
-    const isChristmasActive = Boolean(payload && payload.active && payload.event && payload.event.slug === 'christmas');
-    const isBlackFridayActive = Boolean(payload && payload.active && payload.event && payload.event.slug === 'black-friday');
-    const sig = payload && payload.active && payload.event
+    const activeEvents = payload && Array.isArray(payload.events)
+      ? payload.events
+      : (payload && payload.event ? [payload.event] : []);
+    const isActive = Boolean(payload && payload.active && activeEvents.length > 0);
+    const isChristmasActive = isActive && activeEvents.some((e) => e.slug === 'christmas');
+    const isBlackFridayActive = isActive && activeEvents.some((e) => e.slug === 'black-friday');
+    const primaryEvent = activeEvents[0] || null;
+
+    const sig = isActive
       ? JSON.stringify({
-          id: payload.event.id,
-          slug: payload.event.slug,
-          u: payload.event.updated_at,
-          bt: payload.event.banner_text,
+          ev: activeEvents.map((e) => [e.id, e.slug, e.updated_at, e.banner_text]),
           b: (payload.banners || []).map((x) => [x.id, x.image_url, x.button_url, x.placement || 'hero_slider', x.display_order]),
           p: (payload.promotional_posts || []).map((x) => [x.id, x.image_url, x.button_url, x.placement || 'promo_grid', x.display_order]),
           h: (payload.highlights || []).map((x) => [x.id, x.image_url, x.button_url, x.display_order])
@@ -273,7 +276,7 @@
 
     applySeasonalVisibility(isChristmasActive, isBlackFridayActive, headerStripBanner);
 
-    if (!payload || !payload.active || !payload.event) {
+    if (!isActive) {
       restoreDefaultWithoutSeasonal();
       return;
     }
@@ -301,9 +304,10 @@
 
     const bannerTextEl = document.querySelector('.bm-banner-text p');
     if (bannerTextEl) {
-      bannerTextEl.textContent = payload.event.banner_text
-        ? payload.event.banner_text
-        : (snapshots.bannerText || bannerTextEl.textContent);
+      const customTextEv = activeEvents.find((e) => e.banner_text && e.banner_text.trim());
+      bannerTextEl.textContent = customTextEv
+        ? customTextEv.banner_text
+        : (primaryEvent && primaryEvent.banner_text ? primaryEvent.banner_text : (snapshots.bannerText || bannerTextEl.textContent));
     }
 
     const grids = document.querySelectorAll('.bm-img-grid.bm-img-grid-alt');

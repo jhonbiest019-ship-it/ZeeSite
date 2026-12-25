@@ -90,7 +90,7 @@
 
     $('#login-form').addEventListener('submit', handleLogin);
     $('#logout-btn').addEventListener('click', handleLogout);
-    $('#deactivate-all-btn').addEventListener('click', () => confirmSwitchEvent(null));
+    $('#deactivate-all-btn').addEventListener('click', () => confirmSwitchEvent(null, false));
     $('#new-event-btn').addEventListener('click', () => openEventModal(null));
     $('#add-banner-btn').addEventListener('click', () => openItemModal('banners', null));
     $('#add-post-btn').addEventListener('click', () => openItemModal('promotional_posts', null));
@@ -226,7 +226,10 @@
   function renderAll() {
     const ov = state.overview;
     if (!ov) return;
-    $('#topbar-active-pill').textContent = ov.activeEvent ? `Active: ${ov.activeEvent.name}` : 'Default Site (No Event Active)';
+    const activeList = ov.activeEvents || (ov.activeEvent ? [ov.activeEvent] : []);
+    $('#topbar-active-pill').textContent = activeList.length
+      ? `Active (${activeList.length}): ${activeList.map((e) => e.name).join(', ')}`
+      : 'Default Site (No Event Active)';
     populateEventFilters();
     renderOverview();
     renderEvents();
@@ -241,9 +244,10 @@
   function renderOverview() {
     const ov = state.overview;
     const s = ov.stats;
+    const activeList = ov.activeEvents || (ov.activeEvent ? [ov.activeEvent] : []);
     $('#overview-stats').innerHTML = `
       <div class="stat-card"><div class="stat-label">Total Campaigns</div><div class="stat-val">${s.totalEvents}</div></div>
-      <div class="stat-card"><div class="stat-label">Active Event</div><div class="stat-val" style="font-size:1.15rem">${ov.activeEvent ? esc(ov.activeEvent.name) : 'Default Site'}</div></div>
+      <div class="stat-card"><div class="stat-label">Active Events (${activeList.length})</div><div class="stat-val" style="font-size:1.05rem">${activeList.length ? activeList.map((e) => esc(e.name)).join(', ') : 'Default Site'}</div></div>
       <div class="stat-card"><div class="stat-label">Total Banners</div><div class="stat-val">${s.totalBanners}</div></div>
       <div class="stat-card"><div class="stat-label">Promo Posts</div><div class="stat-val">${s.totalPosts}</div></div>
       <div class="stat-card"><div class="stat-label">Highlights</div><div class="stat-val">${s.totalHighlights}</div></div>
@@ -259,8 +263,8 @@
           <p class="muted" style="font-size:0.8rem;margin:6px 0 0;">${esc(ev.description || 'Seasonal campaign')}</p>
         </div>
         ${ev.is_active
-          ? `<button class="btn btn-danger btn-sm" onclick="window.__admin.switchEvent(null)">Deactivate</button>`
-          : `<button class="btn btn-primary btn-sm" onclick="window.__admin.switchEvent('${esc(ev.id)}')">Activate Now</button>`
+          ? `<button class="btn btn-danger btn-sm" onclick="window.__admin.switchEvent('${esc(ev.id)}', false)">Turn OFF</button>`
+          : `<button class="btn btn-primary btn-sm" onclick="window.__admin.switchEvent('${esc(ev.id)}', true)">Turn ON</button>`
         }
       </div>
     `).join('');
@@ -277,8 +281,8 @@
         <td>
           <div class="toolbar">
             ${ev.is_active
-              ? `<button class="btn btn-danger btn-sm" onclick="window.__admin.switchEvent(null)">Turn OFF</button>`
-              : `<button class="btn btn-success btn-sm" onclick="window.__admin.switchEvent('${esc(ev.id)}')">Turn ON</button>`}
+              ? `<button class="btn btn-danger btn-sm" onclick="window.__admin.switchEvent('${esc(ev.id)}', false)">Turn OFF</button>`
+              : `<button class="btn btn-success btn-sm" onclick="window.__admin.switchEvent('${esc(ev.id)}', true)">Turn ON</button>`}
             <button class="btn btn-outline btn-sm" onclick="window.__admin.editEvent('${esc(ev.id)}')">Edit</button>
             <button class="btn btn-danger btn-sm" onclick="window.__admin.deleteEvent('${esc(ev.id)}')"><i class="fas fa-trash"></i></button>
           </div>
@@ -288,26 +292,27 @@
   }
 
   function renderActiveCampaign() {
-    const ev = state.overview.activeEvent;
+    const activeList = state.overview.activeEvents || (state.overview.activeEvent ? [state.overview.activeEvent] : []);
     const card = $('#active-campaign-card');
-    if (!ev) {
+    if (activeList.length === 0) {
       card.innerHTML = `
-        <div class="card-header"><h3>Active Campaign</h3></div>
+        <div class="card-header"><h3>Active Campaigns</h3></div>
         <p class="muted">No seasonal event is currently active. The public website is displaying its original default content.</p>
       `;
       return;
     }
-    const banners = state.overview.banners.filter((b) => b.event_id === ev.id && b.is_enabled);
-    const posts = state.overview.promotional_posts.filter((p) => p.event_id === ev.id && p.is_enabled);
-    const highlights = state.overview.highlights.filter((h) => h.event_id === ev.id && h.is_enabled);
+    const activeIds = new Set(activeList.map((e) => e.id));
+    const banners = state.overview.banners.filter((b) => activeIds.has(b.event_id) && b.is_enabled);
+    const posts = state.overview.promotional_posts.filter((p) => activeIds.has(p.event_id) && p.is_enabled);
+    const highlights = state.overview.highlights.filter((h) => activeIds.has(h.event_id) && h.is_enabled);
 
     card.innerHTML = `
       <div class="card-header">
         <div>
-          <h3>Active: ${esc(ev.name)}</h3>
-          <p class="muted">${esc(ev.description || '')}</p>
+          <h3>Active Campaigns (${activeList.length}): ${activeList.map((e) => esc(e.name)).join(', ')}</h3>
+          <p class="muted">All enabled banners, posts, and highlights from these active events are live simultaneously.</p>
         </div>
-        <button class="btn btn-danger" onclick="window.__admin.switchEvent(null)">Deactivate &amp; Restore Default</button>
+        <button class="btn btn-danger" onclick="window.__admin.switchEvent(null, false)">Turn OFF All &amp; Restore Default</button>
       </div>
       <p><strong>Enabled Banners:</strong> ${banners.length} &nbsp;|&nbsp; <strong>Enabled Posts:</strong> ${posts.length} &nbsp;|&nbsp; <strong>Enabled Highlights:</strong> ${highlights.length}</p>
       <div class="quick-switch-grid">
@@ -400,19 +405,18 @@
     if (s.timezone) $('#setting-timezone').value = s.timezone;
   }
 
-  async function confirmSwitchEvent(targetId) {
+  async function confirmSwitchEvent(targetId, turnOn = true) {
     const ev = targetId ? state.overview.events.find((e) => e.id === targetId) : null;
-    const msg = ev
-      ? `Switch active seasonal campaign to "${ev.name}"? All other seasonal campaigns will be turned OFF immediately on the live website.`
-      : 'Deactivate the active seasonal campaign and restore the original default website content?';
-    if (!window.confirm(msg)) return;
+    if (!targetId) {
+      if (!window.confirm('Turn OFF all active seasonal events and restore the original default website?')) return;
+    }
 
     try {
       await apiFetch('/api/admin/events', {
         method: 'PATCH',
-        body: JSON.stringify({ action: ev ? 'activate' : 'deactivate', id: targetId })
+        body: JSON.stringify({ action: ev && turnOn ? 'activate' : 'deactivate', id: targetId || null })
       });
-      toast(ev ? `"${ev.name}" is now LIVE!` : 'Default website content restored.');
+      toast(ev ? (turnOn ? `"${ev.name}" turned ON!` : `"${ev.name}" turned OFF.`) : 'All events turned OFF.');
       await loadOverview();
     } catch (err) {
       toast(err.message);

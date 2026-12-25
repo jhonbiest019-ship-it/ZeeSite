@@ -67,12 +67,12 @@ module.exports = async function handler(req, res) {
         const action = body.action || 'update';
         if (action === 'activate') {
           if (!body.id) return json(res, 400, { error: 'Event id is required' });
-          localStore.activateEvent(db, body.id);
-          return json(res, 200, { success: true, active_event_id: body.id });
+          localStore.activateEvent(db, body.id, true);
+          return json(res, 200, { success: true, event_id: body.id, is_active: true });
         }
         if (action === 'deactivate') {
-          localStore.activateEvent(db, null);
-          return json(res, 200, { success: true, active_event_id: null });
+          localStore.activateEvent(db, body.id || null, false);
+          return json(res, 200, { success: true, event_id: body.id || null, is_active: false });
         }
         const ev = db.events.find((e) => e.id === body.id);
         if (!ev) return json(res, 404, { error: 'Event not found' });
@@ -146,13 +146,13 @@ module.exports = async function handler(req, res) {
 
       if (action === 'activate') {
         if (!body.id) return json(res, 400, { error: 'Event id is required' });
-        await sbRpc('activate_seasonal_event', { target_event_id: body.id });
-        return json(res, 200, { success: true, active_event_id: body.id });
+        await sbRpc('toggle_seasonal_event', { target_event_id: body.id, new_state: true });
+        return json(res, 200, { success: true, event_id: body.id, is_active: true });
       }
 
       if (action === 'deactivate') {
-        await sbRpc('activate_seasonal_event', { target_event_id: null });
-        return json(res, 200, { success: true, active_event_id: null });
+        await sbRpc('toggle_seasonal_event', { target_event_id: body.id || null, new_state: false });
+        return json(res, 200, { success: true, event_id: body.id || null, is_active: false });
       }
 
       const id = body.id;

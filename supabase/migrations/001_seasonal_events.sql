@@ -24,10 +24,8 @@ create table if not exists public.events (
   )
 );
 
--- Enforce single active event at database level
-create unique index if not exists idx_events_single_active
-  on public.events (is_active)
-  where (is_active = true);
+-- Allow multiple active events simultaneously
+drop index if exists public.idx_events_single_active;
 
 create index if not exists idx_events_slug on public.events (slug);
 create index if not exists idx_events_schedule on public.events (auto_activate, start_date, end_date);
@@ -149,7 +147,31 @@ drop trigger if exists trg_site_settings_updated_at on public.site_settings;
 create trigger trg_site_settings_updated_at before update on public.site_settings
 for each row execute function public.set_updated_at();
 
--- Atomic one-click event activation / deactivation RPC
+-- Toggle a single event ON/OFF without affecting other active events
+create or replace function public.toggle_seasonal_event(target_event_id uuid, new_state boolean)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  first_active uuid;
+begin
+  if target_event_id is null then
+    update public.events set is_active = false where is_active = true;
+  else
+    update public.events set is_active = new_state where id = target_event_id;
+  end if;
+
+  select id into first_active from public.events where is_active = true order by priority desc, updated_at desc limit 1;
+  update public.site_settings
+  set active_event_id = first_active,
+      updated_at = now()
+  where id = 1;
+end;
+$$;
+
+-- Legacy helper kept for compatibility
 create or replace function public.activate_seasonal_event(target_event_id uuid)
 returns void
 language plpgsql
@@ -157,16 +179,11 @@ security definer
 set search_path = public
 as $$
 begin
-  update public.events set is_active = false where is_active = true;
-
-  if target_event_id is not null then
-    update public.events set is_active = true where id = target_event_id;
+  if target_event_id is null then
+    perform public.toggle_seasonal_event(null, false);
+  else
+    perform public.toggle_seasonal_event(target_event_id, true);
   end if;
-
-  update public.site_settings
-  set active_event_id = target_event_id,
-      updated_at = now()
-  where id = 1;
 end;
 $$;
 

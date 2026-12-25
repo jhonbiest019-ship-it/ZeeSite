@@ -38,46 +38,48 @@ module.exports = async function handler(req, res) {
   if (!isConfigured()) {
     try {
       const db = localStore.evaluateScheduler(localStore.readDb());
-      const activeEvent = db.events.find((e) => e.is_active) || null;
-      if (!activeEvent) {
+      const activeEvents = db.events.filter((e) => e.is_active);
+      if (activeEvents.length === 0) {
         return json(res, 200, {
           mode: 'local',
           configured: false,
           active: false,
           event: null,
+          events: [],
           banners: [],
           promotional_posts: [],
           highlights: [],
           updated_at: db.site_settings.updated_at
         });
       }
+      const activeIds = new Set(activeEvents.map((e) => e.id));
       const sortFn = (a, b) => (a.display_order - b.display_order) || String(a.created_at).localeCompare(String(b.created_at));
       return json(res, 200, {
         mode: 'local',
         configured: false,
         active: true,
-        event: activeEvent,
-        banners: db.banners.filter((x) => x.event_id === activeEvent.id && x.is_enabled).sort(sortFn),
-        promotional_posts: db.promotional_posts.filter((x) => x.event_id === activeEvent.id && x.is_enabled).sort(sortFn),
-        highlights: db.highlights.filter((x) => x.event_id === activeEvent.id && x.is_enabled).sort(sortFn),
+        event: activeEvents[0],
+        events: activeEvents,
+        banners: db.banners.filter((x) => activeIds.has(x.event_id) && x.is_enabled).sort(sortFn),
+        promotional_posts: db.promotional_posts.filter((x) => activeIds.has(x.event_id) && x.is_enabled).sort(sortFn),
+        highlights: db.highlights.filter((x) => activeIds.has(x.event_id) && x.is_enabled).sort(sortFn),
         updated_at: db.site_settings.updated_at
       });
     } catch (err) {
-      return json(res, 200, { mode: 'local', configured: false, active: false, event: null, banners: [], promotional_posts: [], highlights: [] });
+      return json(res, 200, { mode: 'local', configured: false, active: false, event: null, events: [], banners: [], promotional_posts: [], highlights: [] });
     }
   }
 
   try {
     await evaluateScheduler();
 
-    const activeEvents = await sbRest('events?is_active=eq.true&limit=1&select=*');
-    const activeEvent = activeEvents && activeEvents[0] ? activeEvents[0] : null;
-
-    if (!activeEvent) {
+    const activeEvents = await sbRest('events?is_active=eq.true&order=priority.desc,updated_at.desc&select=*');
+    if (!activeEvents || activeEvents.length === 0) {
       return json(res, 200, {
         configured: true,
         active: false,
         event: null,
+        events: [],
         banners: [],
         promotional_posts: [],
         highlights: [],
@@ -85,21 +87,22 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    const eid = encodeURIComponent(activeEvent.id);
+    const inList = activeEvents.map((e) => e.id).join(',');
     const [banners, promotional_posts, highlights] = await Promise.all([
-      sbRest(`banners?event_id=eq.${eid}&is_enabled=eq.true&order=display_order.asc,created_at.asc&select=*`),
-      sbRest(`promotional_posts?event_id=eq.${eid}&is_enabled=eq.true&order=display_order.asc,created_at.asc&select=*`),
-      sbRest(`highlights?event_id=eq.${eid}&is_enabled=eq.true&order=display_order.asc,created_at.asc&select=*`)
+      sbRest(`banners?event_id=in.(${inList})&is_enabled=eq.true&order=display_order.asc,created_at.asc&select=*`),
+      sbRest(`promotional_posts?event_id=in.(${inList})&is_enabled=eq.true&order=display_order.asc,created_at.asc&select=*`),
+      sbRest(`highlights?event_id=in.(${inList})&is_enabled=eq.true&order=display_order.asc,created_at.asc&select=*`)
     ]);
 
     return json(res, 200, {
       configured: true,
       active: true,
-      event: activeEvent,
+      event: activeEvents[0],
+      events: activeEvents,
       banners: banners || [],
       promotional_posts: promotional_posts || [],
       highlights: highlights || [],
-      updated_at: activeEvent.updated_at || new Date().toISOString()
+      updated_at: activeEvents[0].updated_at || new Date().toISOString()
     });
   } catch (err) {
     return json(res, 500, { error: err.message || 'Failed to load active campaign', active: false });

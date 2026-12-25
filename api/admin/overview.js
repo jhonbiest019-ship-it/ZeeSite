@@ -11,14 +11,16 @@ module.exports = async function handler(req, res) {
   try {
     if (auth.mode === 'local') {
       const db = localStore.evaluateScheduler(localStore.readDb());
-      const activeEvent = db.events.find((e) => e.is_active) || null;
+      const activeEvents = db.events.filter((e) => e.is_active);
       return json(res, 200, {
         mode: 'local',
         admin: auth.admin,
         settings: db.site_settings,
-        activeEvent,
+        activeEvent: activeEvents[0] || null,
+        activeEvents,
         stats: {
           totalEvents: db.events.length,
+          activeCount: activeEvents.length,
           totalBanners: db.banners.length,
           totalPosts: db.promotional_posts.length,
           totalHighlights: db.highlights.length,
@@ -39,14 +41,16 @@ module.exports = async function handler(req, res) {
     ]);
 
     const settings = (settingsRows && settingsRows[0]) || { id: 1, active_event_id: null, scheduler_enabled: true, timezone: 'America/New_York' };
-    const activeEvent = events.find((e) => e.is_active) || null;
+    const activeEvents = events.filter((e) => e.is_active);
 
     return json(res, 200, {
       admin: auth.admin,
       settings,
-      activeEvent,
+      activeEvent: activeEvents[0] || null,
+      activeEvents,
       stats: {
         totalEvents: events.length,
+        activeCount: activeEvents.length,
         totalBanners: banners.length,
         totalPosts: promotional_posts.length,
         totalHighlights: highlights.length,
