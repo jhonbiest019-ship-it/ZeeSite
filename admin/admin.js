@@ -385,19 +385,27 @@
 
     $('#quick-switch-grid').innerHTML = ov.events.map((ev) => {
       const count = getEventContentCount(ev.id);
+      const badgeHtml = ev.is_active
+        ? `<span class="badge badge-on"><span class="live-dot"></span>ON • LIVE</span>`
+        : (count > 0
+            ? `<span class="badge badge-available">AVAILABLE</span>`
+            : `<span class="badge badge-off">OFF</span>`);
+      const statusText = ev.is_active
+        ? `<span style="color:#86efac;font-weight:600;">Active on Website</span> &bull; ${count} item${count === 1 ? '' : 's'}`
+        : `${count} enabled item${count === 1 ? '' : 's'} &bull; ${count > 0 ? 'Ready' : 'Empty'}`;
       return `
       <div class="switch-card ${ev.is_active ? 'is-active' : ''}">
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
             <h4>${esc(ev.name)}</h4>
-            <span class="badge ${ev.is_active ? 'badge-on' : 'badge-off'}">${ev.is_active ? 'ON' : 'OFF'}</span>
+            ${badgeHtml}
           </div>
           <p class="muted" style="font-size:0.8rem;margin:6px 0 0;">${esc(ev.description || 'Seasonal campaign')}</p>
-          <p class="muted" style="font-size:0.72rem;margin:4px 0 0;">${count} enabled item${count === 1 ? '' : 's'}</p>
+          <p class="muted" style="font-size:0.74rem;margin:6px 0 0;">${statusText}</p>
         </div>
         ${ev.is_active
-          ? `<button class="btn btn-danger btn-sm" onclick="window.__admin.switchEvent('${esc(ev.id)}', false)">Turn OFF</button>`
-          : `<button class="btn btn-primary btn-sm" onclick="window.__admin.switchEvent('${esc(ev.id)}', true)">Turn ON</button>`
+          ? `<button class="btn btn-danger btn-sm" onclick="window.__admin.switchEvent('${esc(ev.id)}', false, this)">Turn OFF</button>`
+          : `<button class="btn btn-primary btn-sm" onclick="window.__admin.switchEvent('${esc(ev.id)}', true, this)">Turn ON</button>`
         }
       </div>`;
     }).join('');
@@ -413,14 +421,16 @@
         <td><code>${esc(ev.slug)}</code></td>
         <td>${ev.start_date ? new Date(ev.start_date).toLocaleDateString() : '—'} to ${ev.end_date ? new Date(ev.end_date).toLocaleDateString() : '—'}</td>
         <td>
-          <span class="badge ${ev.is_active ? 'badge-on' : 'badge-off'}">${ev.is_active ? 'ACTIVE' : 'INACTIVE'}</span>
+          ${ev.is_active
+            ? '<span class="badge badge-on"><span class="live-dot"></span>ON • LIVE</span>'
+            : (count > 0 ? '<span class="badge badge-available">AVAILABLE</span>' : '<span class="badge badge-off">OFF</span>')}
           <span class="badge badge-off" style="margin-left:6px;">${count} item${count === 1 ? '' : 's'}</span>
         </td>
         <td>
           <div class="toolbar">
             ${ev.is_active
-              ? `<button class="btn btn-danger btn-sm" onclick="window.__admin.switchEvent('${esc(ev.id)}', false)">Turn OFF</button>`
-              : `<button class="btn btn-success btn-sm" onclick="window.__admin.switchEvent('${esc(ev.id)}', true)">Turn ON</button>`}
+              ? `<button class="btn btn-danger btn-sm" onclick="window.__admin.switchEvent('${esc(ev.id)}', false, this)">Turn OFF</button>`
+              : `<button class="btn btn-success btn-sm" onclick="window.__admin.switchEvent('${esc(ev.id)}', true, this)">Turn ON</button>`}
             <button class="btn btn-outline btn-sm" onclick="window.__admin.editEvent('${esc(ev.id)}')">Edit</button>
             <button class="btn btn-danger btn-sm" onclick="window.__admin.deleteEvent('${esc(ev.id)}')"><i class="fas fa-trash"></i></button>
           </div>
@@ -574,7 +584,7 @@
     if (s.timezone) $('#setting-timezone').value = s.timezone;
   }
 
-  async function confirmSwitchEvent(targetId, turnOn = true) {
+  async function confirmSwitchEvent(targetId, turnOn = true, btnEl = null) {
     if (state.switchingEvent) return;
     const ev = targetId ? state.overview.events.find((e) => e.id === targetId) : null;
     if (!targetId) {
@@ -582,15 +592,24 @@
     }
 
     state.switchingEvent = true;
+    const prevHtml = btnEl ? btnEl.innerHTML : '';
+    if (btnEl) {
+      btnEl.disabled = true;
+      btnEl.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${turnOn ? 'Turning ON...' : 'Turning OFF...'}`;
+    }
     try {
       await apiFetch('/api/admin/events', {
         method: 'PATCH',
         body: JSON.stringify({ action: ev && turnOn ? 'activate' : 'deactivate', id: targetId || null })
       });
-      toast(ev ? (turnOn ? `"${ev.name}" turned ON!` : `"${ev.name}" turned OFF.`) : 'All events turned OFF.');
+      toast(ev ? (turnOn ? `"${ev.name}" is now ON & LIVE!` : `"${ev.name}" turned OFF.`) : 'All events turned OFF.');
       await loadOverview();
     } catch (err) {
       toast(err.message);
+      if (btnEl) {
+        btnEl.disabled = false;
+        btnEl.innerHTML = prevHtml;
+      }
     } finally {
       state.switchingEvent = false;
     }

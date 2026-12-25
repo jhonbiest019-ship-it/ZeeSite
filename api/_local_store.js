@@ -44,28 +44,30 @@ function ensureDb() {
 
   if (!fs.existsSync(DB_FILE)) {
     const now = new Date().toISOString();
+    const events = SEED_EVENTS.map((e) => ({
+      id: crypto.randomUUID(),
+      name: e.name,
+      slug: e.slug,
+      description: e.description,
+      banner_text: '',
+      start_date: null,
+      end_date: null,
+      auto_activate: false,
+      auto_deactivate: false,
+      priority: 0,
+      is_active: e.slug === 'christmas',
+      created_at: now,
+      updated_at: now
+    }));
+    const defaultActive = events.find((e) => e.is_active) || null;
     const initial = {
-      events: SEED_EVENTS.map((e) => ({
-        id: crypto.randomUUID(),
-        name: e.name,
-        slug: e.slug,
-        description: e.description,
-        banner_text: '',
-        start_date: null,
-        end_date: null,
-        auto_activate: false,
-        auto_deactivate: false,
-        priority: 0,
-        is_active: false,
-        created_at: now,
-        updated_at: now
-      })),
+      events,
       banners: [],
       promotional_posts: [],
       highlights: [],
       site_settings: {
         id: 1,
-        active_event_id: null,
+        active_event_id: defaultActive ? defaultActive.id : null,
         scheduler_enabled: true,
         timezone: 'America/New_York',
         updated_at: now
