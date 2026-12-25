@@ -1,3 +1,5 @@
+const localStore = require('./_local_store');
+
 const SUPABASE_URL = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || '';
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
@@ -85,15 +87,24 @@ async function sbRpc(fnName, params = {}) {
 }
 
 async function requireAdmin(req, res) {
-  if (!isConfigured()) {
-    json(res, 503, { error: 'Supabase is not configured. Set SUPABASE_URL, SUPABASE_ANON_KEY, and SUPABASE_SERVICE_ROLE_KEY.' });
-    return null;
-  }
   const authHeader = req.headers.authorization || '';
   const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
   if (!token) {
     json(res, 401, { error: 'Unauthorized: Missing bearer token' });
     return null;
+  }
+
+  if (!isConfigured()) {
+    const localUser = localStore.verifyToken(token);
+    if (!localUser) {
+      json(res, 401, { error: 'Unauthorized: Invalid or expired session' });
+      return null;
+    }
+    return {
+      mode: 'local',
+      user: { id: 'local-admin', email: localUser.email },
+      admin: { user_id: 'local-admin', email: localUser.email, role: 'admin' }
+    };
   }
 
   const userResp = await fetch(`${SUPABASE_URL}/auth/v1/user`, {

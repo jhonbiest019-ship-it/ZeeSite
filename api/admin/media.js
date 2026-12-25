@@ -1,4 +1,5 @@
 const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, json, readJsonBody, requireAdmin } = require('../_supabase');
+const localStore = require('../_local_store');
 
 const BUCKET = 'campaign-media';
 const ALLOWED_MIME = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml']);
@@ -8,6 +9,22 @@ module.exports = async function handler(req, res) {
   if (!auth) return;
 
   try {
+    if (auth.mode === 'local') {
+      if (req.method === 'GET') return json(res, 200, { items: localStore.listMedia() });
+      if (req.method === 'POST') {
+        const body = await readJsonBody(req);
+        if (!ALLOWED_MIME.has(String(body.contentType || 'image/webp'))) {
+          return json(res, 400, { error: 'Unsupported image type. Use JPG, PNG, WebP, GIF, or SVG.' });
+        }
+        return json(res, 201, localStore.saveMedia(body.fileName, body.base64));
+      }
+      if (req.method === 'DELETE') {
+        const body = await readJsonBody(req);
+        localStore.deleteMedia(body.name);
+        return json(res, 200, { success: true });
+      }
+      return json(res, 405, { error: 'Method not allowed' });
+    }
     if (req.method === 'GET') {
       const resp = await fetch(`${SUPABASE_URL}/storage/v1/object/list/${BUCKET}`, {
         method: 'POST',

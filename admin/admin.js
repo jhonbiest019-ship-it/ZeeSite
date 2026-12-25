@@ -2,11 +2,13 @@
   'use strict';
 
   const state = {
+    mode: 'local',
     supabase: null,
     session: null,
     overview: null,
     media: [],
-    section: 'overview'
+    section: 'overview',
+    bc: typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('zeeesite-seasonal') : null
   };
 
   const $ = (sel) => document.querySelector(sel);
@@ -99,11 +101,15 @@
     $('#media-upload-input').addEventListener('change', handleMediaUpload);
     $('#settings-form').addEventListener('submit', handleSaveSettings);
 
-    const cfg = await fetch('/api/public-config').then((r) => r.json()).catch(() => ({ configured: false }));
-    if (!cfg.configured) {
-      const warn = $('#setup-warning');
-      warn.innerHTML = '<strong>Supabase Not Configured:</strong> Set <code>SUPABASE_URL</code>, <code>SUPABASE_ANON_KEY</code>, and <code>SUPABASE_SERVICE_ROLE_KEY</code> in Vercel / <code>.env.local</code>, then run <code>supabase/migrations/001_seasonal_events.sql</code>.';
-      warn.classList.remove('hidden');
+    const cfg = await fetch('/api/public-config').then((r) => r.json()).catch(() => ({ mode: 'local', configured: false }));
+    state.mode = cfg.mode || (cfg.configured ? 'supabase' : 'local');
+
+    if (state.mode === 'local') {
+      const savedToken = localStorage.getItem('zeeesite_local_admin_token');
+      if (savedToken) {
+        state.session = { access_token: savedToken };
+        await enterDashboard();
+      }
       return;
     }
 
@@ -119,16 +125,24 @@
     e.preventDefault();
     const errEl = $('#login-error');
     errEl.classList.add('hidden');
-    if (!state.supabase) {
-      errEl.textContent = 'Supabase environment variables are missing.';
-      errEl.classList.remove('hidden');
-      return;
-    }
 
     const email = $('#login-email').value.trim();
     const password = $('#login-password').value;
     $('#login-btn').disabled = true;
     try {
+      if (state.mode === 'local') {
+        const res = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Login failed');
+        state.session = { access_token: data.access_token };
+        localStorage.setItem('zeeesite_local_admin_token', data.access_token);
+        await enterDashboard();
+        return;
+      }
       const { data, error } = await state.supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
       state.session = data.session;
@@ -143,6 +157,7 @@
 
   async function handleLogout() {
     if (state.supabase) await state.supabase.auth.signOut();
+    localStorage.removeItem('zeeesite_local_admin_token');
     state.session = null;
     state.overview = null;
     $('#admin-shell').classList.add('hidden');
@@ -158,6 +173,7 @@
       await loadMedia();
     } catch (err) {
       if (state.supabase) await state.supabase.auth.signOut();
+      localStorage.removeItem('zeeesite_local_admin_token');
       state.session = null;
       const errEl = $('#login-error');
       errEl.textContent = err.message || 'Access denied';
@@ -167,6 +183,7 @@
 
   async function loadOverview() {
     state.overview = await apiFetch('/api/admin/overview');
+    if (state.bc) state.bc.postMessage({ type: 'refresh', ts: Date.now() });
     renderAll();
   }
 

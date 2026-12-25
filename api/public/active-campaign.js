@@ -1,4 +1,5 @@
 const { isConfigured, json, sbRest, sbRpc } = require('../_supabase');
+const localStore = require('../_local_store');
 
 async function evaluateScheduler() {
   const settingsRows = await sbRest('site_settings?id=eq.1&select=*');
@@ -35,14 +36,35 @@ module.exports = async function handler(req, res) {
   }
 
   if (!isConfigured()) {
-    return json(res, 200, {
-      configured: false,
-      active: false,
-      event: null,
-      banners: [],
-      promotional_posts: [],
-      highlights: []
-    });
+    try {
+      const db = localStore.evaluateScheduler(localStore.readDb());
+      const activeEvent = db.events.find((e) => e.is_active) || null;
+      if (!activeEvent) {
+        return json(res, 200, {
+          mode: 'local',
+          configured: false,
+          active: false,
+          event: null,
+          banners: [],
+          promotional_posts: [],
+          highlights: [],
+          updated_at: db.site_settings.updated_at
+        });
+      }
+      const sortFn = (a, b) => (a.display_order - b.display_order) || String(a.created_at).localeCompare(String(b.created_at));
+      return json(res, 200, {
+        mode: 'local',
+        configured: false,
+        active: true,
+        event: activeEvent,
+        banners: db.banners.filter((x) => x.event_id === activeEvent.id && x.is_enabled).sort(sortFn),
+        promotional_posts: db.promotional_posts.filter((x) => x.event_id === activeEvent.id && x.is_enabled).sort(sortFn),
+        highlights: db.highlights.filter((x) => x.event_id === activeEvent.id && x.is_enabled).sort(sortFn),
+        updated_at: db.site_settings.updated_at
+      });
+    } catch (err) {
+      return json(res, 200, { mode: 'local', configured: false, active: false, event: null, banners: [], promotional_posts: [], highlights: [] });
+    }
   }
 
   try {

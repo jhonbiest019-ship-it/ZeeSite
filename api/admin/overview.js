@@ -1,4 +1,5 @@
 const { json, sbRest, requireAdmin } = require('../_supabase');
+const localStore = require('../_local_store');
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -8,6 +9,27 @@ module.exports = async function handler(req, res) {
   if (!auth) return;
 
   try {
+    if (auth.mode === 'local') {
+      const db = localStore.evaluateScheduler(localStore.readDb());
+      const activeEvent = db.events.find((e) => e.is_active) || null;
+      return json(res, 200, {
+        mode: 'local',
+        admin: auth.admin,
+        settings: db.site_settings,
+        activeEvent,
+        stats: {
+          totalEvents: db.events.length,
+          totalBanners: db.banners.length,
+          totalPosts: db.promotional_posts.length,
+          totalHighlights: db.highlights.length,
+          scheduledEvents: db.events.filter((e) => e.auto_activate && e.start_date).length
+        },
+        events: db.events,
+        banners: db.banners,
+        promotional_posts: db.promotional_posts,
+        highlights: db.highlights
+      });
+    }
     const [events, banners, promotional_posts, highlights, settingsRows] = await Promise.all([
       sbRest('events?select=*&order=created_at.asc'),
       sbRest('banners?select=*&order=display_order.asc,created_at.asc'),

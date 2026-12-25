@@ -1,4 +1,6 @@
+const crypto = require('crypto');
 const { json, readJsonBody, sbRest, sbRpc, requireAdmin, slugify } = require('../_supabase');
+const localStore = require('../_local_store');
 
 function validateDates(startDate, endDate) {
   if (startDate && endDate && new Date(endDate) <= new Date(startDate)) {
@@ -30,6 +32,79 @@ module.exports = async function handler(req, res) {
   if (!auth) return;
 
   try {
+    if (auth.mode === 'local') {
+      const db = localStore.readDb();
+      const body = await readJsonBody(req);
+      const now = new Date().toISOString();
+
+      if (req.method === 'POST') {
+        const name = String(body.name || '').trim();
+        if (!name) return json(res, 400, { error: 'Event name is required' });
+        const dateErr = validateDates(body.start_date || null, body.end_date || null);
+        if (dateErr) return json(res, 400, { error: dateErr });
+        const event = {
+          id: crypto.randomUUID(),
+          name,
+          slug: slugify(body.slug || name),
+          description: String(body.description || '').trim(),
+          banner_text: String(body.banner_text || '').trim(),
+          start_date: body.start_date || null,
+          end_date: body.end_date || null,
+          auto_activate: Boolean(body.auto_activate),
+          auto_deactivate: Boolean(body.auto_deactivate),
+          priority: Number(body.priority) || 0,
+          is_active: false,
+          created_at: now,
+          updated_at: now
+        };
+        db.events.push(event);
+        if (body.activate_now) localStore.activateEvent(db, event.id);
+        else localStore.writeDb(db);
+        return json(res, 201, { event });
+      }
+
+      if (req.method === 'PATCH') {
+        const action = body.action || 'update';
+        if (action === 'activate') {
+          if (!body.id) return json(res, 400, { error: 'Event id is required' });
+          localStore.activateEvent(db, body.id);
+          return json(res, 200, { success: true, active_event_id: body.id });
+        }
+        if (action === 'deactivate') {
+          localStore.activateEvent(db, null);
+          return json(res, 200, { success: true, active_event_id: null });
+        }
+        const ev = db.events.find((e) => e.id === body.id);
+        if (!ev) return json(res, 404, { error: 'Event not found' });
+        const dateErr = validateDates(body.start_date, body.end_date);
+        if (dateErr) return json(res, 400, { error: dateErr });
+        if (body.name !== undefined) ev.name = String(body.name).trim();
+        if (body.slug !== undefined) ev.slug = slugify(body.slug);
+        if (body.description !== undefined) ev.description = String(body.description).trim();
+        if (body.banner_text !== undefined) ev.banner_text = String(body.banner_text).trim();
+        if (body.start_date !== undefined) ev.start_date = body.start_date || null;
+        if (body.end_date !== undefined) ev.end_date = body.end_date || null;
+        if (body.auto_activate !== undefined) ev.auto_activate = Boolean(body.auto_activate);
+        if (body.auto_deactivate !== undefined) ev.auto_deactivate = Boolean(body.auto_deactivate);
+        if (body.priority !== undefined) ev.priority = Number(body.priority) || 0;
+        ev.updated_at = now;
+        localStore.writeDb(db);
+        return json(res, 200, { event: ev });
+      }
+
+      if (req.method === 'DELETE') {
+        const id = body.id || (req.query && req.query.id);
+        if (!id) return json(res, 400, { error: 'Event id is required' });
+        db.events = db.events.filter((e) => e.id !== id);
+        db.banners = db.banners.filter((b) => b.event_id !== id);
+        db.promotional_posts = db.promotional_posts.filter((p) => p.event_id !== id);
+        db.highlights = db.highlights.filter((h) => h.event_id !== id);
+        if (db.site_settings.active_event_id === id) db.site_settings.active_event_id = null;
+        localStore.writeDb(db);
+        return json(res, 200, { success: true });
+      }
+      return json(res, 405, { error: 'Method not allowed' });
+    }
     if (req.method === 'POST') {
       const body = await readJsonBody(req);
       const name = String(body.name || '').trim();

@@ -1,4 +1,6 @@
+const crypto = require('crypto');
 const { json, readJsonBody, sbRest, requireAdmin } = require('../_supabase');
+const localStore = require('../_local_store');
 
 const ALLOWED_TABLES = {
   banners: ['event_id', 'title', 'subtitle', 'image_url', 'button_text', 'button_url', 'is_enabled', 'display_order'],
@@ -28,6 +30,42 @@ module.exports = async function handler(req, res) {
     const table = body.table || (req.query && req.query.table);
     if (!ALLOWED_TABLES[table]) {
       return json(res, 400, { error: 'Invalid item table. Must be banners, promotional_posts, or highlights.' });
+    }
+
+    if (auth.mode === 'local') {
+      const db = localStore.readDb();
+      const now = new Date().toISOString();
+      if (req.method === 'POST') {
+        const payload = sanitizePayload(table, body);
+        if (!payload.event_id) return json(res, 400, { error: 'event_id is required' });
+        if (!payload.image_url) return json(res, 400, { error: 'image_url is required' });
+        const item = { id: crypto.randomUUID(), ...payload, created_at: now, updated_at: now };
+        db[table].push(item);
+        localStore.writeDb(db);
+        return json(res, 201, { item });
+      }
+      if (req.method === 'PATCH') {
+        if (body.action === 'reorder' && Array.isArray(body.orders)) {
+          body.orders.forEach((entry) => {
+            const found = db[table].find((x) => x.id === entry.id);
+            if (found) { found.display_order = Number(entry.display_order) || 0; found.updated_at = now; }
+          });
+          localStore.writeDb(db);
+          return json(res, 200, { success: true });
+        }
+        const found = db[table].find((x) => x.id === body.id);
+        if (!found) return json(res, 404, { error: 'Item not found' });
+        Object.assign(found, sanitizePayload(table, body), { updated_at: now });
+        localStore.writeDb(db);
+        return json(res, 200, { item: found });
+      }
+      if (req.method === 'DELETE') {
+        const id = body.id || (req.query && req.query.id);
+        db[table] = db[table].filter((x) => x.id !== id);
+        localStore.writeDb(db);
+        return json(res, 200, { success: true });
+      }
+      return json(res, 405, { error: 'Method not allowed' });
     }
 
     if (req.method === 'POST') {

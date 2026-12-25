@@ -210,7 +210,16 @@
     realtimeStarted = true;
     try {
       const cfg = await fetch('/api/public-config', { cache: 'no-store' }).then((r) => r.json());
-      if (!cfg || !cfg.configured || !cfg.supabaseUrl || !cfg.supabaseAnonKey) return;
+      if (typeof BroadcastChannel !== 'undefined') {
+        const bc = new BroadcastChannel('zeeesite-seasonal');
+        bc.onmessage = () => fetchAndApply();
+      }
+      if (!cfg || !cfg.configured || !cfg.supabaseUrl || !cfg.supabaseAnonKey) {
+        setInterval(() => {
+          if (document.visibilityState === 'visible') fetchAndApply();
+        }, 2500);
+        return;
+      }
 
       await new Promise((resolve, reject) => {
         if (window.supabase && window.supabase.createClient) return resolve();
