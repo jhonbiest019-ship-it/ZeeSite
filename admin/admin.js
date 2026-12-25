@@ -89,6 +89,24 @@
     });
 
     $('#login-form').addEventListener('submit', handleLogin);
+    if ($('#quick-local-login-btn')) {
+      $('#quick-local-login-btn').addEventListener('click', handleQuickLocalLogin);
+    }
+    if ($('#toggle-password-btn')) {
+      $('#toggle-password-btn').addEventListener('click', () => {
+        const pwInput = $('#login-password');
+        const icon = $('#toggle-password-btn i');
+        const isHidden = pwInput.type === 'password';
+        pwInput.type = isHidden ? 'text' : 'password';
+        icon.className = isHidden ? 'fas fa-eye-slash' : 'fas fa-eye';
+        $('#toggle-password-btn').setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+      });
+    }
+    [$('#login-email'), $('#login-password')].forEach((input) => {
+      if (input) {
+        input.addEventListener('input', () => $('#login-error').classList.add('hidden'));
+      }
+    });
     $('#logout-btn').addEventListener('click', handleLogout);
     $('#deactivate-all-btn').addEventListener('click', () => confirmSwitchEvent(null, false));
     $('#new-event-btn').addEventListener('click', () => openEventModal(null));
@@ -106,19 +124,80 @@
     state.mode = cfg.mode || (cfg.configured ? 'supabase' : 'local');
 
     if (state.mode === 'local') {
+      if (cfg.localQuickLogin && $('#quick-local-login-btn')) {
+        $('#quick-local-login-btn').classList.remove('hidden');
+      }
+      window.addEventListener('storage', async (ev) => {
+        if (ev.key !== 'zeeesite_local_admin_token') return;
+        if (ev.newValue) {
+          state.session = { access_token: ev.newValue };
+          await enterDashboard({ silentError: true });
+        } else {
+          state.session = null;
+          state.overview = null;
+          $('#admin-shell').classList.add('hidden');
+          $('#login-screen').classList.remove('hidden');
+        }
+      });
       const savedToken = localStorage.getItem('zeeesite_local_admin_token');
       if (savedToken) {
         state.session = { access_token: savedToken };
-        await enterDashboard();
+        await enterDashboard({ silentError: true });
       }
       return;
     }
 
     state.supabase = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+    state.supabase.auth.onAuthStateChange(async (event, session) => {
+      if (event === 'SIGNED_OUT' || !session) {
+        state.session = null;
+        state.overview = null;
+        $('#admin-shell').classList.add('hidden');
+        $('#login-screen').classList.remove('hidden');
+        return;
+      }
+      if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+        state.session = session;
+        if ($('#admin-shell').classList.contains('hidden')) {
+          await enterDashboard({ silentError: true });
+        }
+      }
+    });
     const { data } = await state.supabase.auth.getSession();
     if (data && data.session) {
       state.session = data.session;
+      await enterDashboard({ silentError: true });
+    }
+  }
+
+  function setLoginBusy(busy, labelHtml = '<i class="fas fa-lock"></i> Sign In to Admin') {
+    const btn = $('#login-btn');
+    const quickBtn = $('#quick-local-login-btn');
+    btn.disabled = busy;
+    btn.innerHTML = busy ? '<i class="fas fa-spinner fa-spin"></i> Signing in...' : labelHtml;
+    if (quickBtn) quickBtn.disabled = busy;
+  }
+
+  async function handleQuickLocalLogin() {
+    const errEl = $('#login-error');
+    errEl.classList.add('hidden');
+    setLoginBusy(true);
+    try {
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ quickLocal: true })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Quick login failed');
+      state.session = { access_token: data.access_token };
+      localStorage.setItem('zeeesite_local_admin_token', data.access_token);
       await enterDashboard();
+    } catch (err) {
+      errEl.textContent = err.message || 'Quick login failed';
+      errEl.classList.remove('hidden');
+    } finally {
+      setLoginBusy(false);
     }
   }
 
@@ -129,7 +208,7 @@
 
     const email = $('#login-email').value.trim();
     const password = $('#login-password').value;
-    $('#login-btn').disabled = true;
+    setLoginBusy(true);
     try {
       if (state.mode === 'local') {
         const res = await fetch('/api/admin/login', {
@@ -152,7 +231,7 @@
       errEl.textContent = err.message || 'Login failed';
       errEl.classList.remove('hidden');
     } finally {
-      $('#login-btn').disabled = false;
+      setLoginBusy(false);
     }
   }
 
@@ -165,7 +244,7 @@
     $('#login-screen').classList.remove('hidden');
   }
 
-  async function enterDashboard() {
+  async function enterDashboard({ silentError = false } = {}) {
     try {
       await loadOverview();
       $('#login-screen').classList.add('hidden');
@@ -176,9 +255,11 @@
       if (state.supabase) await state.supabase.auth.signOut();
       localStorage.removeItem('zeeesite_local_admin_token');
       state.session = null;
-      const errEl = $('#login-error');
-      errEl.textContent = err.message || 'Access denied';
-      errEl.classList.remove('hidden');
+      if (!silentError) {
+        const errEl = $('#login-error');
+        errEl.textContent = err.message || 'Access denied';
+        errEl.classList.remove('hidden');
+      }
     }
   }
 

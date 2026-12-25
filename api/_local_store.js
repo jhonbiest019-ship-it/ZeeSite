@@ -23,7 +23,7 @@ const MEDIA_DIR = WRITABLE_BASE === ROOT_DIR
   : path.join(WRITABLE_BASE, 'campaigns');
 
 const LOCAL_ADMIN_EMAIL = process.env.LOCAL_ADMIN_EMAIL || 'admin@zeeesite.com';
-const LOCAL_ADMIN_PASSWORD = process.env.LOCAL_ADMIN_PASSWORD || 'ZeeeAdmin@2026';
+const LOCAL_ADMIN_PASSWORD = process.env.LOCAL_ADMIN_PASSWORD || 'Zeeeadmin@2026';
 const TOKEN_SECRET = process.env.LOCAL_AUTH_SECRET || 'zeeesite-local-seasonal-secret-2026';
 
 const SEED_EVENTS = [
