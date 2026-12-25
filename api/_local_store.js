@@ -61,10 +61,29 @@ function ensureDb() {
 }
 
 function seedChristmasDefaults(db) {
-  const xmas = db.events.find((e) => e.slug === 'christmas');
-  if (!xmas) return false;
   const now = new Date().toISOString();
   let changed = false;
+
+  const bf = db.events.find((e) => e.slug === 'black-friday');
+  if (bf && !db.banners.some((b) => b.event_id === bf.id)) {
+    db.banners.push({
+      id: crypto.randomUUID(),
+      event_id: bf.id,
+      title: 'H-US Mart Black Friday.',
+      subtitle: 'Up to 50% Off Black Friday Deals across all departments',
+      image_url: '/wsimages/slider/slide1.webp',
+      button_text: 'Shop Black Friday',
+      button_url: '/products/black-friday',
+      is_enabled: true,
+      display_order: 0,
+      created_at: now,
+      updated_at: now
+    });
+    changed = true;
+  }
+
+  const xmas = db.events.find((e) => e.slug === 'christmas');
+  if (!xmas) return changed;
   if (!db.banners.some((b) => b.event_id === xmas.id)) {
     db.banners.push({
       id: crypto.randomUUID(),

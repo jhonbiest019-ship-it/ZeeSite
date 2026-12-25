@@ -44,6 +44,17 @@
     return html.includes('christmas') || html.includes('437206') || html.includes('437455');
   }
 
+  function isBlackFridayNode(node) {
+    const html = (node.outerHTML || '').toLowerCase();
+    return html.includes('black-friday') || html.includes('black friday');
+  }
+
+  function isDefaultAllowedNode(node, isChristmasActive, isBlackFridayActive) {
+    if (!isChristmasActive && isChristmasNode(node)) return false;
+    if (!isBlackFridayActive && isBlackFridayNode(node)) return false;
+    return true;
+  }
+
   function captureOriginalSnapshots() {
     const slider = document.querySelector('.bm-slick[data-slider="default"]');
     if (slider && snapshots.sliderSlidesHtml === null) {
@@ -87,9 +98,11 @@
     }
   }
 
-  function applyChristmasVisibility(isChristmasActive) {
+  function applySeasonalVisibility(isChristmasActive, isBlackFridayActive) {
     window.__isChristmasActive = isChristmasActive;
+    window.__isBlackFridayActive = isBlackFridayActive;
     document.documentElement.setAttribute('data-christmas-active', isChristmasActive ? 'true' : 'false');
+    document.documentElement.setAttribute('data-black-friday-active', isBlackFridayActive ? 'true' : 'false');
 
     // 1. Top Strip Ad ("H-US Mart Christmas Shop")
     const topStripLink = document.querySelector('a[href="/products/christmas"]');
@@ -110,7 +123,13 @@
       promoLink.closest('li.nav-item').style.display = isChristmasActive ? '' : 'none';
     }
 
-    // 4. New Arrivals Carousel Christmas Products
+    // 4. Promotions Menu Tag ("Black Friday Deals")
+    const bfPromoLink = document.querySelector('a.bm-menu-link[data-promo="Black Friday"]');
+    if (bfPromoLink && bfPromoLink.closest('li.nav-item')) {
+      bfPromoLink.closest('li.nav-item').style.display = isBlackFridayActive ? '' : 'none';
+    }
+
+    // 5. New Arrivals Carousel Christmas Products
     if (snapshots.newArrivalsSlidesHtml) {
       const targetSlides = isChristmasActive
         ? snapshots.newArrivalsSlidesHtml
@@ -172,10 +191,10 @@
       </a>`;
   }
 
-  function restoreDefaultWithoutChristmas() {
+  function restoreDefaultWithoutSeasonal() {
     if (snapshots.sliderSlidesHtml) {
-      const noXmasSlides = filterHtmlItems(snapshots.sliderSlidesHtml, (el) => !isChristmasNode(el));
-      updateSlickContainer('.bm-slick[data-slider="default"]', noXmasSlides, {
+      const cleanSlides = filterHtmlItems(snapshots.sliderSlidesHtml, (el) => isDefaultAllowedNode(el, false, false));
+      updateSlickContainer('.bm-slick[data-slider="default"]', cleanSlides, {
         dots: true,
         infinite: true,
         autoplay: true,
@@ -194,7 +213,7 @@
     }
     const listEl = document.querySelector('.bm-img-list');
     if (listEl && snapshots.highlightsHtml !== null) {
-      listEl.innerHTML = filterHtmlItems(snapshots.highlightsHtml, (el) => !isChristmasNode(el));
+      listEl.innerHTML = filterHtmlItems(snapshots.highlightsHtml, (el) => isDefaultAllowedNode(el, false, false));
     }
   }
 
@@ -202,6 +221,7 @@
     captureOriginalSnapshots();
 
     const isChristmasActive = Boolean(payload && payload.active && payload.event && payload.event.slug === 'christmas');
+    const isBlackFridayActive = Boolean(payload && payload.active && payload.event && payload.event.slug === 'black-friday');
     const sig = payload && payload.active && payload.event
       ? JSON.stringify({
           id: payload.event.id,
@@ -212,15 +232,15 @@
           p: (payload.promotional_posts || []).map((x) => [x.id, x.image_url, x.button_url, x.display_order]),
           h: (payload.highlights || []).map((x) => [x.id, x.image_url, x.button_url, x.display_order])
         })
-      : 'default-no-christmas';
+      : 'default-no-seasonal';
 
     if (sig === lastSignature) return;
     lastSignature = sig;
 
-    applyChristmasVisibility(isChristmasActive);
+    applySeasonalVisibility(isChristmasActive, isBlackFridayActive);
 
     if (!payload || !payload.active || !payload.event) {
-      restoreDefaultWithoutChristmas();
+      restoreDefaultWithoutSeasonal();
       return;
     }
 
@@ -234,9 +254,7 @@
         slidesToScroll: 1
       });
     } else if (snapshots.sliderSlidesHtml) {
-      const slidesHtml = isChristmasActive
-        ? snapshots.sliderSlidesHtml
-        : filterHtmlItems(snapshots.sliderSlidesHtml, (el) => !isChristmasNode(el));
+      const slidesHtml = filterHtmlItems(snapshots.sliderSlidesHtml, (el) => isDefaultAllowedNode(el, isChristmasActive, isBlackFridayActive));
       updateSlickContainer('.bm-slick[data-slider="default"]', slidesHtml, {
         dots: true,
         infinite: true,
