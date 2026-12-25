@@ -1080,6 +1080,7 @@ header.bm-navbar .container > .d-flex > div:has(> #main-company-logo) {
   header.bm-navbar #bm-navbar-modal-toggle {
     margin-right: 0 !important;
     order: 1 !important;
+    transform: translateX(-12px);
   }
 
   header.bm-navbar .container > .d-flex > div:has(> #main-company-logo) {
@@ -1087,6 +1088,7 @@ header.bm-navbar .container > .d-flex > div:has(> #main-company-logo) {
     margin-right: 28px !important;
     flex-shrink: 0;
     order: 2 !important;
+    transform: translateX(-12px);
   }
 
   header.bm-navbar form[action="/search"] {
@@ -1161,7 +1163,11 @@ header.bm-navbar a[href="/newsletter"].bm-navbar-btn {
 
 @media (min-width: 992px) {
   header.bm-navbar #bm-navbar-modal-toggle {
-    transform: translateX(-14px);
+    transform: translateX(-28px);
+  }
+
+  header.bm-navbar .container > .d-flex > div:has(> #main-company-logo) {
+    transform: translateX(-18px);
   }
 
   header.bm-navbar a[href="/track-order"].bm-navbar-btn,
@@ -1172,7 +1178,11 @@ header.bm-navbar a[href="/newsletter"].bm-navbar-btn {
 
 @media (min-width: 1200px) {
   header.bm-navbar #bm-navbar-modal-toggle {
-    transform: translateX(-20px);
+    transform: translateX(-38px);
+  }
+
+  header.bm-navbar .container > .d-flex > div:has(> #main-company-logo) {
+    transform: translateX(-24px);
   }
 
   header.bm-navbar a[href="/track-order"].bm-navbar-btn,
