@@ -6,6 +6,9 @@
     supabase: null,
     session: null,
     overview: null,
+    lastOverviewSig: null,
+    realtimeTimer: null,
+    switchingEvent: false,
     media: [],
     section: 'overview',
     bc: typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('zeeesite-seasonal') : null
@@ -250,6 +253,7 @@
       $('#login-screen').classList.add('hidden');
       $('#admin-shell').classList.remove('hidden');
       $('#admin-email-label').textContent = state.overview.admin.email || 'Admin';
+      startAdminRealtime();
       await loadMedia();
     } catch (err) {
       if (state.supabase) await state.supabase.auth.signOut();
@@ -263,10 +267,47 @@
     }
   }
 
-  async function loadOverview() {
-    state.overview = await apiFetch('/api/admin/overview');
-    if (state.bc) state.bc.postMessage({ type: 'refresh', ts: Date.now() });
-    renderAll();
+  function startAdminRealtime() {
+    if (state.realtimeTimer) return;
+    if (state.bc) {
+      state.bc.onmessage = (ev) => {
+        if (ev && ev.data && ev.data.source !== 'admin-self' && state.session) {
+          loadOverview({ notify: false });
+        }
+      };
+    }
+    window.addEventListener('focus', () => {
+      if (state.session) loadOverview({ notify: false });
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && state.session) loadOverview({ notify: false });
+    });
+    state.realtimeTimer = setInterval(() => {
+      const modalOpen = !$('#admin-modal').classList.contains('hidden');
+      if (state.session && document.visibilityState === 'visible' && !modalOpen && !state.switchingEvent) {
+        loadOverview({ notify: false }).catch(() => {});
+      }
+    }, 3000);
+  }
+
+  async function loadOverview({ notify = true } = {}) {
+    const data = await apiFetch('/api/admin/overview');
+    const sig = JSON.stringify({
+      s: data.settings,
+      e: data.events,
+      b: data.banners,
+      p: data.promotional_posts,
+      h: data.highlights
+    });
+    state.overview = data;
+    if (notify) {
+      if (state.bc) state.bc.postMessage({ type: 'refresh', source: 'admin-self', ts: Date.now() });
+      try { localStorage.setItem('zeeesite_seasonal_ping', String(Date.now())); } catch {}
+    }
+    if (sig !== state.lastOverviewSig) {
+      state.lastOverviewSig = sig;
+      renderAll();
+    }
   }
 
   async function loadMedia() {
@@ -344,21 +385,19 @@
 
     $('#quick-switch-grid').innerHTML = ov.events.map((ev) => {
       const count = getEventContentCount(ev.id);
-      const hasContent = count > 0;
       return `
       <div class="switch-card ${ev.is_active ? 'is-active' : ''}">
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
             <h4>${esc(ev.name)}</h4>
-            <span class="badge ${ev.is_active ? 'badge-on' : 'badge-off'}">${ev.is_active ? 'ON' : (hasContent ? 'OFF' : 'NO CONTENT')}</span>
+            <span class="badge ${ev.is_active ? 'badge-on' : 'badge-off'}">${ev.is_active ? 'ON' : 'OFF'}</span>
           </div>
           <p class="muted" style="font-size:0.8rem;margin:6px 0 0;">${esc(ev.description || 'Seasonal campaign')}</p>
+          <p class="muted" style="font-size:0.72rem;margin:4px 0 0;">${count} enabled item${count === 1 ? '' : 's'}</p>
         </div>
         ${ev.is_active
           ? `<button class="btn btn-danger btn-sm" onclick="window.__admin.switchEvent('${esc(ev.id)}', false)">Turn OFF</button>`
-          : (hasContent
-              ? `<button class="btn btn-primary btn-sm" onclick="window.__admin.switchEvent('${esc(ev.id)}', true)">Turn ON</button>`
-              : `<button class="btn btn-outline btn-sm" disabled title="Add at least 1 banner, post, or highlight first">Unavailable (Add Content)</button>`)
+          : `<button class="btn btn-primary btn-sm" onclick="window.__admin.switchEvent('${esc(ev.id)}', true)">Turn ON</button>`
         }
       </div>`;
     }).join('');
@@ -368,7 +407,6 @@
     const events = state.overview.events || [];
     $('#events-tbody').innerHTML = events.map((ev) => {
       const count = getEventContentCount(ev.id);
-      const hasContent = count > 0;
       return `
       <tr>
         <td><strong>${esc(ev.name)}</strong></td>
@@ -376,15 +414,13 @@
         <td>${ev.start_date ? new Date(ev.start_date).toLocaleDateString() : '—'} to ${ev.end_date ? new Date(ev.end_date).toLocaleDateString() : '—'}</td>
         <td>
           <span class="badge ${ev.is_active ? 'badge-on' : 'badge-off'}">${ev.is_active ? 'ACTIVE' : 'INACTIVE'}</span>
-          ${!hasContent ? '<span class="badge badge-off" style="margin-left:6px;">No Content</span>' : ''}
+          <span class="badge badge-off" style="margin-left:6px;">${count} item${count === 1 ? '' : 's'}</span>
         </td>
         <td>
           <div class="toolbar">
             ${ev.is_active
               ? `<button class="btn btn-danger btn-sm" onclick="window.__admin.switchEvent('${esc(ev.id)}', false)">Turn OFF</button>`
-              : (hasContent
-                  ? `<button class="btn btn-success btn-sm" onclick="window.__admin.switchEvent('${esc(ev.id)}', true)">Turn ON</button>`
-                  : `<button class="btn btn-outline btn-sm" disabled title="Add a banner, post, or highlight first">Turn ON</button>`)}
+              : `<button class="btn btn-success btn-sm" onclick="window.__admin.switchEvent('${esc(ev.id)}', true)">Turn ON</button>`}
             <button class="btn btn-outline btn-sm" onclick="window.__admin.editEvent('${esc(ev.id)}')">Edit</button>
             <button class="btn btn-danger btn-sm" onclick="window.__admin.deleteEvent('${esc(ev.id)}')"><i class="fas fa-trash"></i></button>
           </div>
@@ -539,11 +575,13 @@
   }
 
   async function confirmSwitchEvent(targetId, turnOn = true) {
+    if (state.switchingEvent) return;
     const ev = targetId ? state.overview.events.find((e) => e.id === targetId) : null;
     if (!targetId) {
       if (!window.confirm('Turn OFF all active seasonal events and restore the original default website?')) return;
     }
 
+    state.switchingEvent = true;
     try {
       await apiFetch('/api/admin/events', {
         method: 'PATCH',
@@ -553,6 +591,8 @@
       await loadOverview();
     } catch (err) {
       toast(err.message);
+    } finally {
+      state.switchingEvent = false;
     }
   }
 

@@ -103,11 +103,21 @@
 
     const $ = window.jQuery;
     if ($ && $.fn && $.fn.slick && $(el).hasClass('slick-initialized')) {
-      const opts = Object.assign({}, $(el).slick('getSlick').options || defaultOpts);
-      delete opts.initialSlide;
-      $(el).slick('unslick');
+      try {
+        $(el).slick('unslick');
+      } catch (e) {
+        console.warn('[seasonal-sync] unslick warning:', e);
+      }
       el.innerHTML = html;
-      $(el).slick(opts);
+      try {
+        const slideCount = el.querySelectorAll('.bm-slick-item').length;
+        const opts = Object.assign({}, defaultOpts || {}, {
+          infinite: slideCount > (defaultOpts && defaultOpts.slidesToShow ? defaultOpts.slidesToShow : 1)
+        });
+        $(el).slick(opts);
+      } catch (e) {
+        console.warn('[seasonal-sync] re-slick warning:', e);
+      }
     } else {
       el.innerHTML = html;
     }
@@ -278,6 +288,7 @@
 
     if (!isActive) {
       restoreDefaultWithoutSeasonal();
+      window.dispatchEvent(new CustomEvent('bm-seasonal-updated', { detail: { isChristmasActive: false, payload } }));
       return;
     }
 
@@ -347,30 +358,42 @@
 
   async function fetchAndApply() {
     try {
-      const resp = await fetch('/api/public/active-campaign', { cache: 'no-store' });
+      const resp = await fetch(`/api/public/active-campaign?_t=${Date.now()}`, { cache: 'no-store' });
       if (!resp.ok) return;
       const data = await resp.json();
       applyCampaign(data);
-    } catch {
-      // Keep current state on network errors
+    } catch (err) {
+      console.warn('[seasonal-sync] fetchAndApply error:', err);
     }
   }
 
   async function startRealtime() {
     if (realtimeStarted) return;
     realtimeStarted = true;
+
+    if (typeof BroadcastChannel !== 'undefined') {
+      const bc = new BroadcastChannel('zeeesite-seasonal');
+      bc.onmessage = () => fetchAndApply();
+    }
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'zeeesite_seasonal_ping') fetchAndApply();
+    });
+
+    let pollMs = 1500;
+    let pollTimer = setInterval(() => {
+      if (document.visibilityState === 'visible') fetchAndApply();
+    }, pollMs);
+
     try {
-      const cfg = await fetch('/api/public-config', { cache: 'no-store' }).then((r) => r.json());
-      if (typeof BroadcastChannel !== 'undefined') {
-        const bc = new BroadcastChannel('zeeesite-seasonal');
-        bc.onmessage = () => fetchAndApply();
-      }
+      const cfg = await fetch(`/api/public-config?_t=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json());
       if (!cfg || !cfg.configured || !cfg.supabaseUrl || !cfg.supabaseAnonKey) {
-        setInterval(() => {
-          if (document.visibilityState === 'visible') fetchAndApply();
-        }, 2000);
         return;
       }
+
+      clearInterval(pollTimer);
+      pollTimer = setInterval(() => {
+        if (document.visibilityState === 'visible') fetchAndApply();
+      }, 3500);
 
       await new Promise((resolve, reject) => {
         if (window.supabase && window.supabase.createClient) return resolve();
@@ -406,6 +429,7 @@
     captureOriginalSnapshots();
     fetchAndApply();
     startRealtime();
+    window.addEventListener('focus', fetchAndApply);
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') fetchAndApply();
     });

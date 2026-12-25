@@ -75,61 +75,145 @@ function ensureDb() {
   }
 }
 
-function seedChristmasDefaults(db) {
-  const now = new Date().toISOString();
-  let changed = false;
-
-  const bf = db.events.find((e) => e.slug === 'black-friday');
-  if (bf && !db.banners.some((b) => b.event_id === bf.id)) {
-    db.banners.push({
-      id: crypto.randomUUID(),
-      event_id: bf.id,
+const DEFAULT_CAMPAIGN_SEEDS = {
+  'black-friday': {
+    banner: {
       title: 'H-US Mart Black Friday.',
       subtitle: 'Up to 50% Off Black Friday Deals across all departments',
       image_url: '/wsimages/slider/slide1.webp',
       button_text: 'Shop Black Friday',
       button_url: '/products/black-friday',
-      is_enabled: true,
-      display_order: 0,
-      created_at: now,
-      updated_at: now
-    });
-    changed = true;
-  }
-
-  const xmas = db.events.find((e) => e.slug === 'christmas');
-  if (!xmas) return changed;
-  if (!db.banners.some((b) => b.event_id === xmas.id)) {
-    db.banners.push({
-      id: crypto.randomUUID(),
-      event_id: xmas.id,
+      placement: 'hero_slider'
+    }
+  },
+  christmas: {
+    banner: {
       title: 'H-US Mart Christmas Shop Now Open.',
       subtitle: 'Festive gifts, decorations, toys & seasonal essentials',
       image_url: '/wsimages/slider/slide2.webp',
       button_text: 'Shop Christmas',
       button_url: '/products/christmas',
-      is_enabled: true,
-      display_order: 0,
-      created_at: now,
-      updated_at: now
-    });
-    changed = true;
-  }
-  if (!db.highlights.some((h) => h.event_id === xmas.id)) {
-    db.highlights.push({
-      id: crypto.randomUUID(),
-      event_id: xmas.id,
+      placement: 'hero_slider'
+    },
+    highlight: {
       title: 'Save on Lynx and Dove Gifts at H-US Mart.',
       description: 'Christmas Gifts & Festive Sets',
       image_url: '/wsimages/banners/8.webp',
-      button_url: '/products/christmas-gifts',
-      is_enabled: true,
-      display_order: 0,
-      created_at: now,
-      updated_at: now
-    });
-    changed = true;
+      button_url: '/products/christmas-gifts'
+    }
+  },
+  'new-year': {
+    banner: {
+      title: 'H-US Mart New Year Refresh.',
+      subtitle: 'Home organization, fitness & January clearance savings',
+      image_url: '/wsimages/slider/slide3.webp',
+      button_text: 'Shop New Year',
+      button_url: '/products/new-year',
+      placement: 'hero_slider'
+    }
+  },
+  'valentines-day': {
+    banner: {
+      title: "Valentine's Day Gifts & Specials.",
+      subtitle: 'Fragrances, chocolates & romantic homeware',
+      image_url: '/wsimages/banners/2.webp',
+      button_text: "Shop Valentine's",
+      button_url: '/products/valentines-day',
+      placement: 'hero_slider'
+    }
+  },
+  easter: {
+    banner: {
+      title: 'Easter Treats & Spring Sale.',
+      subtitle: 'Family games, spring garden & seasonal decor',
+      image_url: '/wsimages/banners/3.webp',
+      button_text: 'Shop Easter',
+      button_url: '/products/easter',
+      placement: 'hero_slider'
+    }
+  },
+  'summer-sale': {
+    banner: {
+      title: 'H-US Mart Summer Sale.',
+      subtitle: 'Outdoor living, garden furniture, BBQ & travel deals',
+      image_url: '/wsimages/banners/4.webp',
+      button_text: 'Shop Summer Sale',
+      button_url: '/products/summer-sale',
+      placement: 'hero_slider'
+    }
+  },
+  halloween: {
+    banner: {
+      title: 'Halloween Spooky Deals.',
+      subtitle: 'Costumes, spooky decor, party supplies & candy',
+      image_url: '/wsimages/banners/5.webp',
+      button_text: 'Shop Halloween',
+      button_url: '/products/halloween',
+      placement: 'hero_slider'
+    }
+  },
+  'cyber-monday': {
+    banner: {
+      title: 'Cyber Monday Tech & Home.',
+      subtitle: 'Online tech, small appliances & electronics savings',
+      image_url: '/wsimages/banners/6.webp',
+      button_text: 'Shop Cyber Monday',
+      button_url: '/products/cyber-monday',
+      placement: 'hero_slider'
+    }
+  },
+  'independence-day': {
+    banner: {
+      title: '4th of July Summer Specials.',
+      subtitle: 'Outdoor entertaining, patriotic decor & BBQ deals',
+      image_url: '/wsimages/banners/7.webp',
+      button_text: 'Shop 4th of July',
+      button_url: '/products/independence-day',
+      placement: 'hero_slider'
+    }
   }
+};
+
+function seedChristmasDefaults(db) {
+  const now = new Date().toISOString();
+  let changed = false;
+
+  for (const [slug, seed] of Object.entries(DEFAULT_CAMPAIGN_SEEDS)) {
+    const ev = db.events.find((e) => e.slug === slug);
+    if (!ev) continue;
+
+    const hasAnyContent =
+      db.banners.some((b) => b.event_id === ev.id) ||
+      db.promotional_posts.some((p) => p.event_id === ev.id) ||
+      db.highlights.some((h) => h.event_id === ev.id);
+
+    if (!hasAnyContent && seed.banner) {
+      db.banners.push({
+        id: crypto.randomUUID(),
+        event_id: ev.id,
+        ...seed.banner,
+        is_enabled: true,
+        display_order: 0,
+        created_at: now,
+        updated_at: now
+      });
+      changed = true;
+    }
+
+    if (seed.highlight && !db.highlights.some((h) => h.event_id === ev.id)) {
+      db.highlights.push({
+        id: crypto.randomUUID(),
+        event_id: ev.id,
+        ...seed.highlight,
+        is_enabled: true,
+        display_order: 0,
+        created_at: now,
+        updated_at: now
+      });
+      changed = true;
+    }
+  }
+
   return changed;
 }
 

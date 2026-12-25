@@ -13,7 +13,7 @@
       "priority": 0,
       "is_active": false,
       "created_at": "2026-12-25T16:18:17.139Z",
-      "updated_at": "2026-12-25T17:16:02.526Z"
+      "updated_at": "2026-12-25T19:32:41.818Z"
     },
     {
       "id": "5de3433f-68aa-4e09-aa81-dc25329bb88c",
@@ -175,6 +175,104 @@
       "display_order": 0,
       "created_at": "2026-12-25T17:17:19.482Z",
       "updated_at": "2026-12-25T17:17:19.482Z"
+    },
+    {
+      "id": "fef0eb57-4a08-4cca-9825-23648ab357eb",
+      "event_id": "3de96cfd-e175-414e-9902-4e4cba86b282",
+      "title": "H-US Mart New Year Refresh.",
+      "subtitle": "Home organization, fitness & January clearance savings",
+      "image_url": "/wsimages/slider/slide3.webp",
+      "button_text": "Shop New Year",
+      "button_url": "/products/new-year",
+      "placement": "hero_slider",
+      "is_enabled": true,
+      "display_order": 0,
+      "created_at": "2026-12-25T19:28:06.054Z",
+      "updated_at": "2026-12-25T19:28:06.054Z"
+    },
+    {
+      "id": "b6e80844-d99d-440c-ba06-298b476d36dc",
+      "event_id": "08806347-344c-46e9-8d9e-ffa2f9dbc23d",
+      "title": "Valentine's Day Gifts & Specials.",
+      "subtitle": "Fragrances, chocolates & romantic homeware",
+      "image_url": "/wsimages/banners/2.webp",
+      "button_text": "Shop Valentine's",
+      "button_url": "/products/valentines-day",
+      "placement": "hero_slider",
+      "is_enabled": true,
+      "display_order": 0,
+      "created_at": "2026-12-25T19:28:06.054Z",
+      "updated_at": "2026-12-25T19:28:06.054Z"
+    },
+    {
+      "id": "b6e0b548-9fcf-47ef-ae1c-33770ff1be5a",
+      "event_id": "94e268ac-fd94-4f55-9f2e-11bba31b2417",
+      "title": "Easter Treats & Spring Sale.",
+      "subtitle": "Family games, spring garden & seasonal decor",
+      "image_url": "/wsimages/banners/3.webp",
+      "button_text": "Shop Easter",
+      "button_url": "/products/easter",
+      "placement": "hero_slider",
+      "is_enabled": true,
+      "display_order": 0,
+      "created_at": "2026-12-25T19:28:06.054Z",
+      "updated_at": "2026-12-25T19:28:06.054Z"
+    },
+    {
+      "id": "2c16bbf0-1bfd-403d-a746-0088f8bf095a",
+      "event_id": "7e5b92e4-cc2b-4170-862f-442f9bebf4ba",
+      "title": "H-US Mart Summer Sale.",
+      "subtitle": "Outdoor living, garden furniture, BBQ & travel deals",
+      "image_url": "/wsimages/banners/4.webp",
+      "button_text": "Shop Summer Sale",
+      "button_url": "/products/summer-sale",
+      "placement": "hero_slider",
+      "is_enabled": true,
+      "display_order": 0,
+      "created_at": "2026-12-25T19:28:06.054Z",
+      "updated_at": "2026-12-25T19:28:06.054Z"
+    },
+    {
+      "id": "ecedfea8-c440-4cb2-bc44-47fe30870528",
+      "event_id": "0205dda4-4241-4e45-8a69-047f49e0f0a8",
+      "title": "Halloween Spooky Deals.",
+      "subtitle": "Costumes, spooky decor, party supplies & candy",
+      "image_url": "/wsimages/banners/5.webp",
+      "button_text": "Shop Halloween",
+      "button_url": "/products/halloween",
+      "placement": "hero_slider",
+      "is_enabled": true,
+      "display_order": 0,
+      "created_at": "2026-12-25T19:28:06.054Z",
+      "updated_at": "2026-12-25T19:28:06.054Z"
+    },
+    {
+      "id": "306d90d1-4fef-4b47-a6ab-ddcf010e991b",
+      "event_id": "df1cbc3f-7d68-4299-aff9-18cf2f463fe1",
+      "title": "Cyber Monday Tech & Home.",
+      "subtitle": "Online tech, small appliances & electronics savings",
+      "image_url": "/wsimages/banners/6.webp",
+      "button_text": "Shop Cyber Monday",
+      "button_url": "/products/cyber-monday",
+      "placement": "hero_slider",
+      "is_enabled": true,
+      "display_order": 0,
+      "created_at": "2026-12-25T19:28:06.054Z",
+      "updated_at": "2026-12-25T19:28:06.054Z"
+    },
+    {
+      "id": "3d5075a0-6b4c-4350-938e-d0a31ecb9ab9",
+      "event_id": "2006dad6-d684-496a-b463-6715524d6ebb",
+      "title": "4th of July Summer Specials.",
+      "subtitle": "Outdoor entertaining, patriotic decor & BBQ deals",
+      "image_url": "/wsimages/banners/7.webp",
+      "button_text": "Shop 4th of July",
+      "button_url": "/products/independence-day",
+      "placement": "hero_slider",
+      "is_enabled": true,
+      "display_order": 0,
+      "created_at": "2026-12-25T19:28:06.054Z",
+      "updated_at": "2026-12-25T19:28:06.054Z"
     }
   ],
   "promotional_posts": [],
@@ -197,6 +295,6 @@
     "active_event_id": "5de3433f-68aa-4e09-aa81-dc25329bb88c",
     "scheduler_enabled": true,
     "timezone": "America/New_York",
-    "updated_at": "2026-12-25T17:17:55.816Z"
+    "updated_at": "2026-12-25T19:32:41.818Z"
   }
 }
