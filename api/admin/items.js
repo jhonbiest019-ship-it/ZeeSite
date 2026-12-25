@@ -3,8 +3,8 @@ const { json, readJsonBody, sbRest, requireAdmin } = require('../_supabase');
 const localStore = require('../_local_store');
 
 const ALLOWED_TABLES = {
-  banners: ['event_id', 'title', 'subtitle', 'image_url', 'button_text', 'button_url', 'is_enabled', 'display_order'],
-  promotional_posts: ['event_id', 'title', 'description', 'image_url', 'button_text', 'button_url', 'is_enabled', 'display_order'],
+  banners: ['event_id', 'title', 'subtitle', 'image_url', 'button_text', 'button_url', 'placement', 'is_enabled', 'display_order'],
+  promotional_posts: ['event_id', 'title', 'description', 'image_url', 'button_text', 'button_url', 'placement', 'is_enabled', 'display_order'],
   highlights: ['event_id', 'title', 'description', 'image_url', 'button_url', 'is_enabled', 'display_order']
 };
 

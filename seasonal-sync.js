@@ -2,6 +2,7 @@
   'use strict';
 
   const snapshots = {
+    topStripHtml: null,
     sliderSlidesHtml: null,
     gridsHtml: [],
     bannerText: null,
@@ -55,7 +56,21 @@
     return true;
   }
 
+  function getTopStripWrap() {
+    const header = document.querySelector('header.bm-navbar');
+    if (header && header.previousElementSibling && header.previousElementSibling.classList.contains('text-center')) {
+      return header.previousElementSibling;
+    }
+    const link = document.querySelector('a[href="/products/christmas"]');
+    return link ? link.closest('div.text-center') : null;
+  }
+
   function captureOriginalSnapshots() {
+    const topStripWrap = getTopStripWrap();
+    if (topStripWrap && snapshots.topStripHtml === null) {
+      snapshots.topStripHtml = topStripWrap.innerHTML;
+    }
+
     const slider = document.querySelector('.bm-slick[data-slider="default"]');
     if (slider && snapshots.sliderSlidesHtml === null) {
       snapshots.sliderSlidesHtml = extractCleanSlides(slider);
@@ -98,17 +113,30 @@
     }
   }
 
-  function applySeasonalVisibility(isChristmasActive, isBlackFridayActive) {
+  function applySeasonalVisibility(isChristmasActive, isBlackFridayActive, headerStripBanner) {
     window.__isChristmasActive = isChristmasActive;
     window.__isBlackFridayActive = isBlackFridayActive;
     document.documentElement.setAttribute('data-christmas-active', isChristmasActive ? 'true' : 'false');
     document.documentElement.setAttribute('data-black-friday-active', isBlackFridayActive ? 'true' : 'false');
 
-    // 1. Top Strip Ad ("H-US Mart Christmas Shop")
-    const topStripLink = document.querySelector('a[href="/products/christmas"]');
-    if (topStripLink) {
-      const topStripWrap = topStripLink.closest('div.text-center');
-      if (topStripWrap) topStripWrap.style.display = isChristmasActive ? '' : 'none';
+    // 1. Top Strip Ad (Header Top Strip above navbar)
+    const topStripWrap = getTopStripWrap();
+    if (topStripWrap) {
+      if (headerStripBanner) {
+        const alt = esc(headerStripBanner.title || 'Seasonal Offer');
+        const url = esc(headerStripBanner.button_url || '/');
+        const img = esc(headerStripBanner.image_url);
+        topStripWrap.innerHTML = `
+          <a class="d-block" href="${url}" target="_self">
+            <div class="container overflow-hidden bm-container-md">
+              <img alt="${alt}" class="rounded-0" height="46" src="${img}" style="max-height:46px;width:auto;max-width:100%;object-fit:contain;">
+            </div>
+          </a>`;
+        topStripWrap.style.display = '';
+      } else {
+        if (snapshots.topStripHtml !== null) topStripWrap.innerHTML = snapshots.topStripHtml;
+        topStripWrap.style.display = isChristmasActive ? '' : 'none';
+      }
     }
 
     // 2. Department Menu Tag ("Christmas & Seasonal")
@@ -228,8 +256,8 @@
           slug: payload.event.slug,
           u: payload.event.updated_at,
           bt: payload.event.banner_text,
-          b: (payload.banners || []).map((x) => [x.id, x.image_url, x.button_url, x.display_order]),
-          p: (payload.promotional_posts || []).map((x) => [x.id, x.image_url, x.button_url, x.display_order]),
+          b: (payload.banners || []).map((x) => [x.id, x.image_url, x.button_url, x.placement || 'hero_slider', x.display_order]),
+          p: (payload.promotional_posts || []).map((x) => [x.id, x.image_url, x.button_url, x.placement || 'promo_grid', x.display_order]),
           h: (payload.highlights || []).map((x) => [x.id, x.image_url, x.button_url, x.display_order])
         })
       : 'default-no-seasonal';
@@ -237,15 +265,19 @@
     if (sig === lastSignature) return;
     lastSignature = sig;
 
-    applySeasonalVisibility(isChristmasActive, isBlackFridayActive);
+    const allBanners = payload && payload.banners ? payload.banners : [];
+    const headerStripBanner = allBanners.find((b) => b.placement === 'header_strip') || null;
+    const heroSliderBanners = allBanners.filter((b) => b.placement !== 'header_strip');
+
+    applySeasonalVisibility(isChristmasActive, isBlackFridayActive, headerStripBanner);
 
     if (!payload || !payload.active || !payload.event) {
       restoreDefaultWithoutSeasonal();
       return;
     }
 
-    if (payload.banners && payload.banners.length > 0) {
-      updateSlickContainer('.bm-slick[data-slider="default"]', payload.banners.map(buildBannerSlideHtml).join(''), {
+    if (heroSliderBanners.length > 0) {
+      updateSlickContainer('.bm-slick[data-slider="default"]', heroSliderBanners.map(buildBannerSlideHtml).join(''), {
         dots: true,
         infinite: true,
         autoplay: true,
@@ -275,9 +307,15 @@
     const grids = document.querySelectorAll('.bm-img-grid.bm-img-grid-alt');
     if (payload.promotional_posts && payload.promotional_posts.length > 0 && grids.length > 0) {
       const posts = payload.promotional_posts;
+      const g1Explicit = posts.filter((p) => p.placement === 'promo_grid_1');
+      const g2Explicit = posts.filter((p) => p.placement === 'promo_grid_2');
+      const autoPosts = posts.filter((p) => !p.placement || p.placement === 'promo_grid');
+
       if (grids.length >= 2) {
-        grids[0].innerHTML = posts.slice(0, 2).map(buildPromoPostHtml).join('');
-        grids[1].innerHTML = posts.slice(2).map(buildPromoPostHtml).join('');
+        const g1 = g1Explicit.length ? g1Explicit : autoPosts.slice(0, 2);
+        const g2 = g2Explicit.length ? g2Explicit : autoPosts.slice(2);
+        grids[0].innerHTML = g1.length ? g1.map(buildPromoPostHtml).join('') : (snapshots.gridsHtml[0] || '');
+        grids[1].innerHTML = g2.length ? g2.map(buildPromoPostHtml).join('') : (snapshots.gridsHtml[1] || '');
       } else {
         grids[0].innerHTML = posts.map(buildPromoPostHtml).join('');
       }

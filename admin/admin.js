@@ -330,12 +330,20 @@
 
     $(containerId).innerHTML = list.map((item, idx) => {
       const ev = eventsById[item.event_id];
+      const placeMap = {
+        hero_slider: 'Hero Slider',
+        header_strip: 'Header Top Strip',
+        promo_grid: 'Auto 2x2 Grid',
+        promo_grid_1: 'Hero Grid Row 1',
+        promo_grid_2: 'Hero Grid Row 2'
+      };
+      const placeLabel = placeMap[item.placement] ? ` &bull; Place: <strong>${placeMap[item.placement]}</strong>` : '';
       return `
         <div class="item-row">
           <img class="item-thumb" src="${esc(item.image_url)}" alt="">
           <div class="item-meta">
             <h4>${esc(item.title || 'Untitled')} <span class="badge ${item.is_enabled ? 'badge-on' : 'badge-off'}">${item.is_enabled ? 'Enabled' : 'Disabled'}</span></h4>
-            <div class="muted">Event: <strong>${esc(ev ? ev.name : 'Unknown')}</strong> &bull; Order: ${item.display_order} &bull; URL: <code>${esc(item.button_url || '/')}</code></div>
+            <div class="muted">Event: <strong>${esc(ev ? ev.name : 'Unknown')}</strong>${placeLabel} &bull; Order: ${item.display_order} &bull; URL: <code>${esc(item.button_url || '/')}</code></div>
           </div>
           <div class="item-actions">
             <button class="btn btn-outline btn-sm" onclick="window.__admin.moveItem('${table}','${esc(item.id)}',-1)" ${idx === 0 ? 'disabled' : ''}><i class="fas fa-arrow-up"></i></button>
@@ -465,9 +473,37 @@
   function openItemModal(table, itemId) {
     const item = itemId ? state.overview[table].find((x) => x.id === itemId) : null;
     const events = state.overview.events || [];
-    const defaultEv = item ? item.event_id : (state.overview.activeEvent ? state.overview.activeEvent.id : (events[0] && events[0].id) || '');
+    const filterMap = {
+      banners: '#banner-event-filter',
+      promotional_posts: '#post-event-filter',
+      highlights: '#highlight-event-filter'
+    };
+    const selectedFilterEv = filterMap[table] && $(filterMap[table]) ? $(filterMap[table]).value : '';
+    const defaultEv = item
+      ? item.event_id
+      : (selectedFilterEv || (state.overview.activeEvent ? state.overview.activeEvent.id : (events[0] && events[0].id) || ''));
     const isBanner = table === 'banners';
     const isHighlight = table === 'highlights';
+    const currentPlacement = (item && item.placement) || (isBanner ? 'hero_slider' : 'promo_grid');
+
+    const placementFieldHtml = isBanner
+      ? `<div class="form-group">
+           <label>Placement (Where to show on Website)</label>
+           <select id="it-placement">
+             <option value="hero_slider" ${currentPlacement === 'hero_slider' ? 'selected' : ''}>Hero Slider (Main Page Banner)</option>
+             <option value="header_strip" ${currentPlacement === 'header_strip' ? 'selected' : ''}>Header Top Strip (Above Navbar)</option>
+           </select>
+         </div>`
+      : (!isHighlight
+        ? `<div class="form-group">
+             <label>Placement (Where to show on Hero Page)</label>
+             <select id="it-placement">
+               <option value="promo_grid" ${currentPlacement === 'promo_grid' ? 'selected' : ''}>Auto 2×2 Promotional Grids</option>
+               <option value="promo_grid_1" ${currentPlacement === 'promo_grid_1' ? 'selected' : ''}>Top 2×2 Grid (Row 1)</option>
+               <option value="promo_grid_2" ${currentPlacement === 'promo_grid_2' ? 'selected' : ''}>Middle 2×2 Grid (Row 2)</option>
+             </select>
+           </div>`
+        : '');
 
     openModal(item ? 'Edit Item' : 'Add Item', `
       <form id="item-modal-form">
@@ -478,6 +514,7 @@
           </select>
         </div>
         <div class="form-group"><label>Title / Heading</label><input id="it-title" value="${esc(item ? item.title : '')}"></div>
+        ${placementFieldHtml}
         ${isBanner
           ? `<div class="form-group"><label>Subtitle</label><input id="it-sub" value="${esc(item ? item.subtitle : '')}"></div>`
           : `<div class="form-group"><label>Description</label><textarea id="it-desc" rows="2">${esc(item ? item.description : '')}</textarea></div>`}
@@ -527,7 +564,10 @@
       };
       if (isBanner) payload.subtitle = $('#it-sub').value.trim();
       else payload.description = $('#it-desc').value.trim();
-      if (!isHighlight) payload.button_text = $('#it-btn-text').value.trim();
+      if (!isHighlight) {
+        payload.button_text = $('#it-btn-text').value.trim();
+        if ($('#it-placement')) payload.placement = $('#it-placement').value;
+      }
 
       try {
         await apiFetch('/api/admin/items', { method: item ? 'PATCH' : 'POST', body: JSON.stringify(payload) });
