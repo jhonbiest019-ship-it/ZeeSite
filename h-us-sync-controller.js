@@ -1674,8 +1674,8 @@
           title: 'Contact Our Business Team',
           html: `
             <p class="mb-2"><strong class="text-white">Hamnah Trading Inc.</strong><br>D/B/A H-US Mart</p>
-            <p class="mb-1"><strong class="text-white">Email:</strong> <a href="mailto:contact@hamnahtradinginc.com?subject=Supplier%20Partnership%20Inquiry" style="color:#fb923c;">contact@hamnahtradinginc.com</a></p>
-            <p class="mb-2"><strong class="text-white">Phone:</strong> <a href="tel:+19293733003" style="color:#fb923c;">+1 (929) 373-3003</a></p>
+            <p class="mb-1"><strong class="text-white">Email:</strong> <a href="mailto:contact@hamnahtradinginc.com?subject=Supplier%20Partnership%20Inquiry" style="color:#c5a059;">contact@hamnahtradinginc.com</a></p>
+            <p class="mb-2"><strong class="text-white">Phone:</strong> <a href="tel:+19293733003" style="color:#c5a059;">+1 (929) 373-3003</a></p>
             <p class="mb-0"><strong class="text-white">Suggested Email Subject:</strong> Supplier Partnership Inquiry | [Company Name]</p>
           `
         }
@@ -1804,7 +1804,7 @@
           title: 'General Career Inquiries',
           html: `
             <p class="mb-2">Individuals interested in potential future opportunities may submit their professional inquiries to our corporate contact email. Please include your name, relevant professional background, and area of interest.</p>
-            <p class="mb-1"><strong class="text-white">Email:</strong> <a href="mailto:contact@hamnahtradinginc.com?subject=Career%20Inquiry" style="color:#fb923c;">contact@hamnahtradinginc.com</a></p>
+            <p class="mb-1"><strong class="text-white">Email:</strong> <a href="mailto:contact@hamnahtradinginc.com?subject=Career%20Inquiry" style="color:#c5a059;">contact@hamnahtradinginc.com</a></p>
             <p class="mb-2"><strong class="text-white">Subject Line:</strong> Career Inquiry &ndash; [Your Area of Interest]</p>
             <p class="mb-0" style="color:#a1a1aa;font-size:0.78rem;">Submission of an inquiry does not guarantee an interview or employment offer.</p>
           `
@@ -1930,8 +1930,8 @@
           html: `
             <p class="mb-2">For information about our business development initiatives or potential commercial opportunities, please contact:</p>
             <p class="mb-2"><strong class="text-white">Hamnah Trading Inc.</strong><br>D/B/A H-US Mart</p>
-            <p class="mb-1"><strong class="text-white">Email:</strong> <a href="mailto:contact@hamnahtradinginc.com" style="color:#fb923c;">contact@hamnahtradinginc.com</a></p>
-            <p class="mb-0"><strong class="text-white">Phone:</strong> <a href="tel:+19293733003" style="color:#fb923c;">+1 (929) 373-3003</a></p>
+            <p class="mb-1"><strong class="text-white">Email:</strong> <a href="mailto:contact@hamnahtradinginc.com" style="color:#c5a059;">contact@hamnahtradinginc.com</a></p>
+            <p class="mb-0"><strong class="text-white">Phone:</strong> <a href="tel:+19293733003" style="color:#c5a059;">+1 (929) 373-3003</a></p>
           `
         }
       };

@@ -1399,3 +1399,28 @@ header.bm-navbar a[href="/newsletter"].bm-navbar-btn {
   border-radius: 10px;
   padding: 18px 20px;
 }
+
+/* ==========================================================================
+   GOLD COLOR FOR ALL EMAIL & PHONE LINKS
+   ========================================================================== */
+a[href^="mailto:"],
+a[href^="tel:"],
+footer.bm-footer .bm-footer-col ul li a[href^="mailto:"],
+footer.bm-footer .bm-footer-col ul li a[href^="tel:"],
+.bm-faq-answer a[href^="mailto:"],
+.bm-faq-answer a[href^="tel:"],
+#bm-order-modal a[href^="mailto:"],
+#bm-order-modal a[href^="tel:"] {
+  color: #c5a059 !important;
+}
+
+a[href^="mailto:"]:hover,
+a[href^="tel:"]:hover,
+footer.bm-footer .bm-footer-col ul li a[href^="mailto:"]:hover,
+footer.bm-footer .bm-footer-col ul li a[href^="tel:"]:hover,
+.bm-faq-answer a[href^="mailto:"]:hover,
+.bm-faq-answer a[href^="tel:"]:hover,
+#bm-order-modal a[href^="mailto:"]:hover,
+#bm-order-modal a[href^="tel:"]:hover {
+  color: #dfc896 !important;
+}
