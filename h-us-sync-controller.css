@@ -1410,7 +1410,9 @@ footer.bm-footer .bm-footer-col ul li a[href^="tel:"],
 .bm-faq-answer a[href^="mailto:"],
 .bm-faq-answer a[href^="tel:"],
 #bm-order-modal a[href^="mailto:"],
-#bm-order-modal a[href^="tel:"] {
+#bm-order-modal a[href^="tel:"],
+#bm-dedicated-page a[href^="mailto:"],
+#bm-dedicated-page a[href^="tel:"] {
   color: #c5a059 !important;
 }
 
@@ -1421,6 +1423,8 @@ footer.bm-footer .bm-footer-col ul li a[href^="tel:"]:hover,
 .bm-faq-answer a[href^="mailto:"]:hover,
 .bm-faq-answer a[href^="tel:"]:hover,
 #bm-order-modal a[href^="mailto:"]:hover,
-#bm-order-modal a[href^="tel:"]:hover {
+#bm-order-modal a[href^="tel:"]:hover,
+#bm-dedicated-page a[href^="mailto:"]:hover,
+#bm-dedicated-page a[href^="tel:"]:hover {
   color: #dfc896 !important;
 }
