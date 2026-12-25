@@ -58,10 +58,10 @@
         <button class="nav-item" data-section="active"><i class="fas fa-bolt"></i> Active Campaign</button>
         <button class="nav-item" data-section="banners"><i class="fas fa-images"></i> Banner Manager</button>
         <button class="nav-item" data-section="posts"><i class="fas fa-th-large"></i> Promotional Posts</button>
-        <button class="nav-item" data-section="highlights"><i class="fas fa-star"></i> Highlights Manager</button>
+        <button class="nav-item hidden" data-section="highlights"><i class="fas fa-star"></i> Highlights Manager</button>
         <button class="nav-item" data-section="media"><i class="fas fa-photo-video"></i> Media Library</button>
-        <button class="nav-item" data-section="scheduler"><i class="fas fa-clock"></i> Event Scheduler</button>
-        <button class="nav-item" data-section="settings"><i class="fas fa-cog"></i> Settings</button>
+        <button class="nav-item hidden" data-section="scheduler"><i class="fas fa-clock"></i> Event Scheduler</button>
+        <button class="nav-item hidden" data-section="settings"><i class="fas fa-cog"></i> Settings</button>
       </nav>
 
       <div class="sidebar-footer">
@@ -175,12 +175,19 @@
       <section id="sec-media" class="section">
         <div class="card">
           <div class="card-header">
-            <h3>Media Library (Supabase Storage)</h3>
-            <label class="btn btn-primary upload-label">
-              <i class="fas fa-cloud-upload-alt"></i> Upload Image
-              <input type="file" id="media-upload-input" accept="image/*" hidden>
-            </label>
+            <h3>Media Library — Website Gallery</h3>
+            <div class="toolbar">
+              <select id="media-filter" class="select-sm">
+                <option value="all">All Images</option>
+                <option value="product">Product Images</option>
+                <option value="banner">Banners</option>
+                <option value="poster">Posters</option>
+                <option value="uploaded">Uploaded</option>
+              </select>
+              <button class="btn btn-primary" id="open-media-upload-btn"><i class="fas fa-cloud-upload-alt"></i> Upload Image</button>
+            </div>
           </div>
+          <p class="muted">All images available on the website and newly uploaded images. Click <strong>Configure</strong> on any image to set its name, type (Product / Banner / Poster), and Active/Deactive status.</p>
           <div id="media-grid" class="media-grid"></div>
         </div>
       </section>

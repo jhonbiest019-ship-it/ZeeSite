@@ -1,8 +1,45 @@
+const fs = require('fs');
+const path = require('path');
 const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, json, readJsonBody, requireAdmin } = require('../_supabase');
 const localStore = require('../_local_store');
 
 const BUCKET = 'campaign-media';
 const ALLOWED_MIME = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml']);
+const IMAGE_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.svg']);
+
+function scanWebsiteImages() {
+  const wsDir = path.resolve(__dirname, '..', '..', 'wsimages');
+  const results = [];
+  if (!fs.existsSync(wsDir)) return results;
+
+  function walk(dir, relPrefix) {
+    const entries = fs.readdirSync(dir, { withFileTypes: true });
+    for (const ent of entries) {
+      if (ent.name.startsWith('.')) continue;
+      const full = path.join(dir, ent.name);
+      const rel = relPrefix ? `${relPrefix}/${ent.name}` : ent.name;
+      if (ent.isDirectory()) {
+        walk(full, rel);
+      } else if (IMAGE_EXTS.has(path.extname(ent.name).toLowerCase())) {
+        let category = 'poster';
+        if (rel.startsWith('products/')) category = 'product';
+        else if (rel.startsWith('slider/')) category = 'banner';
+        else if (rel.startsWith('banners/')) category = 'poster';
+        else if (rel.startsWith('campaigns/')) category = 'uploaded';
+
+        results.push({
+          name: ent.name,
+          id: rel,
+          category,
+          source: rel.startsWith('campaigns/') ? 'uploaded' : 'website',
+          url: `/wsimages/${rel.split('/').map(encodeURIComponent).join('/')}`
+        });
+      }
+    }
+  }
+  walk(wsDir, '');
+  return results;
+}
 
 module.exports = async function handler(req, res) {
   const auth = await requireAdmin(req, res);
@@ -10,7 +47,13 @@ module.exports = async function handler(req, res) {
 
   try {
     if (auth.mode === 'local') {
-      if (req.method === 'GET') return json(res, 200, { items: localStore.listMedia() });
+      if (req.method === 'GET') {
+        const siteImgs = scanWebsiteImages();
+        const uploaded = localStore.listMedia().map((m) => ({ ...m, category: 'uploaded', source: 'uploaded' }));
+        const seen = new Set(siteImgs.map((x) => x.url));
+        const merged = [...uploaded.filter((u) => !seen.has(u.url)), ...siteImgs];
+        return json(res, 200, { items: merged });
+      }
       if (req.method === 'POST') {
         const body = await readJsonBody(req);
         const ct = String(body.contentType || 'image/webp');
@@ -26,6 +69,7 @@ module.exports = async function handler(req, res) {
       }
       return json(res, 405, { error: 'Method not allowed' });
     }
+
     if (req.method === 'GET') {
       const resp = await fetch(`${SUPABASE_URL}/storage/v1/object/list/${BUCKET}`, {
         method: 'POST',
@@ -36,21 +80,20 @@ module.exports = async function handler(req, res) {
         },
         body: JSON.stringify({ prefix: '', limit: 200, offset: 0, sortBy: { column: 'created_at', order: 'desc' } })
       });
-      if (!resp.ok) {
-        const txt = await resp.text();
-        return json(res, resp.status, { error: txt || 'Failed to list media' });
-      }
-      const files = await resp.json();
-      const items = (Array.isArray(files) ? files : [])
+      const files = resp.ok ? await resp.json() : [];
+      const uploaded = (Array.isArray(files) ? files : [])
         .filter((f) => f.name && !f.name.endsWith('/'))
         .map((f) => ({
           name: f.name,
           id: f.id,
+          category: 'uploaded',
+          source: 'uploaded',
           created_at: f.created_at,
           size: f.metadata && f.metadata.size ? f.metadata.size : 0,
           url: `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${encodeURIComponent(f.name)}`
         }));
-      return json(res, 200, { items });
+      const siteImgs = scanWebsiteImages();
+      return json(res, 200, { items: [...uploaded, ...siteImgs] });
     }
 
     if (req.method === 'POST') {

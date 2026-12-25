@@ -98,7 +98,8 @@
     $('#banner-event-filter').addEventListener('change', renderBanners);
     $('#post-event-filter').addEventListener('change', renderPosts);
     $('#highlight-event-filter').addEventListener('change', renderHighlights);
-    $('#media-upload-input').addEventListener('change', handleMediaUpload);
+    if ($('#media-filter')) $('#media-filter').addEventListener('change', renderMedia);
+    if ($('#open-media-upload-btn')) $('#open-media-upload-btn').addEventListener('click', () => openMediaConfigModal(null));
     $('#settings-form').addEventListener('submit', handleSaveSettings);
 
     const cfg = await fetch('/api/public-config').then((r) => r.json()).catch(() => ({ mode: 'local', configured: false }));
@@ -388,22 +389,53 @@
 
   function renderMedia() {
     const grid = $('#media-grid');
-    if (!state.media.length) {
-      grid.innerHTML = '<p class="muted">No images uploaded to Supabase Storage yet.</p>';
+    const filter = $('#media-filter') ? $('#media-filter').value : 'all';
+    const banners = state.overview ? state.overview.banners : [];
+    const posts = state.overview ? state.overview.promotional_posts : [];
+
+    const items = (state.media || []).map((m) => {
+      const matchedBanner = banners.find((b) => b.image_url === m.url);
+      const matchedPost = posts.find((p) => p.image_url === m.url);
+      const assigned = matchedBanner || matchedPost;
+      const role = matchedBanner ? 'banner' : (matchedPost ? 'poster' : (m.category || 'product'));
+      return {
+        ...m,
+        role,
+        displayName: (assigned && assigned.title) || m.name,
+        isActive: assigned ? Boolean(assigned.is_enabled) : null
+      };
+    }).filter((m) => {
+      if (filter === 'all') return true;
+      if (filter === 'uploaded') return m.source === 'uploaded';
+      return m.role === filter;
+    });
+
+    if (!items.length) {
+      grid.innerHTML = '<p class="muted">No images found for this filter.</p>';
       return;
     }
-    grid.innerHTML = state.media.map((m) => `
+    grid.innerHTML = items.map((m) => {
+      const roleLabel = m.role === 'banner' ? 'Banner' : (m.role === 'poster' ? 'Poster' : (m.role === 'product' ? 'Product' : 'Image'));
+      const statusBadge = m.isActive === true
+        ? '<span class="badge badge-on">Active</span>'
+        : (m.isActive === false ? '<span class="badge badge-off">Deactive</span>' : '<span class="badge badge-off">Library</span>');
+      return `
       <div class="media-card">
-        <img src="${esc(m.url)}" alt="${esc(m.name)}">
+        <img src="${esc(m.url)}" alt="${esc(m.displayName)}" loading="lazy">
         <div class="media-card-body">
-          <div class="media-name" title="${esc(m.name)}">${esc(m.name)}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+            <span class="badge badge-off">${roleLabel}</span>
+            ${statusBadge}
+          </div>
+          <div class="media-name" title="${esc(m.displayName)}" style="color:var(--text);font-weight:600;">${esc(m.displayName)}</div>
           <div class="toolbar">
-            <button class="btn btn-outline btn-sm" onclick="window.__admin.copyUrl('${esc(m.url)}')">Copy URL</button>
-            <button class="btn btn-danger btn-sm" onclick="window.__admin.deleteMedia('${esc(m.name)}')"><i class="fas fa-trash"></i></button>
+            <button class="btn btn-primary btn-sm" onclick="window.__admin.configureMedia('${esc(m.url)}','${esc(m.displayName)}','${esc(m.role)}')">Configure</button>
+            <button class="btn btn-outline btn-sm" onclick="window.__admin.copyUrl('${esc(m.url)}')">URL</button>
+            ${m.source === 'uploaded' ? `<button class="btn btn-danger btn-sm" onclick="window.__admin.deleteMedia('${esc(m.name)}')"><i class="fas fa-trash"></i></button>` : ''}
           </div>
         </div>
-      </div>
-    `).join('');
+      </div>`;
+    }).join('');
   }
 
   function renderScheduler() {
@@ -606,18 +638,115 @@
     });
   }
 
-  async function handleMediaUpload(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    try {
-      await uploadImageFile(file);
-      toast('Uploaded to Media Library');
-      await loadMedia();
-    } catch (err) {
-      toast(err.message);
-    } finally {
-      e.target.value = '';
-    }
+  function openMediaConfigModal(preset) {
+    const events = state.overview ? state.overview.events : [];
+    const defaultEv = (state.overview && state.overview.activeEvent && state.overview.activeEvent.id) || (events[0] && events[0].id) || '';
+    const isUpload = !preset;
+    const initialRole = (preset && (preset.role === 'banner' || preset.role === 'poster' || preset.role === 'product')) ? preset.role : 'banner';
+
+    openModal(isUpload ? 'Upload Image to Media Library' : 'Configure Image', `
+      <form id="media-cfg-form">
+        ${isUpload ? `
+        <div class="form-group">
+          <label>Select Image File * (Images Only)</label>
+          <input type="file" id="mc-file" accept="image/*" required>
+        </div>` : `
+        <div style="text-align:center;margin-bottom:12px;">
+          <img src="${esc(preset.url)}" style="max-height:120px;border-radius:8px;max-width:100%;object-fit:contain;">
+        </div>`}
+        <div class="form-group">
+          <label>Image Name *</label>
+          <input id="mc-name" required value="${esc(preset ? preset.name : '')}" placeholder="e.g. Black Friday Hero Banner">
+        </div>
+        <div class="form-group">
+          <label>Image Type *</label>
+          <select id="mc-type">
+            <option value="banner" ${initialRole === 'banner' ? 'selected' : ''}>Banner</option>
+            <option value="poster" ${initialRole === 'poster' ? 'selected' : ''}>Poster (Promotional Post)</option>
+            <option value="product" ${initialRole === 'product' ? 'selected' : ''}>Product Image</option>
+          </select>
+        </div>
+        <div id="mc-campaign-fields">
+          <div class="form-group">
+            <label>Assign to Event</label>
+            <select id="mc-event">
+              ${events.map((e) => `<option value="${esc(e.id)}" ${e.id === defaultEv ? 'selected' : ''}>${esc(e.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Placement on Website</label>
+            <select id="mc-placement">
+              <option value="hero_slider">Hero Slider (Main Top Carousel)</option>
+              <option value="header_strip">Header Top Strip (Above Navbar)</option>
+              <option value="promo_grid_1">Hero Promo Grid — Top Row</option>
+              <option value="promo_grid_2">Hero Promo Grid — Middle Row</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Destination URL</label>
+            <input id="mc-url" value="/" placeholder="/products/deals">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Status *</label>
+          <select id="mc-status">
+            <option value="active">Active (Show when event is ON)</option>
+            <option value="deactive">Deactive (Keep Hidden)</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="mc-save-btn">Save</button>
+      </form>
+    `);
+
+    const toggleFields = () => {
+      const t = $('#mc-type').value;
+      $('#mc-campaign-fields').style.display = t === 'product' ? 'none' : 'block';
+    };
+    $('#mc-type').addEventListener('change', toggleFields);
+    toggleFields();
+
+    $('#media-cfg-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      $('#mc-save-btn').disabled = true;
+      try {
+        let imageUrl = preset ? preset.url : '';
+        if (isUpload) {
+          const file = $('#mc-file').files[0];
+          if (!file) throw new Error('Please select an image file');
+          imageUrl = await uploadImageFile(file);
+        }
+        const imgType = $('#mc-type').value;
+        const imgName = $('#mc-name').value.trim();
+        const isEnabled = $('#mc-status').value === 'active';
+
+        if (imgType === 'banner' || imgType === 'poster') {
+          const table = imgType === 'banner' ? 'banners' : 'promotional_posts';
+          await apiFetch('/api/admin/items', {
+            method: 'POST',
+            body: JSON.stringify({
+              table,
+              event_id: $('#mc-event').value,
+              title: imgName,
+              image_url: imageUrl,
+              placement: $('#mc-placement').value,
+              button_url: $('#mc-url').value.trim() || '/',
+              is_enabled: isEnabled,
+              display_order: 0
+            })
+          });
+          toast(`${imgType === 'banner' ? 'Banner' : 'Poster'} saved (${isEnabled ? 'Active' : 'Deactive'})!`);
+        } else {
+          toast('Product image saved to Media Library!');
+        }
+        closeModal();
+        await loadOverview();
+        await loadMedia();
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        $('#mc-save-btn').disabled = false;
+      }
+    });
   }
 
   async function handleSaveSettings(e) {
@@ -681,6 +810,7 @@
       navigator.clipboard.writeText(url);
       toast('Image URL copied');
     },
+    configureMedia: (url, name, role) => openMediaConfigModal({ url, name, role }),
     deleteMedia: async (name) => {
       if (!window.confirm(`Delete "${name}" from storage?`)) return;
       await apiFetch('/api/admin/media', { method: 'DELETE', body: JSON.stringify({ name }) });
