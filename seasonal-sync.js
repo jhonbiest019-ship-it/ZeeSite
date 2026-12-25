@@ -267,7 +267,9 @@
 
     const allBanners = payload && payload.banners ? payload.banners : [];
     const headerStripBanner = allBanners.find((b) => b.placement === 'header_strip') || null;
-    const heroSliderBanners = allBanners.filter((b) => b.placement !== 'header_strip');
+    const bannerGrid1 = allBanners.filter((b) => b.placement === 'promo_grid_1');
+    const bannerGrid2 = allBanners.filter((b) => b.placement === 'promo_grid_2');
+    const heroSliderBanners = allBanners.filter((b) => !b.placement || b.placement === 'hero_slider');
 
     applySeasonalVisibility(isChristmasActive, isBlackFridayActive, headerStripBanner);
 
@@ -305,10 +307,10 @@
     }
 
     const grids = document.querySelectorAll('.bm-img-grid.bm-img-grid-alt');
-    if (payload.promotional_posts && payload.promotional_posts.length > 0 && grids.length > 0) {
-      const posts = payload.promotional_posts;
-      const g1Explicit = posts.filter((p) => p.placement === 'promo_grid_1');
-      const g2Explicit = posts.filter((p) => p.placement === 'promo_grid_2');
+    const posts = (payload && payload.promotional_posts) ? payload.promotional_posts : [];
+    if ((posts.length > 0 || bannerGrid1.length > 0 || bannerGrid2.length > 0) && grids.length > 0) {
+      const g1Explicit = bannerGrid1.concat(posts.filter((p) => p.placement === 'promo_grid_1'));
+      const g2Explicit = bannerGrid2.concat(posts.filter((p) => p.placement === 'promo_grid_2'));
       const autoPosts = posts.filter((p) => !p.placement || p.placement === 'promo_grid');
 
       if (grids.length >= 2) {
@@ -317,7 +319,7 @@
         grids[0].innerHTML = g1.length ? g1.map(buildPromoPostHtml).join('') : (snapshots.gridsHtml[0] || '');
         grids[1].innerHTML = g2.length ? g2.map(buildPromoPostHtml).join('') : (snapshots.gridsHtml[1] || '');
       } else {
-        grids[0].innerHTML = posts.map(buildPromoPostHtml).join('');
+        grids[0].innerHTML = bannerGrid1.concat(bannerGrid2, posts).map(buildPromoPostHtml).join('');
       }
     } else {
       grids.forEach((g, idx) => {

@@ -331,11 +331,11 @@
     $(containerId).innerHTML = list.map((item, idx) => {
       const ev = eventsById[item.event_id];
       const placeMap = {
-        hero_slider: 'Hero Slider',
-        header_strip: 'Header Top Strip',
+        hero_slider: 'Hero Slider (Main Top Carousel)',
+        header_strip: 'Header Top Strip (Above Navbar)',
         promo_grid: 'Auto 2x2 Grid',
-        promo_grid_1: 'Hero Grid Row 1',
-        promo_grid_2: 'Hero Grid Row 2'
+        promo_grid_1: 'Hero Promo Grid — Top Row',
+        promo_grid_2: 'Hero Promo Grid — Middle Row'
       };
       const placeLabel = placeMap[item.placement] ? ` &bull; Place: <strong>${placeMap[item.placement]}</strong>` : '';
       return `
@@ -490,8 +490,10 @@
       ? `<div class="form-group">
            <label>Placement (Where to show on Website)</label>
            <select id="it-placement">
-             <option value="hero_slider" ${currentPlacement === 'hero_slider' ? 'selected' : ''}>Hero Slider (Main Page Banner)</option>
-             <option value="header_strip" ${currentPlacement === 'header_strip' ? 'selected' : ''}>Header Top Strip (Above Navbar)</option>
+             <option value="hero_slider" ${currentPlacement === 'hero_slider' ? 'selected' : ''}>1. Hero Slider (Main Top Carousel)</option>
+             <option value="header_strip" ${currentPlacement === 'header_strip' ? 'selected' : ''}>2. Header Top Strip (Above Navbar)</option>
+             <option value="promo_grid_1" ${currentPlacement === 'promo_grid_1' ? 'selected' : ''}>3. Hero Promo Grid — Top Row (Below Slider)</option>
+             <option value="promo_grid_2" ${currentPlacement === 'promo_grid_2' ? 'selected' : ''}>4. Hero Promo Grid — Middle Row (Below Banner Text)</option>
            </select>
          </div>`
       : (!isHighlight
