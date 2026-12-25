@@ -11,9 +11,9 @@
       "auto_activate": false,
       "auto_deactivate": false,
       "priority": 0,
-      "is_active": false,
+      "is_active": true,
       "created_at": "2026-12-25T16:18:17.139Z",
-      "updated_at": "2026-12-25T19:32:41.818Z"
+      "updated_at": "2026-12-25T19:55:47.828Z"
     },
     {
       "id": "5de3433f-68aa-4e09-aa81-dc25329bb88c",
@@ -28,7 +28,7 @@
       "priority": 0,
       "is_active": true,
       "created_at": "2026-12-25T16:18:17.139Z",
-      "updated_at": "2026-12-25T17:17:55.816Z"
+      "updated_at": "2026-12-25T19:56:01.081Z"
     },
     {
       "id": "3de96cfd-e175-414e-9902-4e4cba86b282",
@@ -177,7 +177,7 @@
       "updated_at": "2026-12-25T17:17:19.482Z"
     },
     {
-      "id": "fef0eb57-4a08-4cca-9825-23648ab357eb",
+      "id": "3877092b-6f2b-4da8-993b-6f64a080aea8",
       "event_id": "3de96cfd-e175-414e-9902-4e4cba86b282",
       "title": "H-US Mart New Year Refresh.",
       "subtitle": "Home organization, fitness & January clearance savings",
@@ -187,11 +187,11 @@
       "placement": "hero_slider",
       "is_enabled": true,
       "display_order": 0,
-      "created_at": "2026-12-25T19:28:06.054Z",
-      "updated_at": "2026-12-25T19:28:06.054Z"
+      "created_at": "2026-12-25T19:57:36.671Z",
+      "updated_at": "2026-12-25T19:57:36.671Z"
     },
     {
-      "id": "b6e80844-d99d-440c-ba06-298b476d36dc",
+      "id": "b4aafcb7-8a85-4736-a31c-b6ba9d1e6760",
       "event_id": "08806347-344c-46e9-8d9e-ffa2f9dbc23d",
       "title": "Valentine's Day Gifts & Specials.",
       "subtitle": "Fragrances, chocolates & romantic homeware",
@@ -201,11 +201,11 @@
       "placement": "hero_slider",
       "is_enabled": true,
       "display_order": 0,
-      "created_at": "2026-12-25T19:28:06.054Z",
-      "updated_at": "2026-12-25T19:28:06.054Z"
+      "created_at": "2026-12-25T19:57:36.671Z",
+      "updated_at": "2026-12-25T19:57:36.671Z"
     },
     {
-      "id": "b6e0b548-9fcf-47ef-ae1c-33770ff1be5a",
+      "id": "1cd7d019-0f20-4fa2-b9a5-a776a9cd51c3",
       "event_id": "94e268ac-fd94-4f55-9f2e-11bba31b2417",
       "title": "Easter Treats & Spring Sale.",
       "subtitle": "Family games, spring garden & seasonal decor",
@@ -215,11 +215,11 @@
       "placement": "hero_slider",
       "is_enabled": true,
       "display_order": 0,
-      "created_at": "2026-12-25T19:28:06.054Z",
-      "updated_at": "2026-12-25T19:28:06.054Z"
+      "created_at": "2026-12-25T19:57:36.671Z",
+      "updated_at": "2026-12-25T19:57:36.671Z"
     },
     {
-      "id": "2c16bbf0-1bfd-403d-a746-0088f8bf095a",
+      "id": "50517ece-7138-42cd-bbfc-1be6575ffd14",
       "event_id": "7e5b92e4-cc2b-4170-862f-442f9bebf4ba",
       "title": "H-US Mart Summer Sale.",
       "subtitle": "Outdoor living, garden furniture, BBQ & travel deals",
@@ -229,11 +229,11 @@
       "placement": "hero_slider",
       "is_enabled": true,
       "display_order": 0,
-      "created_at": "2026-12-25T19:28:06.054Z",
-      "updated_at": "2026-12-25T19:28:06.054Z"
+      "created_at": "2026-12-25T19:57:36.671Z",
+      "updated_at": "2026-12-25T19:57:36.671Z"
     },
     {
-      "id": "ecedfea8-c440-4cb2-bc44-47fe30870528",
+      "id": "c5d8c66a-5d2d-445c-87ae-1c5af6e9cf2a",
       "event_id": "0205dda4-4241-4e45-8a69-047f49e0f0a8",
       "title": "Halloween Spooky Deals.",
       "subtitle": "Costumes, spooky decor, party supplies & candy",
@@ -243,11 +243,11 @@
       "placement": "hero_slider",
       "is_enabled": true,
       "display_order": 0,
-      "created_at": "2026-12-25T19:28:06.054Z",
-      "updated_at": "2026-12-25T19:28:06.054Z"
+      "created_at": "2026-12-25T19:57:36.671Z",
+      "updated_at": "2026-12-25T19:57:36.671Z"
     },
     {
-      "id": "306d90d1-4fef-4b47-a6ab-ddcf010e991b",
+      "id": "f61d208f-e747-46d9-bafa-22d064eba7b5",
       "event_id": "df1cbc3f-7d68-4299-aff9-18cf2f463fe1",
       "title": "Cyber Monday Tech & Home.",
       "subtitle": "Online tech, small appliances & electronics savings",
@@ -257,11 +257,11 @@
       "placement": "hero_slider",
       "is_enabled": true,
       "display_order": 0,
-      "created_at": "2026-12-25T19:28:06.054Z",
-      "updated_at": "2026-12-25T19:28:06.054Z"
+      "created_at": "2026-12-25T19:57:36.671Z",
+      "updated_at": "2026-12-25T19:57:36.671Z"
     },
     {
-      "id": "3d5075a0-6b4c-4350-938e-d0a31ecb9ab9",
+      "id": "802d1952-27c2-4ae4-abff-a0ed8010f755",
       "event_id": "2006dad6-d684-496a-b463-6715524d6ebb",
       "title": "4th of July Summer Specials.",
       "subtitle": "Outdoor entertaining, patriotic decor & BBQ deals",
@@ -271,8 +271,8 @@
       "placement": "hero_slider",
       "is_enabled": true,
       "display_order": 0,
-      "created_at": "2026-12-25T19:28:06.054Z",
-      "updated_at": "2026-12-25T19:28:06.054Z"
+      "created_at": "2026-12-25T19:57:36.671Z",
+      "updated_at": "2026-12-25T19:57:36.671Z"
     }
   ],
   "promotional_posts": [],
@@ -292,9 +292,9 @@
   ],
   "site_settings": {
     "id": 1,
-    "active_event_id": "5de3433f-68aa-4e09-aa81-dc25329bb88c",
+    "active_event_id": "79824ecf-85a2-401b-be8d-630b84b0d49f",
     "scheduler_enabled": true,
     "timezone": "America/New_York",
-    "updated_at": "2026-12-25T19:32:41.818Z"
+    "updated_at": "2026-12-25T19:56:01.081Z"
   }
 }
