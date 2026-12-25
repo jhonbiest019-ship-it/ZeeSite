@@ -290,7 +290,7 @@
     }, 3000);
   }
 
-  async function loadOverview({ notify = true } = {}) {
+  async function loadOverview({ notify = true, forceRender = false } = {}) {
     const data = await apiFetch('/api/admin/overview');
     const sig = JSON.stringify({
       s: data.settings,
@@ -304,7 +304,7 @@
       if (state.bc) state.bc.postMessage({ type: 'refresh', source: 'admin-self', ts: Date.now() });
       try { localStorage.setItem('zeeesite_seasonal_ping', String(Date.now())); } catch {}
     }
-    if (sig !== state.lastOverviewSig) {
+    if (forceRender || sig !== state.lastOverviewSig) {
       state.lastOverviewSig = sig;
       renderAll();
     }
@@ -385,14 +385,17 @@
 
     $('#quick-switch-grid').innerHTML = ov.events.map((ev) => {
       const count = getEventContentCount(ev.id);
+      const isAvailable = count > 0;
       const badgeHtml = ev.is_active
         ? `<span class="badge badge-on"><span class="live-dot"></span>ON • LIVE</span>`
-        : (count > 0
+        : (isAvailable
             ? `<span class="badge badge-available">AVAILABLE</span>`
-            : `<span class="badge badge-off">OFF</span>`);
+            : `<span class="badge badge-unavailable">UNAVAILABLE</span>`);
       const statusText = ev.is_active
         ? `<span style="color:#86efac;font-weight:600;">Active on Website</span> &bull; ${count} item${count === 1 ? '' : 's'}`
-        : `${count} enabled item${count === 1 ? '' : 's'} &bull; ${count > 0 ? 'Ready' : 'Empty'}`;
+        : (isAvailable
+            ? `${count} enabled item${count === 1 ? '' : 's'} &bull; Ready`
+            : `No enabled content &bull; Add banner/post`);
       return `
       <div class="switch-card ${ev.is_active ? 'is-active' : ''}">
         <div>
@@ -404,8 +407,10 @@
           <p class="muted" style="font-size:0.74rem;margin:6px 0 0;">${statusText}</p>
         </div>
         ${ev.is_active
-          ? `<button class="btn btn-danger btn-sm" onclick="window.__admin.switchEvent('${esc(ev.id)}', false, this)">Turn OFF</button>`
-          : `<button class="btn btn-primary btn-sm" onclick="window.__admin.switchEvent('${esc(ev.id)}', true, this)">Turn ON</button>`
+          ? `<button class="btn btn-danger btn-sm" onclick="window.__admin.switchEvent('${esc(ev.id)}', false)">Turn OFF</button>`
+          : (isAvailable
+              ? `<button class="btn btn-primary btn-sm" onclick="window.__admin.switchEvent('${esc(ev.id)}', true)">Turn ON</button>`
+              : `<button class="btn btn-outline btn-sm" disabled title="Add at least 1 enabled banner, post, or highlight first">Unavailable</button>`)
         }
       </div>`;
     }).join('');
@@ -415,6 +420,7 @@
     const events = state.overview.events || [];
     $('#events-tbody').innerHTML = events.map((ev) => {
       const count = getEventContentCount(ev.id);
+      const isAvailable = count > 0;
       return `
       <tr>
         <td><strong>${esc(ev.name)}</strong></td>
@@ -423,14 +429,16 @@
         <td>
           ${ev.is_active
             ? '<span class="badge badge-on"><span class="live-dot"></span>ON • LIVE</span>'
-            : (count > 0 ? '<span class="badge badge-available">AVAILABLE</span>' : '<span class="badge badge-off">OFF</span>')}
+            : (isAvailable ? '<span class="badge badge-available">AVAILABLE</span>' : '<span class="badge badge-unavailable">UNAVAILABLE</span>')}
           <span class="badge badge-off" style="margin-left:6px;">${count} item${count === 1 ? '' : 's'}</span>
         </td>
         <td>
           <div class="toolbar">
             ${ev.is_active
-              ? `<button class="btn btn-danger btn-sm" onclick="window.__admin.switchEvent('${esc(ev.id)}', false, this)">Turn OFF</button>`
-              : `<button class="btn btn-success btn-sm" onclick="window.__admin.switchEvent('${esc(ev.id)}', true, this)">Turn ON</button>`}
+              ? `<button class="btn btn-danger btn-sm" onclick="window.__admin.switchEvent('${esc(ev.id)}', false)">Turn OFF</button>`
+              : (isAvailable
+                  ? `<button class="btn btn-success btn-sm" onclick="window.__admin.switchEvent('${esc(ev.id)}', true)">Turn ON</button>`
+                  : `<button class="btn btn-outline btn-sm" disabled title="Add at least 1 enabled banner, post, or highlight first">Unavailable</button>`)}
             <button class="btn btn-outline btn-sm" onclick="window.__admin.editEvent('${esc(ev.id)}')">Edit</button>
             <button class="btn btn-danger btn-sm" onclick="window.__admin.deleteEvent('${esc(ev.id)}')"><i class="fas fa-trash"></i></button>
           </div>
@@ -584,7 +592,7 @@
     if (s.timezone) $('#setting-timezone').value = s.timezone;
   }
 
-  async function confirmSwitchEvent(targetId, turnOn = true, btnEl = null) {
+  async function confirmSwitchEvent(targetId, turnOn = true) {
     if (state.switchingEvent) return;
     const ev = targetId ? state.overview.events.find((e) => e.id === targetId) : null;
     if (!targetId) {
@@ -592,24 +600,36 @@
     }
 
     state.switchingEvent = true;
-    const prevHtml = btnEl ? btnEl.innerHTML : '';
-    if (btnEl) {
-      btnEl.disabled = true;
-      btnEl.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${turnOn ? 'Turning ON...' : 'Turning OFF...'}`;
+    const prevStates = state.overview.events.map((e) => ({ id: e.id, is_active: e.is_active }));
+    const prevActiveEvents = state.overview.activeEvents;
+    const prevActiveEvent = state.overview.activeEvent;
+
+    // Optimistic instant UI update so ON/OFF switches smoothly at 0ms
+    if (!targetId) {
+      state.overview.events.forEach((e) => { e.is_active = false; });
+    } else if (ev) {
+      ev.is_active = Boolean(turnOn);
     }
+    state.overview.activeEvents = state.overview.events.filter((e) => e.is_active);
+    state.overview.activeEvent = state.overview.activeEvents[0] || null;
+    renderAll();
+
     try {
       await apiFetch('/api/admin/events', {
         method: 'PATCH',
         body: JSON.stringify({ action: ev && turnOn ? 'activate' : 'deactivate', id: targetId || null })
       });
       toast(ev ? (turnOn ? `"${ev.name}" is now ON & LIVE!` : `"${ev.name}" turned OFF.`) : 'All events turned OFF.');
-      await loadOverview();
+      await loadOverview({ notify: true, forceRender: true });
     } catch (err) {
+      prevStates.forEach((p) => {
+        const match = state.overview.events.find((e) => e.id === p.id);
+        if (match) match.is_active = p.is_active;
+      });
+      state.overview.activeEvents = prevActiveEvents;
+      state.overview.activeEvent = prevActiveEvent;
+      renderAll();
       toast(err.message);
-      if (btnEl) {
-        btnEl.disabled = false;
-        btnEl.innerHTML = prevHtml;
-      }
     } finally {
       state.switchingEvent = false;
     }
