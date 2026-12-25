@@ -290,6 +290,45 @@
     }, 3000);
   }
 
+  function buildLiveCampaignPayload(ov) {
+    if (!ov) return null;
+    const activeEvents = (ov.events || []).filter((e) => e.is_active);
+    if (activeEvents.length === 0) {
+      return {
+        mode: ov.mode || 'local',
+        active: false,
+        event: null,
+        events: [],
+        banners: [],
+        promotional_posts: [],
+        highlights: [],
+        updated_at: new Date().toISOString()
+      };
+    }
+    const activeIds = new Set(activeEvents.map((e) => e.id));
+    const sortFn = (a, b) => (a.display_order - b.display_order) || String(a.created_at).localeCompare(String(b.created_at));
+    return {
+      mode: ov.mode || 'local',
+      active: true,
+      event: activeEvents[0],
+      events: activeEvents,
+      banners: (ov.banners || []).filter((x) => activeIds.has(x.event_id) && x.is_enabled).sort(sortFn),
+      promotional_posts: (ov.promotional_posts || []).filter((x) => activeIds.has(x.event_id) && x.is_enabled).sort(sortFn),
+      highlights: (ov.highlights || []).filter((x) => activeIds.has(x.event_id) && x.is_enabled).sort(sortFn),
+      updated_at: new Date().toISOString()
+    };
+  }
+
+  function broadcastLiveCampaign(ov) {
+    const payload = buildLiveCampaignPayload(ov);
+    if (!payload) return;
+    if (state.bc) state.bc.postMessage({ type: 'refresh', source: 'admin-self', payload, ts: Date.now() });
+    try {
+      localStorage.setItem('zeeesite_live_campaign', JSON.stringify({ ts: Date.now(), payload }));
+      localStorage.setItem('zeeesite_seasonal_ping', String(Date.now()));
+    } catch {}
+  }
+
   async function loadOverview({ notify = true, forceRender = false } = {}) {
     const data = await apiFetch('/api/admin/overview');
     const sig = JSON.stringify({
@@ -301,8 +340,7 @@
     });
     state.overview = data;
     if (notify) {
-      if (state.bc) state.bc.postMessage({ type: 'refresh', source: 'admin-self', ts: Date.now() });
-      try { localStorage.setItem('zeeesite_seasonal_ping', String(Date.now())); } catch {}
+      broadcastLiveCampaign(data);
     }
     if (forceRender || sig !== state.lastOverviewSig) {
       state.lastOverviewSig = sig;
@@ -613,6 +651,7 @@
     state.overview.activeEvents = state.overview.events.filter((e) => e.is_active);
     state.overview.activeEvent = state.overview.activeEvents[0] || null;
     renderAll();
+    broadcastLiveCampaign(state.overview);
 
     try {
       await apiFetch('/api/admin/events', {

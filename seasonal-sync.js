@@ -356,11 +356,32 @@
     window.dispatchEvent(new CustomEvent('bm-seasonal-updated', { detail: { isChristmasActive, payload } }));
   }
 
+  function readLocalBroadcastCache() {
+    try {
+      const raw = localStorage.getItem('zeeesite_live_campaign');
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !parsed.payload || !parsed.ts) return null;
+      if (Date.now() - parsed.ts > 2 * 60 * 60 * 1000) return null;
+      return parsed;
+    } catch {
+      return null;
+    }
+  }
+
   async function fetchAndApply() {
     try {
       const resp = await fetch(`/api/public/active-campaign?_t=${Date.now()}`, { cache: 'no-store' });
       if (!resp.ok) return;
       const data = await resp.json();
+      if (data && data.mode === 'local') {
+        const cached = readLocalBroadcastCache();
+        const serverTs = data.updated_at ? Date.parse(data.updated_at) : 0;
+        if (cached && cached.ts > serverTs) {
+          applyCampaign(cached.payload);
+          return;
+        }
+      }
       applyCampaign(data);
     } catch (err) {
       console.warn('[seasonal-sync] fetchAndApply error:', err);
@@ -373,10 +394,27 @@
 
     if (typeof BroadcastChannel !== 'undefined') {
       const bc = new BroadcastChannel('zeeesite-seasonal');
-      bc.onmessage = () => fetchAndApply();
+      bc.onmessage = (ev) => {
+        if (ev && ev.data && ev.data.payload) {
+          applyCampaign(ev.data.payload);
+        } else {
+          fetchAndApply();
+        }
+      };
     }
     window.addEventListener('storage', (e) => {
-      if (e.key === 'zeeesite_seasonal_ping') fetchAndApply();
+      if (e.key === 'zeeesite_live_campaign' && e.newValue) {
+        try {
+          const parsed = JSON.parse(e.newValue);
+          if (parsed && parsed.payload) {
+            applyCampaign(parsed.payload);
+            return;
+          }
+        } catch {}
+      }
+      if (e.key === 'zeeesite_seasonal_ping' || e.key === 'zeeesite_live_campaign') {
+        fetchAndApply();
+      }
     });
 
     let pollMs = 1500;
