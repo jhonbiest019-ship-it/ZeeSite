@@ -2,6 +2,23 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
+// Load .env and .env.local for local development
+['.env', '.env.local'].forEach((envFile) => {
+  const full = path.join(__dirname, envFile);
+  if (fs.existsSync(full)) {
+    fs.readFileSync(full, 'utf8').split(/\r?\n/).forEach((line) => {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('#')) return;
+      const idx = trimmed.indexOf('=');
+      if (idx > 0) {
+        const k = trimmed.slice(0, idx).trim();
+        const v = trimmed.slice(idx + 1).trim().replace(/^["']|["']$/g, '');
+        if (!process.env[k]) process.env[k] = v;
+      }
+    });
+  }
+});
+
 const PORT = 8080;
 const PUBLIC_DIR = __dirname;
 
@@ -23,9 +40,10 @@ const MIME_TYPES = {
   '.eot': 'application/vnd.ms-fontobject'
 };
 
-const server = http.createServer((req, res) => {
+const server = http.createServer(async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, PUT, DELETE, HEAD, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
 
   if (req.method === 'OPTIONS') {
     res.writeHead(204);
@@ -33,8 +51,31 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  let reqPath = decodeURIComponent(req.url.split('?')[0]);
-  if (reqPath === '/' || reqPath === '') {
+  const [rawPath, rawQuery] = req.url.split('?');
+  let reqPath = decodeURIComponent(rawPath || '/');
+  if (reqPath.startsWith('/api/')) {
+    const apiRel = reqPath.replace(/^\/+/, '') + '.js';
+    const apiFile = path.join(PUBLIC_DIR, apiRel);
+    if (apiFile.startsWith(path.join(PUBLIC_DIR, 'api')) && fs.existsSync(apiFile)) {
+      req.query = Object.fromEntries(new URLSearchParams(rawQuery || ''));
+      try {
+        delete require.cache[require.resolve(apiFile)];
+        const handler = require(apiFile);
+        await handler(req, res);
+      } catch (e) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: e.message || 'API error' }));
+      }
+      return;
+    }
+    res.writeHead(404, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: 'API route not found' }));
+    return;
+  }
+
+  if (reqPath === '/admin' || reqPath === '/admin/') {
+    reqPath = '/admin/index.html';
+  } else if (reqPath === '/' || reqPath === '') {
     reqPath = '/index.html';
   }
 

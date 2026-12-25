@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZeeeSite Admin — Seasonal Event Management</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <link rel="stylesheet" href="/admin/admin.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <!-- LOGIN VIEW -->
+  <div id="login-screen" class="login-wrapper">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="brand-badge"><i class="fas fa-calendar-check"></i></div>
+        <h1>ZeeeSite Admin</h1>
+        <p>Seasonal Event Management Dashboard</p>
+      </div>
+      <div id="setup-warning" class="alert alert-warning hidden"></div>
+      <div id="login-error" class="alert alert-error hidden"></div>
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-email">Admin Email</label>
+          <input type="email" id="login-email" required placeholder="admin@example.com" autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" required placeholder="••••••••" autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="login-btn">
+          <i class="fas fa-lock"></i> Sign In to Admin
+        </button>
+      </form>
+      <div class="login-footer">
+        <a href="/" target="_blank"><i class="fas fa-external-link-alt"></i> View Public Website</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN ADMIN SHELL -->
+  <div id="admin-shell" class="admin-shell hidden">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-row">
+          <span class="brand-dot"></span>
+          <div>
+            <h2>ZeeeSite</h2>
+            <small>Seasonal Backend</small>
+          </div>
+        </div>
+        <button class="icon-btn mobile-only" id="close-sidebar"><i class="fas fa-times"></i></button>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <button class="nav-item active" data-section="overview"><i class="fas fa-tachometer-alt"></i> Overview</button>
+        <button class="nav-item" data-section="events"><i class="fas fa-calendar-alt"></i> All Events</button>
+        <button class="nav-item" data-section="active"><i class="fas fa-bolt"></i> Active Campaign</button>
+        <button class="nav-item" data-section="banners"><i class="fas fa-images"></i> Banner Manager</button>
+        <button class="nav-item" data-section="posts"><i class="fas fa-th-large"></i> Promotional Posts</button>
+        <button class="nav-item" data-section="highlights"><i class="fas fa-star"></i> Highlights Manager</button>
+        <button class="nav-item" data-section="media"><i class="fas fa-photo-video"></i> Media Library</button>
+        <button class="nav-item" data-section="scheduler"><i class="fas fa-clock"></i> Event Scheduler</button>
+        <button class="nav-item" data-section="settings"><i class="fas fa-cog"></i> Settings</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="admin-user-pill" id="admin-email-label">admin</div>
+        <button class="nav-item logout-btn" id="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-only" id="open-sidebar"><i class="fas fa-bars"></i></button>
+          <h1 id="page-title">Overview</h1>
+        </div>
+        <div class="topbar-right">
+          <span class="active-pill" id="topbar-active-pill">Default Site (No Event Active)</span>
+          <a href="/" target="_blank" class="btn btn-outline btn-sm"><i class="fas fa-globe"></i> Public Site</a>
+        </div>
+      </header>
+
+      <div id="toast-container" class="toast-container"></div>
+
+      <!-- 1. OVERVIEW -->
+      <section id="sec-overview" class="section active">
+        <div class="stats-grid" id="overview-stats"></div>
+        <div class="card">
+          <div class="card-header">
+            <h3><i class="fas fa-bolt"></i> One-Click Campaign Switcher</h3>
+            <button class="btn btn-outline btn-sm" id="deactivate-all-btn">Deactivate (Restore Default Site)</button>
+          </div>
+          <p class="muted">Click any seasonal event below to make it live immediately across banners, promotional posts, and highlights without redeploying.</p>
+          <div class="quick-switch-grid" id="quick-switch-grid"></div>
+        </div>
+      </section>
+
+      <!-- 2. ALL EVENTS -->
+      <section id="sec-events" class="section">
+        <div class="card">
+          <div class="card-header">
+            <h3>All Seasonal Events</h3>
+            <button class="btn btn-primary" id="new-event-btn"><i class="fas fa-plus"></i> Create Custom Event</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Event</th>
+                  <th>Slug</th>
+                  <th>Schedule</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="events-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. ACTIVE CAMPAIGN -->
+      <section id="sec-active" class="section">
+        <div class="card" id="active-campaign-card"></div>
+      </section>
+
+      <!-- 4. BANNER MANAGER -->
+      <section id="sec-banners" class="section">
+        <div class="card">
+          <div class="card-header">
+            <h3>Banner Manager (Hero Slider)</h3>
+            <div class="toolbar">
+              <select id="banner-event-filter" class="select-sm"></select>
+              <button class="btn btn-primary" id="add-banner-btn"><i class="fas fa-plus"></i> Add Banner</button>
+            </div>
+          </div>
+          <p class="muted">Recommended dimensions: <code>1124 × 632</code> (existing hero slider layout & aspect ratio are preserved automatically).</p>
+          <div id="banners-list" class="items-list"></div>
+        </div>
+      </section>
+
+      <!-- 5. PROMOTIONAL POSTS -->
+      <section id="sec-posts" class="section">
+        <div class="card">
+          <div class="card-header">
+            <h3>Promotional Posts (2×2 Grid)</h3>
+            <div class="toolbar">
+              <select id="post-event-filter" class="select-sm"></select>
+              <button class="btn btn-primary" id="add-post-btn"><i class="fas fa-plus"></i> Add Post</button>
+            </div>
+          </div>
+          <p class="muted">Recommended dimensions: <code>562 × 562</code> (square promotional cards in the 2×2 grid).</p>
+          <div id="posts-list" class="items-list"></div>
+        </div>
+      </section>
+
+      <!-- 6. HIGHLIGHTS MANAGER -->
+      <section id="sec-highlights" class="section">
+        <div class="card">
+          <div class="card-header">
+            <h3>Highlights Manager</h3>
+            <div class="toolbar">
+              <select id="highlight-event-filter" class="select-sm"></select>
+              <button class="btn btn-primary" id="add-highlight-btn"><i class="fas fa-plus"></i> Add Highlight</button>
+            </div>
+          </div>
+          <p class="muted">Recommended dimensions: <code>384 × 192</code> (6-card highlight strip).</p>
+          <div id="highlights-list" class="items-list"></div>
+        </div>
+      </section>
+
+      <!-- 7. MEDIA LIBRARY -->
+      <section id="sec-media" class="section">
+        <div class="card">
+          <div class="card-header">
+            <h3>Media Library (Supabase Storage)</h3>
+            <label class="btn btn-primary upload-label">
+              <i class="fas fa-cloud-upload-alt"></i> Upload Image
+              <input type="file" id="media-upload-input" accept="image/*" hidden>
+            </label>
+          </div>
+          <div id="media-grid" class="media-grid"></div>
+        </div>
+      </section>
+
+      <!-- 8. EVENT SCHEDULER -->
+      <section id="sec-scheduler" class="section">
+        <div class="card">
+          <div class="card-header">
+            <h3>Event Scheduler</h3>
+          </div>
+          <p class="muted">Configure automatic activation/deactivation dates. Manual switching remains available at any time.</p>
+          <div id="scheduler-list" class="items-list"></div>
+        </div>
+      </section>
+
+      <!-- 9. SETTINGS -->
+      <section id="sec-settings" class="section">
+        <div class="card">
+          <h3>Backend &amp; Scheduler Settings</h3>
+          <form id="settings-form" class="form-stack">
+            <div class="form-row-check">
+              <input type="checkbox" id="setting-scheduler-enabled">
+              <label for="setting-scheduler-enabled">Enable Automatic Event Scheduling</label>
+            </div>
+            <div class="form-group">
+              <label for="setting-timezone">Campaign Timezone</label>
+              <select id="setting-timezone">
+                <option value="America/New_York">America/New_York (EST/EDT)</option>
+                <option value="America/Chicago">America/Chicago (CST/CDT)</option>
+                <option value="America/Los_Angeles">America/Los_Angeles (PST/PDT)</option>
+                <option value="Europe/London">Europe/London (GMT/BST)</option>
+                <option value="Asia/Karachi">Asia/Karachi (PKT)</option>
+                <option value="UTC">UTC</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Save Settings</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL FOR CREATE / EDIT -->
+  <div id="admin-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-title">Edit</h3>
+        <button class="icon-btn" id="modal-close"><i class="fas fa-times"></i></button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="/admin/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,610 @@
+(function () {
+  'use strict';
+
+  const state = {
+    supabase: null,
+    session: null,
+    overview: null,
+    media: [],
+    section: 'overview'
+  };
+
+  const $ = (sel) => document.querySelector(sel);
+  const esc = (str) => String(str ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function toast(msg) {
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    $('#toast-container').appendChild(el);
+    setTimeout(() => el.remove(), 3500);
+  }
+
+  async function apiFetch(path, options = {}) {
+    const token = state.session ? state.session.access_token : '';
+    const resp = await fetch(path, {
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(options.headers || {})
+      }
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok) {
+      throw new Error(data.error || `Request failed (${resp.status})`);
+    }
+    return data;
+  }
+
+  function openModal(title, html) {
+    $('#modal-title').textContent = title;
+    $('#modal-body').innerHTML = html;
+    $('#admin-modal').classList.remove('hidden');
+  }
+
+  function closeModal() {
+    $('#admin-modal').classList.add('hidden');
+    $('#modal-body').innerHTML = '';
+  }
+
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function uploadImageFile(file) {
+    const base64 = await fileToBase64(file);
+    const res = await apiFetch('/api/admin/media', {
+      method: 'POST',
+      body: JSON.stringify({
+        fileName: file.name,
+        contentType: file.type || 'image/webp',
+        base64
+      })
+    });
+    return res.url;
+  }
+
+  async function init() {
+    $('#modal-close').addEventListener('click', closeModal);
+    $('#admin-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'admin-modal') closeModal();
+    });
+
+    $('#open-sidebar').addEventListener('click', () => $('#sidebar').classList.add('open'));
+    $('#close-sidebar').addEventListener('click', () => $('#sidebar').classList.remove('open'));
+
+    document.querySelectorAll('#sidebar-nav .nav-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        switchSection(btn.dataset.section);
+        $('#sidebar').classList.remove('open');
+      });
+    });
+
+    $('#login-form').addEventListener('submit', handleLogin);
+    $('#logout-btn').addEventListener('click', handleLogout);
+    $('#deactivate-all-btn').addEventListener('click', () => confirmSwitchEvent(null));
+    $('#new-event-btn').addEventListener('click', () => openEventModal(null));
+    $('#add-banner-btn').addEventListener('click', () => openItemModal('banners', null));
+    $('#add-post-btn').addEventListener('click', () => openItemModal('promotional_posts', null));
+    $('#add-highlight-btn').addEventListener('click', () => openItemModal('highlights', null));
+    $('#banner-event-filter').addEventListener('change', renderBanners);
+    $('#post-event-filter').addEventListener('change', renderPosts);
+    $('#highlight-event-filter').addEventListener('change', renderHighlights);
+    $('#media-upload-input').addEventListener('change', handleMediaUpload);
+    $('#settings-form').addEventListener('submit', handleSaveSettings);
+
+    const cfg = await fetch('/api/public-config').then((r) => r.json()).catch(() => ({ configured: false }));
+    if (!cfg.configured) {
+      const warn = $('#setup-warning');
+      warn.innerHTML = '<strong>Supabase Not Configured:</strong> Set <code>SUPABASE_URL</code>, <code>SUPABASE_ANON_KEY</code>, and <code>SUPABASE_SERVICE_ROLE_KEY</code> in Vercel / <code>.env.local</code>, then run <code>supabase/migrations/001_seasonal_events.sql</code>.';
+      warn.classList.remove('hidden');
+      return;
+    }
+
+    state.supabase = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+    const { data } = await state.supabase.auth.getSession();
+    if (data && data.session) {
+      state.session = data.session;
+      await enterDashboard();
+    }
+  }
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    const errEl = $('#login-error');
+    errEl.classList.add('hidden');
+    if (!state.supabase) {
+      errEl.textContent = 'Supabase environment variables are missing.';
+      errEl.classList.remove('hidden');
+      return;
+    }
+
+    const email = $('#login-email').value.trim();
+    const password = $('#login-password').value;
+    $('#login-btn').disabled = true;
+    try {
+      const { data, error } = await state.supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      state.session = data.session;
+      await enterDashboard();
+    } catch (err) {
+      errEl.textContent = err.message || 'Login failed';
+      errEl.classList.remove('hidden');
+    } finally {
+      $('#login-btn').disabled = false;
+    }
+  }
+
+  async function handleLogout() {
+    if (state.supabase) await state.supabase.auth.signOut();
+    state.session = null;
+    state.overview = null;
+    $('#admin-shell').classList.add('hidden');
+    $('#login-screen').classList.remove('hidden');
+  }
+
+  async function enterDashboard() {
+    try {
+      await loadOverview();
+      $('#login-screen').classList.add('hidden');
+      $('#admin-shell').classList.remove('hidden');
+      $('#admin-email-label').textContent = state.overview.admin.email || 'Admin';
+      await loadMedia();
+    } catch (err) {
+      if (state.supabase) await state.supabase.auth.signOut();
+      state.session = null;
+      const errEl = $('#login-error');
+      errEl.textContent = err.message || 'Access denied';
+      errEl.classList.remove('hidden');
+    }
+  }
+
+  async function loadOverview() {
+    state.overview = await apiFetch('/api/admin/overview');
+    renderAll();
+  }
+
+  async function loadMedia() {
+    try {
+      const res = await apiFetch('/api/admin/media');
+      state.media = res.items || [];
+      renderMedia();
+    } catch {
+      state.media = [];
+      renderMedia();
+    }
+  }
+
+  function switchSection(sec) {
+    state.section = sec;
+    document.querySelectorAll('#sidebar-nav .nav-item').forEach((b) => {
+      b.classList.toggle('active', b.dataset.section === sec);
+    });
+    document.querySelectorAll('.section').forEach((s) => {
+      s.classList.toggle('active', s.id === `sec-${sec}`);
+    });
+    const activeBtn = document.querySelector(`#sidebar-nav .nav-item[data-section="${sec}"]`);
+    $('#page-title').textContent = activeBtn ? activeBtn.textContent.trim() : 'Dashboard';
+  }
+
+  function populateEventFilters() {
+    const events = state.overview.events || [];
+    const activeId = state.overview.activeEvent ? state.overview.activeEvent.id : '';
+    const opts = `<option value="">All Events</option>` + events.map((e) => `<option value="${esc(e.id)}">${esc(e.name)}${e.is_active ? ' (ACTIVE)' : ''}</option>`).join('');
+    ['#banner-event-filter', '#post-event-filter', '#highlight-event-filter'].forEach((id) => {
+      const el = $(id);
+      const prev = el.value;
+      el.innerHTML = opts;
+      if (prev && events.some((e) => e.id === prev)) el.value = prev;
+      else if (activeId) el.value = activeId;
+    });
+  }
+
+  function renderAll() {
+    const ov = state.overview;
+    if (!ov) return;
+    $('#topbar-active-pill').textContent = ov.activeEvent ? `Active: ${ov.activeEvent.name}` : 'Default Site (No Event Active)';
+    populateEventFilters();
+    renderOverview();
+    renderEvents();
+    renderActiveCampaign();
+    renderBanners();
+    renderPosts();
+    renderHighlights();
+    renderScheduler();
+    renderSettings();
+  }
+
+  function renderOverview() {
+    const ov = state.overview;
+    const s = ov.stats;
+    $('#overview-stats').innerHTML = `
+      <div class="stat-card"><div class="stat-label">Total Campaigns</div><div class="stat-val">${s.totalEvents}</div></div>
+      <div class="stat-card"><div class="stat-label">Active Event</div><div class="stat-val" style="font-size:1.15rem">${ov.activeEvent ? esc(ov.activeEvent.name) : 'Default Site'}</div></div>
+      <div class="stat-card"><div class="stat-label">Total Banners</div><div class="stat-val">${s.totalBanners}</div></div>
+      <div class="stat-card"><div class="stat-label">Promo Posts</div><div class="stat-val">${s.totalPosts}</div></div>
+      <div class="stat-card"><div class="stat-label">Highlights</div><div class="stat-val">${s.totalHighlights}</div></div>
+    `;
+
+    $('#quick-switch-grid').innerHTML = ov.events.map((ev) => `
+      <div class="switch-card ${ev.is_active ? 'is-active' : ''}">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <h4>${esc(ev.name)}</h4>
+            <span class="badge ${ev.is_active ? 'badge-on' : 'badge-off'}">${ev.is_active ? 'ON' : 'OFF'}</span>
+          </div>
+          <p class="muted" style="font-size:0.8rem;margin:6px 0 0;">${esc(ev.description || 'Seasonal campaign')}</p>
+        </div>
+        ${ev.is_active
+          ? `<button class="btn btn-danger btn-sm" onclick="window.__admin.switchEvent(null)">Deactivate</button>`
+          : `<button class="btn btn-primary btn-sm" onclick="window.__admin.switchEvent('${esc(ev.id)}')">Activate Now</button>`
+        }
+      </div>
+    `).join('');
+  }
+
+  function renderEvents() {
+    const events = state.overview.events || [];
+    $('#events-tbody').innerHTML = events.map((ev) => `
+      <tr>
+        <td><strong>${esc(ev.name)}</strong></td>
+        <td><code>${esc(ev.slug)}</code></td>
+        <td>${ev.start_date ? new Date(ev.start_date).toLocaleDateString() : '—'} to ${ev.end_date ? new Date(ev.end_date).toLocaleDateString() : '—'}</td>
+        <td><span class="badge ${ev.is_active ? 'badge-on' : 'badge-off'}">${ev.is_active ? 'ACTIVE' : 'INACTIVE'}</span></td>
+        <td>
+          <div class="toolbar">
+            ${ev.is_active
+              ? `<button class="btn btn-danger btn-sm" onclick="window.__admin.switchEvent(null)">Turn OFF</button>`
+              : `<button class="btn btn-success btn-sm" onclick="window.__admin.switchEvent('${esc(ev.id)}')">Turn ON</button>`}
+            <button class="btn btn-outline btn-sm" onclick="window.__admin.editEvent('${esc(ev.id)}')">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="window.__admin.deleteEvent('${esc(ev.id)}')"><i class="fas fa-trash"></i></button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function renderActiveCampaign() {
+    const ev = state.overview.activeEvent;
+    const card = $('#active-campaign-card');
+    if (!ev) {
+      card.innerHTML = `
+        <div class="card-header"><h3>Active Campaign</h3></div>
+        <p class="muted">No seasonal event is currently active. The public website is displaying its original default content.</p>
+      `;
+      return;
+    }
+    const banners = state.overview.banners.filter((b) => b.event_id === ev.id && b.is_enabled);
+    const posts = state.overview.promotional_posts.filter((p) => p.event_id === ev.id && p.is_enabled);
+    const highlights = state.overview.highlights.filter((h) => h.event_id === ev.id && h.is_enabled);
+
+    card.innerHTML = `
+      <div class="card-header">
+        <div>
+          <h3>Active: ${esc(ev.name)}</h3>
+          <p class="muted">${esc(ev.description || '')}</p>
+        </div>
+        <button class="btn btn-danger" onclick="window.__admin.switchEvent(null)">Deactivate &amp; Restore Default</button>
+      </div>
+      <p><strong>Enabled Banners:</strong> ${banners.length} &nbsp;|&nbsp; <strong>Enabled Posts:</strong> ${posts.length} &nbsp;|&nbsp; <strong>Enabled Highlights:</strong> ${highlights.length}</p>
+      <div class="quick-switch-grid">
+        ${banners.map((b) => `<div class="media-card"><img src="${esc(b.image_url)}" alt=""><div class="media-card-body"><strong>Banner: ${esc(b.title || 'Untitled')}</strong><span class="media-name">${esc(b.button_url)}</span></div></div>`).join('')}
+        ${posts.map((p) => `<div class="media-card"><img src="${esc(p.image_url)}" alt=""><div class="media-card-body"><strong>Post: ${esc(p.title || 'Untitled')}</strong><span class="media-name">${esc(p.button_url)}</span></div></div>`).join('')}
+        ${highlights.map((h) => `<div class="media-card"><img src="${esc(h.image_url)}" alt=""><div class="media-card-body"><strong>Highlight: ${esc(h.title || 'Untitled')}</strong><span class="media-name">${esc(h.button_url)}</span></div></div>`).join('')}
+      </div>
+    `;
+  }
+
+  function renderItemList(table, containerId, filterSelectId) {
+    const filterVal = $(filterSelectId).value;
+    const eventsById = Object.fromEntries(state.overview.events.map((e) => [e.id, e]));
+    const list = (state.overview[table] || []).filter((item) => !filterVal || item.event_id === filterVal);
+
+    if (list.length === 0) {
+      $(containerId).innerHTML = '<p class="muted">No items found for this filter. Click Add to create one.</p>';
+      return;
+    }
+
+    $(containerId).innerHTML = list.map((item, idx) => {
+      const ev = eventsById[item.event_id];
+      return `
+        <div class="item-row">
+          <img class="item-thumb" src="${esc(item.image_url)}" alt="">
+          <div class="item-meta">
+            <h4>${esc(item.title || 'Untitled')} <span class="badge ${item.is_enabled ? 'badge-on' : 'badge-off'}">${item.is_enabled ? 'Enabled' : 'Disabled'}</span></h4>
+            <div class="muted">Event: <strong>${esc(ev ? ev.name : 'Unknown')}</strong> &bull; Order: ${item.display_order} &bull; URL: <code>${esc(item.button_url || '/')}</code></div>
+          </div>
+          <div class="item-actions">
+            <button class="btn btn-outline btn-sm" onclick="window.__admin.moveItem('${table}','${esc(item.id)}',-1)" ${idx === 0 ? 'disabled' : ''}><i class="fas fa-arrow-up"></i></button>
+            <button class="btn btn-outline btn-sm" onclick="window.__admin.moveItem('${table}','${esc(item.id)}',1)" ${idx === list.length - 1 ? 'disabled' : ''}><i class="fas fa-arrow-down"></i></button>
+            <button class="btn btn-outline btn-sm" onclick="window.__admin.toggleItem('${table}','${esc(item.id)}',${!item.is_enabled})">${item.is_enabled ? 'Disable' : 'Enable'}</button>
+            <button class="btn btn-outline btn-sm" onclick="window.__admin.editItem('${table}','${esc(item.id)}')">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="window.__admin.deleteItem('${table}','${esc(item.id)}')"><i class="fas fa-trash"></i></button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderBanners() { renderItemList('banners', '#banners-list', '#banner-event-filter'); }
+  function renderPosts() { renderItemList('promotional_posts', '#posts-list', '#post-event-filter'); }
+  function renderHighlights() { renderItemList('highlights', '#highlights-list', '#highlight-event-filter'); }
+
+  function renderMedia() {
+    const grid = $('#media-grid');
+    if (!state.media.length) {
+      grid.innerHTML = '<p class="muted">No images uploaded to Supabase Storage yet.</p>';
+      return;
+    }
+    grid.innerHTML = state.media.map((m) => `
+      <div class="media-card">
+        <img src="${esc(m.url)}" alt="${esc(m.name)}">
+        <div class="media-card-body">
+          <div class="media-name" title="${esc(m.name)}">${esc(m.name)}</div>
+          <div class="toolbar">
+            <button class="btn btn-outline btn-sm" onclick="window.__admin.copyUrl('${esc(m.url)}')">Copy URL</button>
+            <button class="btn btn-danger btn-sm" onclick="window.__admin.deleteMedia('${esc(m.name)}')"><i class="fas fa-trash"></i></button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderScheduler() {
+    const events = state.overview.events || [];
+    $('#scheduler-list').innerHTML = events.map((ev) => `
+      <div class="item-row">
+        <div class="item-meta">
+          <h4>${esc(ev.name)} <span class="badge ${ev.auto_activate ? 'badge-on' : 'badge-off'}">${ev.auto_activate ? 'Auto-Schedule ON' : 'Manual Only'}</span></h4>
+          <div class="muted">Start: ${ev.start_date ? new Date(ev.start_date).toLocaleString() : 'Not set'} &bull; End: ${ev.end_date ? new Date(ev.end_date).toLocaleString() : 'Not set'} &bull; Priority: ${ev.priority}</div>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="window.__admin.editEvent('${esc(ev.id)}')">Configure Schedule</button>
+      </div>
+    `).join('');
+  }
+
+  function renderSettings() {
+    const s = state.overview.settings || {};
+    $('#setting-scheduler-enabled').checked = Boolean(s.scheduler_enabled);
+    if (s.timezone) $('#setting-timezone').value = s.timezone;
+  }
+
+  async function confirmSwitchEvent(targetId) {
+    const ev = targetId ? state.overview.events.find((e) => e.id === targetId) : null;
+    const msg = ev
+      ? `Switch active seasonal campaign to "${ev.name}"? All other seasonal campaigns will be turned OFF immediately on the live website.`
+      : 'Deactivate the active seasonal campaign and restore the original default website content?';
+    if (!window.confirm(msg)) return;
+
+    try {
+      await apiFetch('/api/admin/events', {
+        method: 'PATCH',
+        body: JSON.stringify({ action: ev ? 'activate' : 'deactivate', id: targetId })
+      });
+      toast(ev ? `"${ev.name}" is now LIVE!` : 'Default website content restored.');
+      await loadOverview();
+    } catch (err) {
+      toast(err.message);
+    }
+  }
+
+  function toLocalInput(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function openEventModal(eventId) {
+    const ev = eventId ? state.overview.events.find((e) => e.id === eventId) : null;
+    openModal(ev ? `Edit Event: ${ev.name}` : 'Create Seasonal Event', `
+      <form id="event-modal-form">
+        <div class="form-group"><label>Event Name *</label><input id="ev-name" required value="${esc(ev ? ev.name : '')}" placeholder="e.g. Eid Sale"></div>
+        <div class="form-group"><label>Slug</label><input id="ev-slug" value="${esc(ev ? ev.slug : '')}" placeholder="auto-generated if blank"></div>
+        <div class="form-group"><label>Description</label><textarea id="ev-desc" rows="2">${esc(ev ? ev.description : '')}</textarea></div>
+        <div class="form-group"><label>Banner Strip Text (Optional)</label><input id="ev-banner-text" value="${esc(ev ? ev.banner_text : '')}" placeholder="Leave blank to keep default text"></div>
+        <div class="form-group"><label>Start Date &amp; Time</label><input type="datetime-local" id="ev-start" value="${toLocalInput(ev && ev.start_date)}"></div>
+        <div class="form-group"><label>End Date &amp; Time</label><input type="datetime-local" id="ev-end" value="${toLocalInput(ev && ev.end_date)}"></div>
+        <div class="form-group"><label>Priority (higher wins if overlapping)</label><input type="number" id="ev-priority" value="${ev ? ev.priority : 0}"></div>
+        <div class="form-row-check"><input type="checkbox" id="ev-auto-act" ${ev && ev.auto_activate ? 'checked' : ''}><label for="ev-auto-act">Auto-Activate on Start Date</label></div>
+        <div class="form-row-check"><input type="checkbox" id="ev-auto-deact" ${ev && ev.auto_deactivate ? 'checked' : ''}><label for="ev-auto-deact">Auto-Deactivate on End Date</label></div>
+        <button type="submit" class="btn btn-primary btn-block">${ev ? 'Save Changes' : 'Create Event'}</button>
+      </form>
+    `);
+
+    $('#event-modal-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const sVal = $('#ev-start').value;
+      const eVal = $('#ev-end').value;
+      const payload = {
+        id: ev ? ev.id : undefined,
+        name: $('#ev-name').value.trim(),
+        slug: $('#ev-slug').value.trim() || undefined,
+        description: $('#ev-desc').value.trim(),
+        banner_text: $('#ev-banner-text').value.trim(),
+        start_date: sVal ? new Date(sVal).toISOString() : null,
+        end_date: eVal ? new Date(eVal).toISOString() : null,
+        priority: Number($('#ev-priority').value) || 0,
+        auto_activate: $('#ev-auto-act').checked,
+        auto_deactivate: $('#ev-auto-deact').checked
+      };
+      try {
+        await apiFetch('/api/admin/events', { method: ev ? 'PATCH' : 'POST', body: JSON.stringify(payload) });
+        closeModal();
+        toast(ev ? 'Event updated' : 'Event created');
+        await loadOverview();
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+  }
+
+  function openItemModal(table, itemId) {
+    const item = itemId ? state.overview[table].find((x) => x.id === itemId) : null;
+    const events = state.overview.events || [];
+    const defaultEv = item ? item.event_id : (state.overview.activeEvent ? state.overview.activeEvent.id : (events[0] && events[0].id) || '');
+    const isBanner = table === 'banners';
+    const isHighlight = table === 'highlights';
+
+    openModal(item ? 'Edit Item' : 'Add Item', `
+      <form id="item-modal-form">
+        <div class="form-group">
+          <label>Event *</label>
+          <select id="it-event" required>
+            ${events.map((e) => `<option value="${esc(e.id)}" ${e.id === defaultEv ? 'selected' : ''}>${esc(e.name)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group"><label>Title / Heading</label><input id="it-title" value="${esc(item ? item.title : '')}"></div>
+        ${isBanner
+          ? `<div class="form-group"><label>Subtitle</label><input id="it-sub" value="${esc(item ? item.subtitle : '')}"></div>`
+          : `<div class="form-group"><label>Description</label><textarea id="it-desc" rows="2">${esc(item ? item.description : '')}</textarea></div>`}
+        <div class="form-group">
+          <label>Image URL * (or upload below)</label>
+          <input id="it-img" required value="${esc(item ? item.image_url : '')}" placeholder="https://... or /wsimages/...">
+        </div>
+        <div class="form-group">
+          <label>Upload New Image to Supabase Storage</label>
+          <input type="file" id="it-file" accept="image/*">
+        </div>
+        ${!isHighlight ? `<div class="form-group"><label>Button / CTA Text</label><input id="it-btn-text" value="${esc(item ? item.button_text : '')}"></div>` : ''}
+        <div class="form-group"><label>Destination URL</label><input id="it-btn-url" value="${esc(item ? item.button_url : '/')}" placeholder="/products/deals"></div>
+        <div class="form-group"><label>Display Order</label><input type="number" id="it-order" value="${item ? item.display_order : 0}"></div>
+        <div class="form-row-check"><input type="checkbox" id="it-enabled" ${!item || item.is_enabled ? 'checked' : ''}><label for="it-enabled">Enabled</label></div>
+        <button type="submit" class="btn btn-primary btn-block" id="it-save-btn">Save</button>
+      </form>
+    `);
+
+    $('#it-file').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      $('#it-save-btn').disabled = true;
+      try {
+        const url = await uploadImageFile(file);
+        $('#it-img').value = url;
+        toast('Image uploaded!');
+        await loadMedia();
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        $('#it-save-btn').disabled = false;
+      }
+    });
+
+    $('#item-modal-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        table,
+        id: item ? item.id : undefined,
+        event_id: $('#it-event').value,
+        title: $('#it-title').value.trim(),
+        image_url: $('#it-img').value.trim(),
+        button_url: $('#it-btn-url').value.trim() || '/',
+        display_order: Number($('#it-order').value) || 0,
+        is_enabled: $('#it-enabled').checked
+      };
+      if (isBanner) payload.subtitle = $('#it-sub').value.trim();
+      else payload.description = $('#it-desc').value.trim();
+      if (!isHighlight) payload.button_text = $('#it-btn-text').value.trim();
+
+      try {
+        await apiFetch('/api/admin/items', { method: item ? 'PATCH' : 'POST', body: JSON.stringify(payload) });
+        closeModal();
+        toast('Saved!');
+        await loadOverview();
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+  }
+
+  async function handleMediaUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      await uploadImageFile(file);
+      toast('Uploaded to Media Library');
+      await loadMedia();
+    } catch (err) {
+      toast(err.message);
+    } finally {
+      e.target.value = '';
+    }
+  }
+
+  async function handleSaveSettings(e) {
+    e.preventDefault();
+    try {
+      await apiFetch('/api/admin/settings', {
+        method: 'PATCH',
+        body: JSON.stringify({
+          scheduler_enabled: $('#setting-scheduler-enabled').checked,
+          timezone: $('#setting-timezone').value
+        })
+      });
+      toast('Settings saved');
+      await loadOverview();
+    } catch (err) {
+      toast(err.message);
+    }
+  }
+
+  window.__admin = {
+    switchEvent: confirmSwitchEvent,
+    editEvent: openEventModal,
+    deleteEvent: async (id) => {
+      if (!window.confirm('Delete this event and all its banners, posts, and highlights?')) return;
+      await apiFetch('/api/admin/events', { method: 'DELETE', body: JSON.stringify({ id }) });
+      toast('Event deleted');
+      await loadOverview();
+    },
+    editItem: openItemModal,
+    toggleItem: async (table, id, is_enabled) => {
+      await apiFetch('/api/admin/items', { method: 'PATCH', body: JSON.stringify({ table, id, is_enabled }) });
+      await loadOverview();
+    },
+    deleteItem: async (table, id) => {
+      if (!window.confirm('Delete this item?')) return;
+      await apiFetch('/api/admin/items', { method: 'DELETE', body: JSON.stringify({ table, id }) });
+      toast('Deleted');
+      await loadOverview();
+    },
+    moveItem: async (table, id, dir) => {
+      const list = [...(state.overview[table] || [])];
+      const idx = list.findIndex((x) => x.id === id);
+      const swapIdx = idx + dir;
+      if (idx < 0 || swapIdx < 0 || swapIdx >= list.length) return;
+      const a = list[idx];
+      const b = list[swapIdx];
+      await apiFetch('/api/admin/items', {
+        method: 'PATCH',
+        body: JSON.stringify({
+          table,
+          action: 'reorder',
+          orders: [
+            { id: a.id, display_order: b.display_order !== a.display_order ? b.display_order : swapIdx },
+            { id: b.id, display_order: a.display_order !== b.display_order ? a.display_order : idx }
+          ]
+        })
+      });
+      await loadOverview();
+    },
+    copyUrl: (url) => {
+      navigator.clipboard.writeText(url);
+      toast('Image URL copied');
+    },
+    deleteMedia: async (name) => {
+      if (!window.confirm(`Delete "${name}" from storage?`)) return;
+      await apiFetch('/api/admin/media', { method: 'DELETE', body: JSON.stringify({ name }) });
+      toast('Media deleted');
+      await loadMedia();
+    }
+  };
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
